@@ -30,6 +30,15 @@ public sealed class Garden
 
     public void Plant(int plot, PlantDefinition plant) => plots[plot].Choose(plant);
 
+    // Hamle sonunda otları işler; kuruyan parsellerin indekslerini döndürür.
+    public List<int> EndMove(bool spent, int weedLimit)
+    {
+        var died = new List<int>();
+        for (int plot = 0; plot < PlotCount; plot++)
+            if (plots[plot].EndMove(spent, weedLimit)) died.Add(plot);
+        return died;
+    }
+
     // Hasat ödülünün düşebileceği sütunlar: parselin bu dalgada taş kırılan sütunları, hiçbiri yoksa ikisi.
     public static int[] RewardColumns(int plot, IReadOnlyList<ClearedPiece> wave)
     {

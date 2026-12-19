@@ -30,6 +30,9 @@ public sealed class Plot
     // Son dalgada gelen çöp ve sildiği ikonlar.
     public int Trashed { get; private set; }
     public IReadOnlyList<Piece> Removed => removed;
+    // Yabani ot kademesi. Bu hamlede işe yarar kaynak geldiyse fed kurulur ve ot büyümez.
+    public int Weed { get; private set; }
+    private bool fed;
 
     public Plot(int seedsToPlant)
     {
@@ -49,6 +52,29 @@ public sealed class Plot
         AwaitingChoice = false;
         System.Array.Clear(filled, 0, filled.Length);
         order.Clear();
+        // Yeni bitki otu sıfırdan başlatır; ekildiği hamlede ot büyümez.
+        Weed = 0;
+        fed = plant;
+    }
+
+    // Hamle sonu. Yalnız oyuncunun harcadığı hamle otu büyütür. Bitki kuruduysa true.
+    public bool EndMove(bool spent, int limit)
+    {
+        bool wasFed = fed;
+        fed = false;
+        if (Plant == null || AwaitingChoice) Weed = 0;
+        if (!spent || wasFed || Plant == null || AwaitingChoice) return false;
+        return GrowWeed(limit);
+    }
+
+    // Otu bir kademe büyüt; sınıra gelince bitki kurur ve parsel boşalır.
+    public bool GrowWeed(int limit)
+    {
+        if (Plant == null || AwaitingChoice) return false;
+        Weed++;
+        if (Weed < limit) return false;
+        Set(null, 0);
+        return true;
     }
 
     // Seçim bekleyen parsele kartla seçilen bitkiyi ilk aşamadan ek.
@@ -65,6 +91,13 @@ public sealed class Plot
         Trashed = trash;
         removed.Clear();
         var change = ReceiveResources(amounts, autoPlant);
+        bool useful = false;
+        for (int kind = 1; kind < used.Length; kind++) useful |= used[kind] > 0;
+        if (useful && Plant != null)
+        {
+            fed = true;
+            Weed = 0;
+        }
         if (Plant == null || AwaitingChoice) return change;
 
         for (int i = 0; i < trash && order.Count > 0; i++)
@@ -122,6 +155,7 @@ public sealed class Plot
         Plant = null;
         StageIndex = 0;
         Seeds = 0;
+        Weed = 0;
         return PlotChange.Harvested;
     }
 }
