@@ -43,6 +43,17 @@ public class SeedCardsTests
     }
 
     [Test]
+    public void AlwaysThreeShowsNewestPlantsWhenMoreAreUnlocked()
+    {
+        var tomato = ScriptableObject.CreateInstance<PlantDefinition>();
+        var pumpkin = ScriptableObject.CreateInstance<PlantDefinition>();
+        CollectionAssert.AreEqual(new[] { sunflower, tomato, pumpkin },
+            SeedCards.Offer(new[] { lettuce, sunflower, tomato, pumpkin }, CardMode.AlwaysThree));
+        Object.DestroyImmediate(tomato);
+        Object.DestroyImmediate(pumpkin);
+    }
+
+    [Test]
     public void AllUnlockedShowsSinglePlant()
     {
         CollectionAssert.AreEqual(new[] { lettuce }, SeedCards.Offer(new[] { lettuce }, CardMode.AllUnlocked));
