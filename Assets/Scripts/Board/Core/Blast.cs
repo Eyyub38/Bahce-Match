@@ -27,7 +27,7 @@ public static class Blast
         {
             var cell = new Vector2Int(x, y);
             if (hit.Contains(cell) && board[cell] != Piece.Empty)
-                result.Add(new ClearedPiece(cell, board[cell]));
+                result.Add(new ClearedPiece(cell, board[cell], true));
         }
         return result;
     }

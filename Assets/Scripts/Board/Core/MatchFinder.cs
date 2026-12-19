@@ -51,19 +51,39 @@ public static class MatchFinder
 
     public static bool HasMove(BoardState board) => TryFindMove(board, out _, out _);
 
+    // Kaynak getiren hamle varsa onu döndür; yalnız çöp eşleştiren hamle son çaredir.
     public static bool TryFindMove(BoardState board, out Vector2Int a, out Vector2Int b)
     {
+        bool fallback = false;
+        Vector2Int fallbackA = default, fallbackB = default;
         for (int y = 0; y < BoardState.Size; y++)
         for (int x = 0; x < BoardState.Size; x++)
         {
             a = new Vector2Int(x, y);
-            b = a + Vector2Int.right;
-            if (WouldMatch(board, a, b)) return true;
-            b = a + Vector2Int.up;
-            if (WouldMatch(board, a, b)) return true;
+            foreach (var step in new[] { Vector2Int.right, Vector2Int.up })
+            {
+                b = a + step;
+                if (!WouldMatch(board, a, b)) continue;
+                if (!OnlyTrash(board, a, b)) return true;
+                if (fallback) continue;
+                fallback = true;
+                fallbackA = a;
+                fallbackB = b;
+            }
         }
-        a = b = default;
-        return false;
+        a = fallbackA;
+        b = fallbackB;
+        return fallback;
+    }
+
+    private static bool OnlyTrash(BoardState board, Vector2Int a, Vector2Int b)
+    {
+        if (board[a].IsReward() || board[b].IsReward()) return false;
+        board.Swap(a, b);
+        bool useful = (IsMatched(board, a) && board[a] != Piece.Trash) ||
+                      (IsMatched(board, b) && board[b] != Piece.Trash);
+        board.Swap(a, b);
+        return !useful;
     }
 
     // Durgun tahtada takastan sonra kırılacak taşların bugünkü hücrelerini bul.

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum PlotChange
@@ -18,11 +19,17 @@ public sealed class Plot
     // Son dalgada gelen ve işe yarayan kaynaklar. Fark boşa gitmiştir.
     private readonly int[] received = new int[5];
     private readonly int[] used = new int[5];
+    // Bu aşamada dolan ikonların sırası. Çöp en son dolanı siler.
+    private readonly List<Piece> order = new List<Piece>();
+    private readonly List<Piece> removed = new List<Piece>();
 
     public PlantDefinition Plant { get; private set; }
     public int StageIndex { get; private set; }
     public int Seeds { get; private set; }
     public bool AwaitingChoice { get; private set; }
+    // Son dalgada gelen çöp ve sildiği ikonlar.
+    public int Trashed { get; private set; }
+    public IReadOnlyList<Piece> Removed => removed;
 
     public Plot(int seedsToPlant)
     {
@@ -41,6 +48,7 @@ public sealed class Plot
         Seeds = 0;
         AwaitingChoice = false;
         System.Array.Clear(filled, 0, filled.Length);
+        order.Clear();
     }
 
     // Seçim bekleyen parsele kartla seçilen bitkiyi ilk aşamadan ek.
@@ -51,7 +59,25 @@ public sealed class Plot
     }
 
     // amounts dizisi Piece sırasıyla indekslenir. İhtiyaçtan fazlası boşa gider.
-    public PlotChange Receive(int[] amounts, PlantDefinition autoPlant)
+    // Çöp kaynaklardan sonra işlenir; yalnız bu aşamanın dolu ikonlarını siler.
+    public PlotChange Receive(int[] amounts, PlantDefinition autoPlant, int trash = 0)
+    {
+        Trashed = trash;
+        removed.Clear();
+        var change = ReceiveResources(amounts, autoPlant);
+        if (Plant == null || AwaitingChoice) return change;
+
+        for (int i = 0; i < trash && order.Count > 0; i++)
+        {
+            var last = order[order.Count - 1];
+            order.RemoveAt(order.Count - 1);
+            filled[(int)last]--;
+            removed.Add(last);
+        }
+        return change;
+    }
+
+    private PlotChange ReceiveResources(int[] amounts, PlantDefinition autoPlant)
     {
         System.Array.Copy(amounts, received, received.Length);
         System.Array.Clear(used, 0, used.Length);
@@ -82,6 +108,7 @@ public sealed class Plot
             int before = filled[kind];
             filled[kind] = Mathf.Min(need, before + amounts[kind]);
             used[kind] = filled[kind] - before;
+            for (int i = 0; i < used[kind]; i++) order.Add((Piece)kind);
             complete &= filled[kind] >= need;
         }
         if (!complete) return PlotChange.None;
@@ -89,6 +116,7 @@ public sealed class Plot
         // Aynı dalgadaki fazlalık yeni aşamaya taşınmaz.
         StageIndex++;
         System.Array.Clear(filled, 0, filled.Length);
+        order.Clear();
         if (StageIndex < Plant.stages.Length) return PlotChange.Grew;
 
         Plant = null;

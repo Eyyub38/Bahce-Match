@@ -9,11 +9,11 @@ public sealed class BoardResolver
     private readonly int[] weights;
     public bool UsingFallbackWeights { get; }
 
-    public BoardResolver(int seed, int water = 1, int light = 1, int fertilizer = 1, int seeds = 1)
+    public BoardResolver(int seed, int water = 1, int light = 1, int fertilizer = 1, int seeds = 1, int trash = 0)
     {
         random = new System.Random(seed);
-        // Dizinin indeksleri Piece ile aynı sırada. Boş hücre çekilemez.
-        weights = new[] { 0, water, light, fertilizer, seeds };
+        // Dizinin indeksleri Piece ile aynı sırada. Boş hücre ve ödül taşları çekilemez.
+        weights = new[] { 0, water, light, fertilizer, seeds, 0, 0, trash };
         if (Array.FindAll(weights, w => w > 0).Length < 2 || Array.Exists(weights, w => w < 0 || w > 100))
         {
             weights = new[] { 0, 1, 1, 1, 1 };

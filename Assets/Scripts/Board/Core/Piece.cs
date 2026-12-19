@@ -9,7 +9,9 @@ public enum Piece
     Seed,
     // Hasat ödül taşları: renkleri yok, eşleşmez, takasla patlar.
     RowBlast,
-    Bomb
+    Bomb,
+    // Eşleşince parseldeki son dolan ikonları siler. Kaynak göndermez.
+    Trash
 }
 
 public static class PieceKinds
@@ -22,10 +24,13 @@ public readonly struct ClearedPiece
 {
     public readonly Vector2Int Cell;
     public readonly Piece Kind;
+    // Ödül taşı patlamasıyla kırıldı. Patlamayla kırılan çöp parsele gitmez.
+    public readonly bool Blasted;
 
-    public ClearedPiece(Vector2Int cell, Piece kind)
+    public ClearedPiece(Vector2Int cell, Piece kind, bool blasted = false)
     {
         Cell = cell;
         Kind = kind;
+        Blasted = blasted;
     }
 }

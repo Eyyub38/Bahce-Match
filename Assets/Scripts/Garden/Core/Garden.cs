@@ -23,6 +23,7 @@ public sealed class Garden
     public PlotChange Give(int plot, Piece kind, int amount)
     {
         var row = new int[5];
+        if (kind == Piece.Trash) return plots[plot].Receive(row, autoPlant, amount);
         row[(int)kind] = amount;
         return plots[plot].Receive(row, autoPlant);
     }
@@ -46,9 +47,17 @@ public sealed class Garden
     public PlotChange[] ApplyWave(IReadOnlyList<ClearedPiece> pieces)
     {
         var amounts = new int[PlotCount, 5];
+        var trash = new int[PlotCount];
         foreach (var piece in pieces)
-            if (!piece.Kind.IsReward())
+        {
+            if (piece.Kind == Piece.Trash)
+            {
+                // Patlamayla kırılan çöp parsele gitmez.
+                if (!piece.Blasted) trash[PlotOf(piece.Cell)]++;
+            }
+            else if (!piece.Kind.IsReward())
                 amounts[PlotOf(piece.Cell), (int)piece.Kind]++;
+        }
 
         var changes = new PlotChange[PlotCount];
         var row = new int[5];
@@ -56,7 +65,7 @@ public sealed class Garden
         {
             for (int kind = 0; kind < row.Length; kind++)
                 row[kind] = amounts[plot, kind];
-            changes[plot] = plots[plot].Receive(row, autoPlant);
+            changes[plot] = plots[plot].Receive(row, autoPlant, trash[plot]);
         }
         return changes;
     }
