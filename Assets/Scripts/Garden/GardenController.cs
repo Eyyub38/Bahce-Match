@@ -20,6 +20,13 @@ public sealed class GardenController : MonoBehaviour
     private void Awake()
     {
         board = GetComponent<Board>();
+        // Eksik bağlantı, tahtanın coroutine'inde hata verip girdiyi kalıcı kilitlemesin.
+        if (!tuning || !level || !level.autoPlant || level.goals == null)
+        {
+            Debug.LogError("GardenController: tuning, level ve level.autoPlant atanmalı.", this);
+            enabled = false;
+            return;
+        }
         garden = new Garden(tuning.seedsToPlant, level.autoPlant);
         session = new LevelSession(tuning.movesPerLevel, level.goals);
     }
