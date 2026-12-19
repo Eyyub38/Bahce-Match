@@ -27,7 +27,7 @@ Dökümdeki boşa gitme nedenleri: *parsel boş* (tohumdan başka kaynak ekilmem
 
 Her hamleden sonra [MatchFinder](../Assets/Scripts/Board/Core/MatchFinder.cs) geçerli bir takası bulur. Eşleşmeyi geçici takasla hesaplayıp taşların hareketten önceki hücrelerine döner. [BoardHints](../Assets/Scripts/Board/Presentation/BoardHints.cs) yalnızca o görselleri hareket ettirir. Dokununca veya bir taşı seçince ipucu durur. Taşlar düşerken ipucu gösterilmez.
 
-Unity'de **Board → Board Hints** bileşeninden süreleri saniye cinsinden değiştirebilirsin. İlk gösterim 0,65 saniye sonra başlar. Sonraki hamlelerde tahta 3,5 saniye boşta kalınca ipucu görünür. Efekt 1,65 saniye sürer, 2 saniye ara verip tekrarlanır.
+Unity'de **Board → Board Hints** bileşeninden süreleri saniye cinsinden değiştirebilirsin. İlk gösterim 5 saniye sonra başlar. Sonraki hamlelerde tahta 8 saniye boşta kalınca ipucu görünür. Efekt 1,65 saniye sürer, 4 saniye ara verip tekrarlanır.
 
 ## Hangi sırayla ilerleyelim?
 
