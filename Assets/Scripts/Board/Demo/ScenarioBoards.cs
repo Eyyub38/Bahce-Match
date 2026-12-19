@@ -11,7 +11,8 @@ public static class ScenarioBoards
         "Yatay 3 su (P1 + P2)",
         "T kesişimi 5 su (P2 + P3)",
         "Dikey 4 su (P4)",
-        "Satır taşı + bomba zinciri"
+        "Satır taşı + bomba zinciri",
+        "Dikey 3 çöp (P2)"
     };
 
     private static readonly Vector2Int[][] Water =
@@ -21,14 +22,16 @@ public static class ScenarioBoards
         new[] { C(1, 1), C(3, 1), C(2, 2) },
         new[] { C(2, 3), C(4, 3), C(3, 2), C(3, 4), C(3, 5) },
         new[] { C(6, 0), C(6, 1), C(6, 3), C(7, 2) },
-        new Vector2Int[0]
+        new Vector2Int[0],
+        new[] { C(2, 0), C(2, 1), C(3, 2) }
     };
 
     // Senaryodaki hasat ödül taşları.
     private static readonly (Vector2Int cell, Piece kind)[][] Rewards =
     {
         null, null, null, null, null,
-        new[] { (C(3, 4), Piece.RowBlast), (C(6, 3), Piece.Bomb) }
+        new[] { (C(3, 4), Piece.RowBlast), (C(6, 3), Piece.Bomb) },
+        null
     };
 
     private static readonly (Vector2Int from, Vector2Int to)[] Moves =
@@ -38,8 +41,12 @@ public static class ScenarioBoards
         (C(2, 2), C(2, 1)),
         (C(3, 2), C(3, 3)),
         (C(7, 2), C(6, 2)),
-        (C(3, 4), C(3, 3))
+        (C(3, 4), C(3, 3)),
+        (C(3, 2), C(2, 2))
     };
+
+    // Senaryonun hamlesinde eşleşen taş türü.
+    public static Piece MatchKind(int index) => index == 6 ? Piece.Trash : Piece.Water;
 
     private static readonly Piece[] Filler = { Piece.Light, Piece.Fertilizer, Piece.Seed };
 
@@ -56,7 +63,7 @@ public static class ScenarioBoards
         for (int x = 0; x < BoardState.Size; x++)
             board[C(x, y)] = Filler[(x + y) % Filler.Length];
         foreach (var cell in Water[index])
-            board[cell] = Piece.Water;
+            board[cell] = MatchKind(index);
         if (Rewards[index] != null)
             foreach (var (cell, kind) in Rewards[index])
                 board[cell] = kind;

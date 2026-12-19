@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Hasat ödül taşlarının geçici görünümü: renkli yuvarlak taban ve üstünde işaret.
-// Satır taşı: yatay çift ok. Bomba: sekiz köşeli yıldız.
+// Model gelene kadar ödül taşlarının ve çöpün geçici görünümü: renkli yuvarlak taban ve üstünde işaret.
+// Satır taşı: yatay çift ok. Bomba: sekiz köşeli yıldız. Çöp: gri taban, koyu çarpı.
 public static class RewardMesh
 {
     private static readonly Dictionary<Piece, Mesh> Cache = new Dictionary<Piece, Mesh>();
@@ -22,13 +22,24 @@ public static class RewardMesh
         var triangles = new List<int>();
 
         bool row = kind == Piece.RowBlast;
-        Color32 rim = row ? new Color32(0x8a, 0x2c, 0x12, 255) : new Color32(0x1e, 0x1e, 0x2a, 255);
-        Color32 body = row ? new Color32(0xe0, 0x5a, 0x2b, 255) : new Color32(0x3d, 0x3d, 0x52, 255);
-        Color32 mark = row ? new Color32(0xff, 0xf5, 0xda, 255) : new Color32(0xff, 0xd2, 0x3f, 255);
+        bool trash = kind == Piece.Trash;
+        Color32 rim = trash ? new Color32(0x5e, 0x5e, 0x5e, 255) : row ? new Color32(0x8a, 0x2c, 0x12, 255) : new Color32(0x1e, 0x1e, 0x2a, 255);
+        Color32 body = trash ? new Color32(0x9c, 0x9a, 0x94, 255) : row ? new Color32(0xe0, 0x5a, 0x2b, 255) : new Color32(0x3d, 0x3d, 0x52, 255);
+        Color32 mark = trash ? new Color32(0x3a, 0x38, 0x36, 255) : row ? new Color32(0xff, 0xf5, 0xda, 255) : new Color32(0xff, 0xd2, 0x3f, 255);
 
         Fan(vertices, colors, triangles, Circle(0.42f, 0.03f), rim);
         Fan(vertices, colors, triangles, Circle(0.36f, 0f), body);
-        if (row)
+        if (trash)
+        {
+            foreach (float angle in new[] { 45f, -45f })
+            {
+                var turn = Quaternion.Euler(0, 0, angle);
+                var bar = new[] { new Vector3(-0.24f, -0.05f), new Vector3(-0.24f, 0.05f), new Vector3(0.24f, 0.05f), new Vector3(0.24f, -0.05f) };
+                for (int i = 0; i < bar.Length; i++) bar[i] = turn * bar[i] + Vector3.forward * -0.04f;
+                Fan(vertices, colors, triangles, bar, mark);
+            }
+        }
+        else if (row)
         {
             const float z = -0.04f;
             Fan(vertices, colors, triangles, new[]

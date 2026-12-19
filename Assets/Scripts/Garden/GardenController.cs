@@ -314,6 +314,7 @@ public sealed class GardenController : MonoBehaviour
             if (used < got) part += $" ({got - used} boşa: {WasteReason(before, (Piece)kind, used)})";
             parts.Add(part);
         }
+        if (p.Trashed > 0) parts.Add(TrashPart(p, before, change));
         if (parts.Count == 0 && change == PlotChange.None) return;
 
         string state = before.awaiting ? "Seçim bekliyor"
@@ -327,6 +328,24 @@ public sealed class GardenController : MonoBehaviour
             _ => ""
         };
         AddLog($"{prefix}  P{plot + 1} [{state}] {string.Join(", ", parts)}{outcome}");
+    }
+
+    private static string TrashPart(Plot p, (PlantDefinition plant, int stage, bool awaiting) before, PlotChange change)
+    {
+        string part = $"çöp +{p.Trashed}";
+        int idle = p.Trashed - p.Removed.Count;
+        if (p.Removed.Count > 0)
+        {
+            var names = new List<string>();
+            foreach (var kind in p.Removed) names.Add(Names[(int)kind]);
+            part += $" ({p.Removed.Count} kaynak silindi: {string.Join(", ", names)}";
+            return part + (idle > 0 ? $"; {idle} etkisiz)" : ")");
+        }
+        string reason = before.awaiting || change == PlotChange.AwaitingChoice ? "seçim bekliyor"
+            : !before.plant ? "parsel boş"
+            : change == PlotChange.Grew || change == PlotChange.Harvested ? "aşama tamamlandı"
+            : "silinecek ikon yok";
+        return part + $" (etkisiz: {reason})";
     }
 
     private static string WasteReason((PlantDefinition plant, int stage, bool awaiting) before, Piece kind, int used)

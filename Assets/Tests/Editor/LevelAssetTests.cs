@@ -14,7 +14,7 @@ public class LevelAssetTests
         CollectionAssert.AreEqual(plants, level.plants.Select(p => p.displayName), path);
         CollectionAssert.AreEqual(goals, level.goals.Select(g => (g.plant.displayName, g.count)), path);
         var d = level.distribution;
-        CollectionAssert.AreEqual(weights, new[] { d.water, d.light, d.fertilizer, d.seed }, path);
+        CollectionAssert.AreEqual(weights, new[] { d.water, d.light, d.fertilizer, d.seed, d.trash }, path);
         Assert.AreEqual(tutorial, level.tutorialOpening, path);
     }
 
@@ -22,10 +22,10 @@ public class LevelAssetTests
     public void LevelsMatchTheDesign()
     {
         AssertLevel("Assets/Garden/Level01.asset", new[] { "Marul" },
-            new[] { ("Marul", 3) }, new[] { 25, 25, 25, 25 }, true);
+            new[] { ("Marul", 3) }, new[] { 25, 25, 25, 25, 0 }, true);
         AssertLevel("Assets/Garden/Level02.asset", new[] { "Marul", "Ayçiçeği" },
-            new[] { ("Ayçiçeği", 2) }, new[] { 25, 35, 15, 25 }, false);
+            new[] { ("Ayçiçeği", 2) }, new[] { 23, 31, 13, 23, 10 }, false);
         AssertLevel("Assets/Garden/Level03.asset", new[] { "Marul", "Ayçiçeği", "Domates" },
-            new[] { ("Domates", 2), ("Ayçiçeği", 1) }, new[] { 25, 30, 20, 25 }, false);
+            new[] { ("Domates", 2), ("Ayçiçeği", 1) }, new[] { 21, 26, 17, 21, 15 }, false);
     }
 }

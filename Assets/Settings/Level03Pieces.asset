@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9db769fb65704ba492db51c4425037e7, type: 3}
   m_Name: Level03Pieces
   m_EditorClassIdentifier: Assembly-CSharp::PieceDistribution
-  water: 25
-  light: 30
-  fertilizer: 20
-  seed: 25
+  water: 21
+  light: 26
+  fertilizer: 17
+  seed: 21
+  trash: 15

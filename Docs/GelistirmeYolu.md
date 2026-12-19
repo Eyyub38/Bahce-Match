@@ -14,9 +14,9 @@ Unity'de [BoardDemo sahnesini](../Assets/Scenes/BoardDemo.unity) açıp Play'e b
 
 Editörde ve development build'de sol üstteki **Test** düğmesi paneli açar. Panel açıkken tahta girdisi kapalıdır; kapatınca oynamaya devam edilir. Normal build'de panel yoktur.
 
-- **Hazır tahtalar:** Öğretici açılış, dikey 3 su (P2), yatay 3 su (P1 + P2), T kesişimi, dikey 4 su ve satır taşı + bomba zinciri. Yüklenince oynanacak hamle panelde yazar.
+- **Hazır tahtalar:** Öğretici açılış, dikey 3 su (P2), yatay 3 su (P1 + P2), T kesişimi, dikey 4 su, satır taşı + bomba zinciri ve dikey 3 çöp (P2). Yüklenince oynanacak hamle panelde yazar.
 - **Bölümler:** 1, 2 veya 3. bölümü doğrudan yükleme.
-- **Parseller:** Her parseli boşaltma, bölümde açık bitkilerden birini seçip bir aşamaya koyma, tek tıkla +1 kaynak verme ve parselin sütununa satır taşı veya bomba koyma.
+- **Parseller:** Her parseli boşaltma, bölümde açık bitkilerden birini seçip bir aşamaya koyma, tek tıkla +1 kaynak veya +1 çöp verme ve parselin sütununa satır taşı veya bomba koyma.
 - **Bölüm:** ±5 hamle, karıştırma ve yeniden başlatma.
 - **Dalga dökümü:** Her dalgada her parsele ne geldiği ve neyin neden boşa gittiği. Panel kapalıyken son üç satır ekranın altında görünür.
 
@@ -33,6 +33,10 @@ Kartların nasıl sunulacağı game designer ile denenecek. **Assets/Settings/Ga
 - **A** (varsayılan) · Açık bitki sayısı kadar kart. Tek bitki açıkken kart çıkmaz, bitki doğrudan ekilir.
 - **B** · Her zaman 3 kart. Açık bitkiler sırayla tekrar eder.
 - **C** · Bütün açık bitkiler. Tek bitki açıkken de kart çıkar.
+
+## Çöp
+
+Çöp beşinci taş türüdür ve diğerleri gibi eşleşir. Eşleşen her çöp, sütununun parselindeki bitkinin o aşamada en son dolan ihtiyaç ikonunu siler; bitki önceki aşamaya dönmez. Aynı dalgada önce kaynaklar, sonra çöp işlenir. Boş veya seçim bekleyen parselde çöp etkisizdir. Bombayla kırılan çöp parsele gitmez. İpucu, başka hamle varken çöp eşleşmesi göstermez. Çöp oranı bölümün taş dağılımındaki **Trash** ağırlığıdır: 1. bölüm %0, 2. bölüm %10, 3. bölüm %15. Dökümde "çöp +3 (1 kaynak silindi: ışık; 2 etkisiz)" gibi satırlar görünür.
 
 ## Hasat taşları
 
