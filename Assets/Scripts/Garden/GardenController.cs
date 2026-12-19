@@ -362,6 +362,7 @@ public sealed class GardenController : MonoBehaviour
     internal void SetPlot(int plot, PlantDefinition plant, int stage)
     {
         garden[plot].Set(plant, stage);
+        if (level.weeds && !board.IsBusy) garden.EndMove(false, tuning.weedLimit);
         AddLog($"Test  P{plot + 1} → {Describe(garden[plot]).Replace('\n', ' ')}");
         Refresh();
         // Elle değiştirilen parsel artık seçim beklemiyorsa sıradan çıkar.
@@ -380,7 +381,12 @@ public sealed class GardenController : MonoBehaviour
         if (change == PlotChange.Harvested) session.RecordHarvest(before.plant);
         Report("Test", plot, before, change);
         if (change == PlotChange.Harvested) DropReward("Test", plot, before.plant, new ClearedPiece[0]);
-        if (!board.IsBusy) Conclude(session.EndMove(false));
+        if (!board.IsBusy)
+        {
+            // Panel hamle dışı: beslenme bayrağı sıradaki hamleye taşınmasın.
+            if (level.weeds) garden.EndMove(false, tuning.weedLimit);
+            Conclude(session.EndMove(false));
+        }
         else Refresh();
     }
 

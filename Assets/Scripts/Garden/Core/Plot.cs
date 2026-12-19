@@ -82,6 +82,8 @@ public sealed class Plot
     {
         if (!AwaitingChoice || !plant) return;
         Set(plant, 0);
+        // Kart hamle bittikten sonra seçilir; sıradaki hamle beslenmezse ot büyür.
+        fed = false;
     }
 
     // amounts dizisi Piece sırasıyla indekslenir. İhtiyaçtan fazlası boşa gider.

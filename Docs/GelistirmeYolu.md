@@ -36,7 +36,7 @@ Kartların nasıl sunulacağı game designer ile denenecek. **Assets/Settings/Ga
 
 ## Yabani ot
 
-3. bölümde (bölüm varlığındaki **Weeds** ayarı) bir hamlede bitkiye işe yarar kaynak gitmezse yanındaki ot bir kademe büyür ve kartın köşesinde "Ot 3/5" görünür; 3. kademeden sonra kırmızıdır. 5. kademede (**GameTuning → Weed Limit**) bitki hangi aşamada olursa olsun kurur ve parsel boşalır. Bitkinin istemediği ya da ihtiyacı dolmuş kaynak, çöp ve aletler otu büyütmez; kürek veya hortumla gelen işe yarar kaynak otu sıfırlar. Bitki ekildiği hamlede ot büyümez.
+3. bölümde (bölüm varlığındaki **Weeds** ayarı) bir hamlede bitkiye işe yarar kaynak gitmezse yanındaki ot bir kademe büyür ve kartın köşesinde "Ot 3/5" görünür; 3. kademeden itibaren kırmızıdır. 5. kademede (**GameTuning → Weed Limit**) bitki hangi aşamada olursa olsun kurur ve parsel boşalır. Bitkinin istemediği ya da ihtiyacı dolmuş kaynak, çöp ve aletler otu büyütmez; kürek veya hortumla gelen işe yarar kaynak otu sıfırlar. Bitki ekildiği hamlede ot büyümez.
 
 ## Aletler
 

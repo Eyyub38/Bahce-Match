@@ -20,5 +20,5 @@
 | Ne sayılır | Yalnız oyuncunun hamleleri otu büyütür. Kürek ve hortumla gelen işe yarar kaynak otu sıfırlar. |
 | Parseller | Yalnız bitkili parsel. Ekildiği hamlede ot büyümez; yeni bitki ve hasat sonrası parsel otu 0'dan başlatır. |
 | Kuruma | Parsel boşalır, dökümde "kurudu" yazar; ödül düşmez, hedefe sayılmaz. Sınır GameTuning'de (5). |
-| Görünüm | Kartın köşesinde "Ot 3/5"; 3. kademeden sonra kırmızı. |
+| Görünüm | Kartın köşesinde "Ot 3/5"; 3. kademeden itibaren kırmızı. |
 | Test | Parsellere "+ot" düğmesi. |

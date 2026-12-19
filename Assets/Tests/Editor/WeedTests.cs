@@ -112,4 +112,15 @@ public class WeedTests
         garden[0].Set(lettuce, 1);
         Assert.AreEqual(0, garden[0].Weed);
     }
+
+    [Test]
+    public void CardPickedPlantGrowsOnNextDryMove()
+    {
+        var garden = new Garden(3, null);
+        garden.Give(0, Piece.Seed, 3);
+        garden.EndMove(true, Limit);
+        garden.Plant(0, lettuce);
+        garden.EndMove(true, Limit);
+        Assert.AreEqual(1, garden[0].Weed);
+    }
 }
