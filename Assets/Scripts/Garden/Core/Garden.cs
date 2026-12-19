@@ -27,6 +27,8 @@ public sealed class Garden
         return plots[plot].Receive(row, autoPlant);
     }
 
+    public void Plant(int plot, PlantDefinition plant) => plots[plot].Choose(plant);
+
     public PlotChange[] ApplyWave(IReadOnlyList<ClearedPiece> pieces)
     {
         var amounts = new int[PlotCount, 5];

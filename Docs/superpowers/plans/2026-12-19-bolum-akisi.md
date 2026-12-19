@@ -45,9 +45,9 @@
 
 **Dosyalar:** Değiştir `Assets/Scripts/Garden/Core/Plot.cs`, `Garden.cs` · Test `GardenTests.cs`
 
-**Üretir:** `PlotChange.AwaitingChoice` (yeni değer); `Plot.AwaitingChoice { get; }`; `Plot.Plant(PlantDefinition plant)` (yalnız seçim beklerken: Plant = plant, aşama 0); `Garden.Plant(int plot, PlantDefinition plant)`. `Receive(amounts, autoPlant)` tohum eşiğinde `autoPlant == null` ise `AwaitingChoice = true`, `Seeds = 0` ve `PlotChange.AwaitingChoice` döner. Seçim beklerken her kaynak boşa gider (`Used` 0) ve `None` döner. `Set(...)` seçim beklemeyi temizler.
+**Üretir:** `PlotChange.AwaitingChoice` (yeni değer); `Plot.AwaitingChoice { get; }`; `Plot.Choose(PlantDefinition plant)` (yalnız seçim beklerken: Plant = plant, aşama 0); `Garden.Plant(int plot, PlantDefinition plant)`. `Receive(amounts, autoPlant)` tohum eşiğinde `autoPlant == null` ise `AwaitingChoice = true`, `Seeds = 0` ve `PlotChange.AwaitingChoice` döner. Seçim beklerken her kaynak boşa gider (`Used` 0) ve `None` döner. `Set(...)` seçim beklemeyi temizler.
 
-- [ ] Testler: `NullAutoPlantMakesPlotAwaitChoice`, `ResourcesWhileAwaitingChoiceAreLost`, `PlantAppliesChoiceAtFirstStage`, `PlantIsIgnoredWhenNotAwaiting` (ekili parselde `Plant` bitkiyi değiştirmez).
+- [ ] Testler: `NullAutoPlantMakesPlotAwaitChoice`, `ResourcesWhileAwaitingChoiceAreLost`, `PlantAppliesChoiceAtFirstStage`, `PlantIsIgnoredWhenNotAwaiting` (ekili parselde `Choose` bitkiyi değiştirmez).
 - [ ] RED → uygula → GREEN. Commit: "Tohumu dolan parsel bitki seçimini bekler".
 
 ### Görev 3: Bölüm tanımları ve tahtanın bölümden kurulması

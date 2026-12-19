@@ -5,7 +5,9 @@ public enum PlotChange
     None,
     Planted,
     Grew,
-    Harvested
+    Harvested,
+    // Tohum doldu, oyuncunun kartla bitki seçmesi bekleniyor.
+    AwaitingChoice
 }
 
 // Bir parselin bitkisi, aşaması ve dolan ihtiyaçları. Her dalgada bir kez beslenir.
@@ -20,6 +22,7 @@ public sealed class Plot
     public PlantDefinition Plant { get; private set; }
     public int StageIndex { get; private set; }
     public int Seeds { get; private set; }
+    public bool AwaitingChoice { get; private set; }
 
     public Plot(int seedsToPlant)
     {
@@ -36,7 +39,15 @@ public sealed class Plot
         Plant = plant;
         StageIndex = plant ? stageIndex : 0;
         Seeds = 0;
+        AwaitingChoice = false;
         System.Array.Clear(filled, 0, filled.Length);
+    }
+
+    // Seçim bekleyen parsele kartla seçilen bitkiyi ilk aşamadan ek.
+    public void Choose(PlantDefinition plant)
+    {
+        if (!AwaitingChoice || !plant) return;
+        Set(plant, 0);
     }
 
     // amounts dizisi Piece sırasıyla indekslenir. İhtiyaçtan fazlası boşa gider.
@@ -44,6 +55,8 @@ public sealed class Plot
     {
         System.Array.Copy(amounts, received, received.Length);
         System.Array.Clear(used, 0, used.Length);
+        // Seçim beklerken gelen her kaynak boşa gider.
+        if (AwaitingChoice) return PlotChange.None;
         if (Plant == null)
         {
             int seeds = amounts[(int)Piece.Seed];
@@ -51,10 +64,13 @@ public sealed class Plot
             Seeds += seeds;
             if (Seeds < seedsToPlant) return PlotChange.None;
 
-            Plant = autoPlant;
-            StageIndex = 0;
             Seeds = 0;
-            System.Array.Clear(filled, 0, filled.Length);
+            if (!autoPlant)
+            {
+                AwaitingChoice = true;
+                return PlotChange.AwaitingChoice;
+            }
+            Set(autoPlant, 0);
             return PlotChange.Planted;
         }
 
