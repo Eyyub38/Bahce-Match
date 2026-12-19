@@ -59,6 +59,17 @@ public class LevelSessionTests
     }
 
     [Test]
+    public void AddMovesChangesBudgetButKeepsAtLeastOne()
+    {
+        var session = new LevelSession(25, goals);
+        session.AddMoves(5);
+        Assert.AreEqual(30, session.MovesLeft);
+        session.AddMoves(-100);
+        Assert.AreEqual(1, session.MovesLeft);
+        Assert.AreEqual(LevelOutcome.Lost, session.EndMove(true));
+    }
+
+    [Test]
     public void FinishedSessionIgnoresFurtherMoves()
     {
         var session = new LevelSession(1, goals);

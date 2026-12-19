@@ -30,6 +30,13 @@ public sealed class LevelSession
         harvested[plant] = Harvested(plant) + 1;
     }
 
+    // Test paneli için. Oynanırken en az bir hamle bırakır.
+    public void AddMoves(int delta)
+    {
+        if (Outcome == LevelOutcome.Playing)
+            MovesLeft = System.Math.Max(1, MovesLeft + delta);
+    }
+
     public LevelOutcome EndMove(bool spentMove)
     {
         if (Outcome != LevelOutcome.Playing) return Outcome;

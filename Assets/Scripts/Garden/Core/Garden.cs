@@ -19,6 +19,14 @@ public sealed class Garden
 
     public static int PlotOf(Vector2Int cell) => cell.x / 2;
 
+    // Test paneli için: tek bir parsele tek türden kaynak gönder.
+    public PlotChange Give(int plot, Piece kind, int amount)
+    {
+        var row = new int[5];
+        row[(int)kind] = amount;
+        return plots[plot].Receive(row, autoPlant);
+    }
+
     public PlotChange[] ApplyWave(IReadOnlyList<ClearedPiece> pieces)
     {
         var amounts = new int[PlotCount, 5];
