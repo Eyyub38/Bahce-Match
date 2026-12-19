@@ -1,0 +1,38 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Dört parsel. Her parsel tam altındaki iki sütundan beslenir.
+public sealed class Garden
+{
+    public const int PlotCount = 4;
+    private readonly Plot[] plots = new Plot[PlotCount];
+    private readonly PlantDefinition autoPlant;
+
+    public Plot this[int index] => plots[index];
+
+    public Garden(int seedsToPlant, PlantDefinition autoPlant)
+    {
+        this.autoPlant = autoPlant;
+        for (int i = 0; i < PlotCount; i++)
+            plots[i] = new Plot(seedsToPlant);
+    }
+
+    public static int PlotOf(Vector2Int cell) => cell.x / 2;
+
+    public PlotChange[] ApplyWave(IReadOnlyList<ClearedPiece> pieces)
+    {
+        var amounts = new int[PlotCount, 5];
+        foreach (var piece in pieces)
+            amounts[PlotOf(piece.Cell), (int)piece.Kind]++;
+
+        var changes = new PlotChange[PlotCount];
+        var row = new int[5];
+        for (int plot = 0; plot < PlotCount; plot++)
+        {
+            for (int kind = 0; kind < row.Length; kind++)
+                row[kind] = amounts[plot, kind];
+            changes[plot] = plots[plot].Receive(row, autoPlant);
+        }
+        return changes;
+    }
+}
