@@ -16,7 +16,7 @@ Editörde ve development build'de sol üstteki **Test** düğmesi paneli açar. 
 
 - **Hazır tahtalar:** Öğretici açılış, dikey 3 su (P2), yatay 3 su (P1 + P2), T kesişimi, dikey 4 su, satır taşı + bomba zinciri ve dikey 3 çöp (P2). Yüklenince oynanacak hamle panelde yazar.
 - **Bölümler:** 1, 2 veya 3. bölümü doğrudan yükleme.
-- **Parseller:** Her parseli boşaltma, bölümde açık bitkilerden birini seçip bir aşamaya koyma, tek tıkla +1 kaynak veya +1 çöp verme ve parselin sütununa satır taşı veya bomba koyma.
+- **Parseller:** Her parseli boşaltma, bölümde açık bitkilerden birini seçip bir aşamaya koyma, tek tıkla +1 kaynak veya +1 çöp verme, yabani otu bir kademe büyütme ve parselin sütununa satır taşı veya bomba koyma.
 - **Bölüm:** ±5 hamle, karıştırma, yeniden başlatma ve aletleri doldurma.
 - **Dalga dökümü:** Her dalgada her parsele ne geldiği ve neyin neden boşa gittiği. Panel kapalıyken son üç satır ekranın altında görünür.
 
@@ -33,6 +33,10 @@ Kartların nasıl sunulacağı game designer ile denenecek. **Assets/Settings/Ga
 - **A** (varsayılan) · Açık bitki sayısı kadar kart. Tek bitki açıkken kart çıkmaz, bitki doğrudan ekilir.
 - **B** · Her zaman 3 kart. Açık bitkiler sırayla tekrar eder.
 - **C** · Bütün açık bitkiler. Tek bitki açıkken de kart çıkar.
+
+## Yabani ot
+
+3. bölümde (bölüm varlığındaki **Weeds** ayarı) bir hamlede bitkiye işe yarar kaynak gitmezse yanındaki ot bir kademe büyür ve kartın köşesinde "Ot 3/5" görünür; 3. kademeden sonra kırmızıdır. 5. kademede (**GameTuning → Weed Limit**) bitki hangi aşamada olursa olsun kurur ve parsel boşalır. Bitkinin istemediği ya da ihtiyacı dolmuş kaynak, çöp ve aletler otu büyütmez; kürek veya hortumla gelen işe yarar kaynak otu sıfırlar. Bitki ekildiği hamlede ot büyümez.
 
 ## Aletler
 

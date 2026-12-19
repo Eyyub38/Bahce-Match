@@ -13,6 +13,8 @@ public sealed class GameTuning : ScriptableObject
     [Header("Alet barları • kırılan taş sayısı")]
     [Min(1)] public int shovelCapacity = 9;
     [Min(1)] public int hoseCapacity = 12;
+    [Tooltip("Yabani ot bu kademeye ulaşınca bitki kurur.")]
+    [Min(2)] public int weedLimit = 5;
 }
 
 public enum CardMode

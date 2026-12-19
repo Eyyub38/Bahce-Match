@@ -20,4 +20,6 @@ public sealed class LevelDefinition : ScriptableObject
     public bool tutorialOpening;
     [Tooltip("Bölümde kullanılabilen aletler (en çok 2).")]
     public ToolKind[] tools;
+    [Tooltip("Beslenmeyen bitkinin yanında yabani ot büyür ve sınırda bitkiyi kurutur.")]
+    public bool weeds;
 }

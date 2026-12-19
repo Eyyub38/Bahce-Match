@@ -123,6 +123,7 @@ public sealed class GardenTestPanel : MonoBehaviour
             foreach (var kind in Kinds)
                 if (Button("+" + GardenController.Names[(int)kind])) garden.Give(p, kind);
             if (Button("+çöp")) garden.Give(p, Piece.Trash);
+            if (garden.Weeds && Button("+ot")) garden.AddWeed(p);
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();

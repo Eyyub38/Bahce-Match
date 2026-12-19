@@ -38,6 +38,8 @@ public sealed class GardenController : MonoBehaviour
         new List<(ToolBar, RectTransform, RectTransform, Image, Text)>();
     // Kürek hedef modunda: sıradaki dokunuş tahtadan bir taş seçer.
     private ToolBar targeting;
+    // Yabani ot açık bölümde her parsel kartının köşesindeki gösterge.
+    private readonly List<(GameObject badge, Image back, Text label)> weedBadges = new List<(GameObject, Image, Text)>();
     private static readonly Color ToolBack = new Color(0.11f, 0.37f, 0.27f, 0.92f);
     private static readonly Color ToolReadyBack = new Color(0.85f, 0.55f, 0.1f, 0.95f);
     private static readonly Color ToolFill = new Color(0.4f, 0.72f, 0.38f, 1f);
@@ -50,6 +52,7 @@ public sealed class GardenController : MonoBehaviour
     internal LevelSession Session => session;
     internal IReadOnlyList<PlantDefinition> Plants => level.plants;
     internal bool Targeting => targeting != null;
+    internal bool Weeds => level.weeds;
     internal int LevelIndex => levelIndex;
     internal int LevelCount => levels.Length;
     // En yeni satır başta. Test paneli bu dökümü gösterir.
@@ -83,6 +86,8 @@ public sealed class GardenController : MonoBehaviour
             int capacity = kinds[i] == ToolKind.Shovel ? tuning.shovelCapacity : tuning.hoseCapacity;
             CreateToolButton(new ToolBar(kinds[i], capacity), i, kinds.Length);
         }
+        if (level.weeds)
+            foreach (var plot in plots) CreateWeedBadge(plot.rectTransform);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         gameObject.AddComponent<GardenTestPanel>();
 #endif
@@ -171,6 +176,8 @@ public sealed class GardenController : MonoBehaviour
             Report("Hortum", plot, before, change);
             if (change == PlotChange.Harvested) DropReward("Hortum", plot, before.plant, new ClearedPiece[0]);
         }
+        // Hortum hamle değil: otu büyütmez, sıradaki hamlenin beslenme bayraklarını da taşımaz.
+        if (level.weeds) garden.EndMove(false, tuning.weedLimit);
         Conclude(session.EndMove(false));
     }
 
@@ -195,6 +202,17 @@ public sealed class GardenController : MonoBehaviour
     {
         targeting = null;
         ApplyInputLock();
+        Refresh();
+    }
+
+    // Test paneli: parselin otunu bir kademe büyüt.
+    internal void AddWeed(int plot)
+    {
+        var plant = garden[plot].Plant;
+        if (garden[plot].GrowWeed(tuning.weedLimit))
+            AddLog($"Test  P{plot + 1} {plant.displayName} kurudu (yabani ot)");
+        else if (plant)
+            AddLog($"Test  P{plot + 1} ot {garden[plot].Weed}/{tuning.weedLimit}");
         Refresh();
     }
 
@@ -270,6 +288,12 @@ public sealed class GardenController : MonoBehaviour
 
     private void Finish(int moveId, bool spentMove)
     {
+        if (level.weeds)
+        {
+            var before = Snapshot();
+            foreach (int plot in garden.EndMove(spentMove, tuning.weedLimit))
+                AddLog($"H{moveId}  P{plot + 1} {before[plot].plant.displayName} kurudu (yabani ot)");
+        }
         Conclude(session.EndMove(spentMove));
     }
 
@@ -474,6 +498,15 @@ public sealed class GardenController : MonoBehaviour
         for (int i = 0; i < plots.Length; i++)
             plots[i].text = Describe(garden[i]);
 
+        for (int i = 0; i < weedBadges.Count; i++)
+        {
+            var (badge, back, label) = weedBadges[i];
+            int weed = garden[i].Weed;
+            badge.SetActive(garden[i].Plant && weed > 0);
+            back.color = weed >= 3 ? new Color(0.72f, 0.16f, 0.1f, 0.95f) : new Color(0.27f, 0.42f, 0.16f, 0.95f);
+            label.text = $"Ot {weed}/{tuning.weedLimit}";
+        }
+
         foreach (var (bar, _, fill, back, label) in tools)
         {
             string name = bar.Kind == ToolKind.Shovel ? "Kürek" : "Hortum";
@@ -518,6 +551,20 @@ public sealed class GardenController : MonoBehaviour
         panel.localPosition = new Vector3(center.x, center.y, 0);
         go.GetComponent<Image>().color = PanelColor;
         return panel;
+    }
+
+    // Kartın sağ üst köşesi (parsel yazısının merkezine göre).
+    private void CreateWeedBadge(RectTransform plot)
+    {
+        var go = new GameObject("Weed", typeof(RectTransform), typeof(Image));
+        var badge = (RectTransform)go.transform;
+        badge.SetParent(plot, false);
+        badge.sizeDelta = new Vector2(84, 30);
+        badge.anchoredPosition = new Vector2(58, 106);
+        var label = AddText(badge, "", 20, Vector2.zero, 30, Color.white);
+        label.horizontalOverflow = HorizontalWrapMode.Overflow;
+        go.SetActive(false);
+        weedBadges.Add((go, go.GetComponent<Image>(), label));
     }
 
     // Bahçe kartları ile tahta arasındaki şerit (dünya y ≈ 8,13). Düğme: koyu zemin, dolum barı, yazı.
