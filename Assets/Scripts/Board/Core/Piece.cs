@@ -24,7 +24,7 @@ public readonly struct ClearedPiece
 {
     public readonly Vector2Int Cell;
     public readonly Piece Kind;
-    // Ödül taşı patlamasıyla kırıldı. Patlamayla kırılan çöp parsele gitmez.
+    // Ödül taşı patlaması veya kürekle kırıldı. Böyle kırılan çöp parsele gitmez.
     public readonly bool Blasted;
 
     public ClearedPiece(Vector2Int cell, Piece kind, bool blasted = false)

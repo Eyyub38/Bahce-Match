@@ -109,6 +109,26 @@ public sealed class Board : MonoBehaviour
         view.Show(state);
     }
 
+    // Kürek: tek taşı kır, ardından düşüş ve kaskadı hamle harcamadan işle. Ödül taşı seçilemez.
+    public bool Dig(Vector2Int cell)
+    {
+        if (IsBusy || !BoardState.Contains(cell)) return false;
+        var kind = state[cell];
+        if (kind == Piece.Empty || kind.IsReward()) return false;
+        if (TryGetComponent(out BoardHints hints)) hints.Cancel();
+        StartCoroutine(ResolveDig(cell, kind));
+        return true;
+    }
+
+    private IEnumerator ResolveDig(Vector2Int cell, Piece kind)
+    {
+        IsBusy = true;
+        moveId++;
+        // Kürekle kırılan çöp yok olur; parsele gitmesin diye patlama bayrağı taşır.
+        var first = new List<ClearedPiece> { new ClearedPiece(cell, kind, kind == Piece.Trash) };
+        yield return ResolveWaves(first, false);
+    }
+
     internal List<Vector2Int> GetHint(out Vector2Int a, out Vector2Int b)
     {
         if (IsTutorial && moveId == 0)
@@ -140,13 +160,19 @@ public sealed class Board : MonoBehaviour
 
         state.Swap(from, to);
         moveId++;
-        int wave = 0;
         var matches = MatchFinder.Find(state);
         // Takas edilen ödül taşları gittikleri hücrede patlar; aynı anda oluşan eşleşmelerle birlikte kırılır.
         var triggers = new List<Vector2Int>();
         if (state[from].IsReward()) triggers.Add(from);
         if (state[to].IsReward()) triggers.Add(to);
         matches = Blast.Merge(matches, Blast.Resolve(state, triggers));
+        yield return ResolveWaves(matches, true);
+    }
+
+    // İlk dalgadan başlayıp kaskad bitene kadar kır, düşür, doldur; sonunda hamleyi bildir.
+    private IEnumerator ResolveWaves(List<ClearedPiece> matches, bool spentMove)
+    {
+        int wave = 0;
         while (matches.Count > 0 && wave < MaxWavesPerMove)
         {
             foreach (var piece in matches)
@@ -167,7 +193,7 @@ public sealed class Board : MonoBehaviour
             view.Show(state);
         }
 
-        BoardSettled?.Invoke(moveId, true);
+        BoardSettled?.Invoke(moveId, spentMove);
         IsBusy = false;
     }
 }

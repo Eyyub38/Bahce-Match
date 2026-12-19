@@ -10,6 +10,9 @@ public sealed class GameTuning : ScriptableObject
     [Min(1)] public int movesPerLevel = 25;
     [Tooltip("Boş parselde tohum dolunca kartların nasıl sunulacağı. Game designer ile karar verilecek.")]
     public CardMode cardMode = CardMode.MatchUnlocked;
+    [Header("Alet barları • kırılan taş sayısı")]
+    [Min(1)] public int shovelCapacity = 9;
+    [Min(1)] public int hoseCapacity = 12;
 }
 
 public enum CardMode

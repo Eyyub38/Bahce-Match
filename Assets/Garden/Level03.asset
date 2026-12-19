@@ -23,3 +23,6 @@ MonoBehaviour:
     count: 1
   distribution: {fileID: 11400000, guid: 457f8e8b102143b5a6479f330538759c, type: 2}
   tutorialOpening: 0
+  tools:
+  - 0
+  - 1

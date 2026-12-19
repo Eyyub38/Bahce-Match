@@ -18,4 +18,6 @@ public sealed class LevelDefinition : ScriptableObject
     public PieceDistribution distribution;
     [Tooltip("Sabit öğretici dizilimle başlar.")]
     public bool tutorialOpening;
+    [Tooltip("Bölümde kullanılabilen aletler (en çok 2).")]
+    public ToolKind[] tools;
 }
