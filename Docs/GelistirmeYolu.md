@@ -15,11 +15,24 @@ Unity'de [BoardDemo sahnesini](../Assets/Scenes/BoardDemo.unity) açıp Play'e b
 Editörde ve development build'de sol üstteki **Test** düğmesi paneli açar. Panel açıkken tahta girdisi kapalıdır; kapatınca oynamaya devam edilir. Normal build'de panel yoktur.
 
 - **Hazır tahtalar:** Öğretici açılış, dikey 3 su (P2), yatay 3 su (P1 + P2), T kesişimi ve dikey 4 su. Yüklenince oynanacak hamle panelde yazar.
-- **Parseller:** Her parseli boşaltma, bitkiyi bir aşamaya koyma ve tek tıkla +1 kaynak verme.
+- **Bölümler:** 1, 2 veya 3. bölümü doğrudan yükleme.
+- **Parseller:** Her parseli boşaltma, bölümde açık bitkilerden birini seçip bir aşamaya koyma ve tek tıkla +1 kaynak verme.
 - **Bölüm:** ±5 hamle, karıştırma ve yeniden başlatma.
 - **Dalga dökümü:** Her dalgada her parsele ne geldiği ve neyin neden boşa gittiği. Panel kapalıyken son üç satır ekranın altında görünür.
 
-Dökümdeki boşa gitme nedenleri: *parsel boş* (tohumdan başka kaynak ekilmemiş parsele gelir), *ekim için fazla*, *bu aşama istemiyor*, *ihtiyaç zaten dolu* ve *ihtiyaçtan fazla*. Bir aşama dolunca aynı dalgadaki fazlalık yeni aşamaya taşınmaz; sayaç yeni aşamada 0'dan başlar.
+Dökümdeki boşa gitme nedenleri: *parsel boş* (tohumdan başka kaynak ekilmemiş parsele gelir), *seçim bekliyor* (tohumu dolmuş, bitkisi seçilmemiş parsel), *ekim için fazla*, *bu aşama istemiyor*, *ihtiyaç zaten dolu* ve *ihtiyaçtan fazla*. Bir aşama dolunca aynı dalgadaki fazlalık yeni aşamaya taşınmaz; sayaç yeni aşamada 0'dan başlar.
+
+## Bölümler ve tohum kartları
+
+Üç bölüm [Assets/Garden](../Assets/Garden) içindeki `Level01`–`Level03` varlıklarında tanımlı. Her bölüm açık bitkileri, hasat hedeflerini, taş dağılımını ve öğretici açılışı belirler. 1. bölüm yalnız marulla öğretici açılıştan başlar, hedefi 3 marul. 2. bölümde marul ve ayçiçeği açık, hedef 2 ayçiçeği; ışık daha sık düşer. 3. bölümde domates de açılır, hedef 2 domates ve 1 ayçiçeği. Kazanınca ekrana dokunmak sonraki bölümü, kaybedince aynı bölümü açar. 3. bölümden sonra oyun 1. bölüme döner.
+
+Boş parsele 3 tohum gelince parsel bitki seçimini bekler. Hamle bitince tahtanın ortasında kartlar açılır; seçim hamle saymaz ve bitene kadar tahta kilitlidir. Aynı hamlede birden çok parsel dolarsa kartlar sırayla sorulur. Bölüm bu hamlede biterse kart açılmaz. Seçim beklerken parsele gelen kaynaklar boşa gider.
+
+Kartların nasıl sunulacağı game designer ile denenecek. **Assets/Settings/GameTuning** içindeki **Card Mode** üç seçenek sunar:
+
+- **A** (varsayılan) · Açık bitki sayısı kadar kart. Tek bitki açıkken kart çıkmaz, bitki doğrudan ekilir.
+- **B** · Her zaman 3 kart. Açık bitkiler sırayla tekrar eder.
+- **C** · Bütün açık bitkiler. Tek bitki açıkken de kart çıkar.
 
 ## Hareketli ipucu
 
@@ -88,4 +101,4 @@ foreach (var piece in pieces)
 
 ## GDD'de netleştirilecek kararlar
 
-Metin ve ayar tablosu 8×8, açıklama çizimi 8×6. Uygulamada 8×8 kullanıyoruz. Marul için bitki tablosundaki 2 + 2 suyu esas alıyoruz. Üçten az bitki açıkken kartların nasıl sunulacağı, aynı anda oluşan birden fazla eşleşmede güneş panelinin hangi grubu etkileyeceği ve özel taşların hangi hücrede oluşacağı tasarım kararı bekliyor.
+Metin ve ayar tablosu 8×8, açıklama çizimi 8×6. Uygulamada 8×8 kullanıyoruz. Marul için bitki tablosundaki 2 + 2 suyu esas alıyoruz. Üçten az bitki açıkken kartların nasıl sunulacağı game designer ile denenecek (yukarıdaki Card Mode). Aynı anda oluşan birden fazla eşleşmede güneş panelinin hangi grubu etkileyeceği ve özel taşların hangi hücrede oluşacağı tasarım kararı bekliyor.

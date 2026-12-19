@@ -11,9 +11,8 @@ public sealed class GardenTestPanel : MonoBehaviour
 
     private Board board;
     private GardenController garden;
-    private BoardInput input;
     private bool open;
-    private bool inputWasEnabled;
+    private int plantIndex;
     private string status = "";
     private Vector2 scroll;
     private GUIStyle button, label, small, recent, header;
@@ -22,22 +21,12 @@ public sealed class GardenTestPanel : MonoBehaviour
     {
         board = GetComponent<Board>();
         garden = GetComponent<GardenController>();
-        input = GetComponent<BoardInput>();
     }
 
     private void Toggle()
     {
         open = !open;
-        if (!input) return;
-        if (open)
-        {
-            inputWasEnabled = input.enabled;
-            input.enabled = false;
-        }
-        else
-        {
-            input.enabled = inputWasEnabled && garden.Session.Outcome == LevelOutcome.Playing;
-        }
+        garden.SetPanelOpen(open);
     }
 
     private void Styles()
@@ -69,6 +58,7 @@ public sealed class GardenTestPanel : MonoBehaviour
 
         GUILayout.BeginArea(new Rect(12, 76, Mathf.Min(width - 24, 620), ReferenceHeight - 88), GUI.skin.box);
         scroll = GUILayout.BeginScrollView(scroll);
+        DrawLevels();
         DrawScenarios();
         DrawPlots();
         DrawLevel();
@@ -78,6 +68,16 @@ public sealed class GardenTestPanel : MonoBehaviour
     }
 
     private bool Button(string text) => GUILayout.Button(text, button, GUILayout.Height(48));
+
+    private void DrawLevels()
+    {
+        GUILayout.Label($"Bölüm {garden.LevelIndex + 1} oynanıyor", header);
+        GUILayout.BeginHorizontal();
+        for (int i = 0; i < garden.LevelCount; i++)
+            if (Button($"Bölüm {i + 1}")) garden.LoadLevel(i);
+        GUILayout.EndHorizontal();
+        GUILayout.Space(10);
+    }
 
     private void DrawScenarios()
     {
@@ -97,17 +97,26 @@ public sealed class GardenTestPanel : MonoBehaviour
     {
         GUILayout.Space(10);
         GUILayout.Label("Parseller", header);
-        var stages = garden.AutoPlant.stages;
+        var plants = garden.Plants;
+        plantIndex = Mathf.Clamp(plantIndex, 0, plants.Count - 1);
+        var names = new string[plants.Count];
+        for (int i = 0; i < names.Length; i++) names[i] = plants[i].displayName;
+        GUILayout.Label("Aşama düğmeleri bu bitkiyi koyar:", small);
+        plantIndex = GUILayout.Toolbar(plantIndex, names, button, GUILayout.Height(48));
+        var chosen = plants[plantIndex];
+
         for (int p = 0; p < Garden.PlotCount; p++)
         {
             var plot = garden.Garden[p];
-            string state = plot.Plant ? $"{plot.Plant.displayName} · {stages[plot.StageIndex].name}" : $"Boş · tohum {plot.Seeds}";
+            string state = plot.AwaitingChoice ? "Seçim bekliyor"
+                : plot.Plant ? $"{plot.Plant.displayName} · {plot.Plant.stages[plot.StageIndex].name}"
+                : $"Boş · tohum {plot.Seeds}";
             GUILayout.Label($"P{p + 1}: {state}", label);
 
             GUILayout.BeginHorizontal();
-            if (Button("Boş")) garden.SetPlot(p, -1);
-            for (int s = 0; s < stages.Length; s++)
-                if (Button(stages[s].name)) garden.SetPlot(p, s);
+            if (Button("Boş")) garden.SetPlot(p, null, 0);
+            for (int s = 0; s < chosen.stages.Length; s++)
+                if (Button(chosen.stages[s].name)) garden.SetPlot(p, chosen, s);
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();

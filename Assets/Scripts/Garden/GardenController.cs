@@ -4,42 +4,65 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Tahtanın olaylarını bahçeye ve bölüm oturumuna aktarır, parselleri metinle gösterir.
+// Tahtanın olaylarını bahçeye ve bölüm oturumuna aktarır, parselleri metinle gösterir,
+// tohum kartlarını sorar ve bölümler arasında geçişi yönetir.
 [RequireComponent(typeof(Board))]
 public sealed class GardenController : MonoBehaviour
 {
     [SerializeField] private GameTuning tuning;
-    [SerializeField] private LevelDefinition level;
+    [SerializeField] private LevelDefinition[] levels;
     [SerializeField] private Text[] plots;
     [SerializeField] private Text turn;
 
     private const int LogLimit = 60;
     internal static readonly string[] Names = { "", "su", "ışık", "gübre", "tohum" };
+    private static readonly Color PanelColor = new Color(0.11f, 0.37f, 0.27f, 0.94f);
+    private static readonly Color CardColor = new Color(1f, 0.96f, 0.85f);
+    private static readonly Color CardText = new Color(0.36f, 0.2f, 0.1f);
+
+    // Sahne yeniden yüklenince korunur; oyun açılınca 1. bölümden başlar.
+    private static int levelIndex;
+
     private Board board;
+    private LevelDefinition level;
     private Garden garden;
     private LevelSession session;
     private GameObject result;
+    private GameObject choicePanel;
+    private readonly Queue<int> choices = new Queue<int>();
+    private readonly List<(RectTransform rect, PlantDefinition plant)> cards = new List<(RectTransform, PlantDefinition)>();
     private readonly List<string> log = new List<string>();
+    private bool panelOpen;
 
     internal Garden Garden => garden;
     internal LevelSession Session => session;
-    internal PlantDefinition AutoPlant => level.plants[0];
+    internal IReadOnlyList<PlantDefinition> Plants => level.plants;
+    internal int LevelIndex => levelIndex;
+    internal int LevelCount => levels.Length;
     // En yeni satır başta. Test paneli bu dökümü gösterir.
     internal IReadOnlyList<string> Log => log;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetLevel() => levelIndex = 0;
 
     private void Awake()
     {
         board = GetComponent<Board>();
+        level = levels != null && levels.Length > 0 ? levels[Mathf.Clamp(levelIndex, 0, levels.Length - 1)] : null;
         // Eksik bağlantı, tahtanın coroutine'inde hata verip girdiyi kalıcı kilitlemesin.
         if (!tuning || !level || level.plants == null || level.plants.Length == 0 || level.goals == null)
         {
-            Debug.LogError("GardenController: tuning, level ve level.plants atanmalı.", this);
+            Debug.LogError("GardenController: tuning, levels ve her bölümün plants listesi atanmalı.", this);
             enabled = false;
             return;
         }
+
+        board.Configure(level.distribution, level.tutorialOpening);
         turn.verticalOverflow = VerticalWrapMode.Overflow;
         turn.lineSpacing = 0.9f;
-        garden = new Garden(tuning.seedsToPlant, level.plants[0]);
+        // Kart çıkmayacaksa (A modunda tek bitki) tohum dolunca bitki doğrudan ekilir.
+        bool choose = SeedCards.Offer(level.plants, tuning.cardMode).Length > 0;
+        garden = new Garden(tuning.seedsToPlant, choose ? null : level.plants[0]);
         session = new LevelSession(tuning.movesPerLevel, level.goals);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         gameObject.AddComponent<GardenTestPanel>();
@@ -62,21 +85,52 @@ public sealed class GardenController : MonoBehaviour
 
     private void Update()
     {
-        // Sonuç panelindeyken dokunmak bölümü yeniden başlatır.
         var pointer = Pointer.current;
-        if (result && pointer != null && pointer.press.wasPressedThisFrame)
-            Restart();
+        if (pointer == null || !pointer.press.wasPressedThisFrame) return;
+
+        if (result)
+        {
+            // Kazanınca sonraki bölüm (sonuncudan sonra baştan), kaybedince aynı bölüm.
+            bool won = session.Outcome == LevelOutcome.Won;
+            LoadLevel(won ? (levelIndex + 1) % levels.Length : levelIndex);
+            return;
+        }
+
+        if (!choicePanel) return;
+        Vector2 screen = pointer.position.ReadValue();
+        foreach (var (rect, plant) in cards)
+        {
+            if (!RectTransformUtility.RectangleContainsScreenPoint(rect, screen, turn.canvas.worldCamera)) continue;
+            Choose(plant);
+            return;
+        }
     }
 
-    internal void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    internal void LoadLevel(int index)
+    {
+        levelIndex = Mathf.Clamp(index, 0, levels.Length - 1);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    internal void Restart() => LoadLevel(levelIndex);
+
+    // Test paneli açıkken, kart seçilirken veya bölüm bitince tahta ve ipucu kapalı.
+    internal void SetPanelOpen(bool open)
+    {
+        panelOpen = open;
+        ApplyInputLock();
+    }
+
+    private void ApplyInputLock()
+    {
+        bool playable = session.Outcome == LevelOutcome.Playing && !choicePanel && !panelOpen;
+        if (TryGetComponent(out BoardInput input)) input.enabled = playable;
+        if (TryGetComponent(out BoardHints hints)) hints.enabled = session.Outcome == LevelOutcome.Playing && !choicePanel;
+    }
 
     private void Receive(int moveId, int wave, IReadOnlyList<ClearedPiece> pieces)
     {
-        // Hasattan sonra parsel boşalır; döküm ve hedef için önceki durumu oku.
-        var before = new (PlantDefinition plant, int stage)[Garden.PlotCount];
-        for (int i = 0; i < before.Length; i++)
-            before[i] = (garden[i].Plant, garden[i].StageIndex);
-
+        var before = Snapshot();
         var changes = garden.ApplyWave(pieces);
         for (int i = 0; i < changes.Length; i++)
         {
@@ -84,6 +138,15 @@ public sealed class GardenController : MonoBehaviour
             Report($"H{moveId} D{wave}", i, before[i], changes[i]);
         }
         Refresh();
+    }
+
+    // Hasattan sonra parsel boşalır; döküm ve hedef için önceki durumu oku.
+    private (PlantDefinition plant, int stage, bool awaiting)[] Snapshot()
+    {
+        var before = new (PlantDefinition, int, bool)[Garden.PlotCount];
+        for (int i = 0; i < before.Length; i++)
+            before[i] = (garden[i].Plant, garden[i].StageIndex, garden[i].AwaitingChoice);
+        return before;
     }
 
     private void Finish(int moveId, bool spentMove)
@@ -94,29 +157,83 @@ public sealed class GardenController : MonoBehaviour
     private void Conclude(LevelOutcome outcome)
     {
         Refresh();
-        if (outcome == LevelOutcome.Playing || result) return;
+        if (outcome == LevelOutcome.Playing)
+        {
+            QueueChoices();
+            return;
+        }
+        if (result) return;
 
-        if (TryGetComponent(out BoardInput input)) input.enabled = false;
-        if (TryGetComponent(out BoardHints hints)) hints.enabled = false;
-        ShowResult(outcome == LevelOutcome.Won ? "Bahçe hazır!\nKazandın" : "Hamleler bitti");
+        CloseChoices();
+        ApplyInputLock();
+        bool last = levelIndex == levels.Length - 1;
+        string title = outcome == LevelOutcome.Lost ? "Hamleler bitti"
+            : last ? "Bahçe tamam!" : "Kazandın!";
+        string hint = outcome == LevelOutcome.Lost ? "Tekrar denemek için dokun"
+            : last ? "Baştan başlamak için dokun" : "Sonraki bölüm için dokun";
+        ShowResult($"Bölüm {levelIndex + 1}", title, hint);
     }
 
-    // Test paneli: parseli boşalt (stage < 0) veya bölümün bitkisini istenen aşamaya koy.
-    internal void SetPlot(int plot, int stage)
+    // Hamle bitince tohumu dolan parseller sırayla kart ister.
+    private void QueueChoices()
     {
-        garden[plot].Set(stage < 0 ? null : level.plants[0], Mathf.Max(0, stage));
+        for (int i = 0; i < Garden.PlotCount; i++)
+            if (garden[i].AwaitingChoice && !choices.Contains(i))
+                choices.Enqueue(i);
+        if (!choicePanel) ShowNextChoice();
+    }
+
+    private void ShowNextChoice()
+    {
+        CloseChoices();
+        if (choices.Count > 0)
+        {
+            int plot = choices.Peek();
+            var offer = SeedCards.Offer(level.plants, tuning.cardMode);
+            ShowChoice(plot, offer.Length > 0 ? offer : level.plants);
+        }
+        ApplyInputLock();
+    }
+
+    private void Choose(PlantDefinition plant)
+    {
+        int plot = choices.Dequeue();
+        garden.Plant(plot, plant);
+        AddLog($"Seçim  P{plot + 1} → {plant.displayName} ekildi");
+        Refresh();
+        ShowNextChoice();
+    }
+
+    private void CloseChoices()
+    {
+        if (choicePanel) Destroy(choicePanel);
+        choicePanel = null;
+        cards.Clear();
+    }
+
+    // Test paneli: parseli boşalt (plant null) veya bitkiyi istenen aşamaya koy.
+    internal void SetPlot(int plot, PlantDefinition plant, int stage)
+    {
+        garden[plot].Set(plant, stage);
         AddLog($"Test  P{plot + 1} → {Describe(garden[plot]).Replace('\n', ' ')}");
         Refresh();
+        // Elle değiştirilen parsel artık seçim beklemiyorsa sıradan çıkar.
+        var waiting = new List<int>(choices);
+        choices.Clear();
+        foreach (int i in waiting)
+            if (garden[i].AwaitingChoice) choices.Enqueue(i);
+        if (choicePanel) ShowNextChoice();
     }
 
     // Test paneli: parsele tek kaynak gönder. Hedefi hamle harcamadan kontrol eder.
     internal void Give(int plot, Piece kind)
     {
-        var before = (garden[plot].Plant, garden[plot].StageIndex);
+        var before = Snapshot()[plot];
         var change = garden.Give(plot, kind, 1);
-        if (change == PlotChange.Harvested) session.RecordHarvest(before.Plant);
+        if (change == PlotChange.Harvested) session.RecordHarvest(before.plant);
         Report("Test", plot, before, change);
-        Conclude(session.EndMove(false));
+        if (!board.IsBusy) Conclude(session.EndMove(false));
+        else Refresh();
     }
 
     internal void AddMoves(int delta)
@@ -125,7 +242,7 @@ public sealed class GardenController : MonoBehaviour
         Refresh();
     }
 
-    private void Report(string prefix, int plot, (PlantDefinition plant, int stage) before, PlotChange change)
+    private void Report(string prefix, int plot, (PlantDefinition plant, int stage, bool awaiting) before, PlotChange change)
     {
         var p = garden[plot];
         var parts = new List<string>();
@@ -140,19 +257,22 @@ public sealed class GardenController : MonoBehaviour
         }
         if (parts.Count == 0 && change == PlotChange.None) return;
 
-        string state = before.plant ? $"{before.plant.displayName} · {before.plant.stages[before.stage].name}" : "Boş";
+        string state = before.awaiting ? "Seçim bekliyor"
+            : before.plant ? $"{before.plant.displayName} · {before.plant.stages[before.stage].name}" : "Boş";
         string outcome = change switch
         {
             PlotChange.Planted => $" → {p.Plant.displayName} ekildi",
             PlotChange.Grew => $" → {p.Plant.stages[p.StageIndex].name} aşamasına geçti",
             PlotChange.Harvested => " → hasat edildi",
+            PlotChange.AwaitingChoice => " → tohum doldu, bitki seçimi bekliyor",
             _ => ""
         };
         AddLog($"{prefix}  P{plot + 1} [{state}] {string.Join(", ", parts)}{outcome}");
     }
 
-    private static string WasteReason((PlantDefinition plant, int stage) before, Piece kind, int used)
+    private static string WasteReason((PlantDefinition plant, int stage, bool awaiting) before, Piece kind, int used)
     {
+        if (before.awaiting) return "seçim bekliyor";
         if (!before.plant) return kind == Piece.Seed ? "ekim için fazla" : "parsel boş";
         if (before.plant.stages[before.stage].Need(kind) == 0) return "bu aşama istemiyor";
         return used == 0 ? "ihtiyaç zaten dolu" : "ihtiyaçtan fazla";
@@ -168,9 +288,11 @@ public sealed class GardenController : MonoBehaviour
     {
         var goals = new List<string>();
         foreach (var goal in level.goals)
-            goals.Add($"{goal.plant.displayName}  {session.Harvested(goal.plant)}/{goal.count}");
-        // Rozet dar: hamle büyük, hedef altta küçük satır.
-        turn.text = $"<size=30>Hamle  {session.MovesLeft}</size>\n<size=21>{string.Join("  ", goals)}</size>";
+            goals.Add($"{goal.plant.displayName} {session.Harvested(goal.plant)}/{goal.count}");
+        // Rozet dar (220 birim): bölüm ve hamle üstte, hedefler altta; iki hedefte yazı küçülür.
+        int goalSize = goals.Count > 1 ? 15 : 18;
+        turn.text = $"<size=22>Bölüm {levelIndex + 1} · Hamle {session.MovesLeft}</size>\n" +
+                    $"<size={goalSize}>{string.Join("  ", goals)}</size>";
 
         for (int i = 0; i < plots.Length; i++)
             plots[i].text = Describe(garden[i]);
@@ -178,6 +300,7 @@ public sealed class GardenController : MonoBehaviour
 
     private string Describe(Plot plot)
     {
+        if (plot.AwaitingChoice) return "Tohum hazır\nbitki seç";
         if (plot.Plant == null)
             return $"Boş\ntohum {plot.Seeds}/{tuning.seedsToPlant}";
 
@@ -188,36 +311,79 @@ public sealed class GardenController : MonoBehaviour
         return string.Join("\n", lines);
     }
 
-    // Tahtanın üstünde, HUD ile aynı dünya uzayı kanvasında basit bir sonuç paneli.
-    private void ShowResult(string title)
+    private static string Needs(PlantStage stage)
+    {
+        var parts = new List<string>();
+        foreach (var need in stage.needs)
+            parts.Add($"{need.amount} {Names[(int)need.kind]}");
+        return $"{stage.name}: {string.Join(", ", parts)}";
+    }
+
+    // Tahtanın merkezinde, HUD ile aynı dünya uzayı kanvasında bir panel.
+    private RectTransform CreatePanel(string name, Vector2 size)
     {
         var canvas = turn.canvas.transform;
-        result = new GameObject("Result", typeof(RectTransform), typeof(Image));
-        var panel = (RectTransform)result.transform;
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        var panel = (RectTransform)go.transform;
         panel.SetParent(canvas, false);
-        panel.sizeDelta = new Vector2(760, 420);
+        panel.sizeDelta = size;
         // Tahtanın merkezi (3.5, 3.5); kanvas taşların önünde durur.
         var center = canvas.InverseTransformPoint(new Vector3(3.5f, 3.5f, canvas.position.z));
         panel.localPosition = new Vector3(center.x, center.y, 0);
-        result.GetComponent<Image>().color = new Color(0.11f, 0.37f, 0.27f, 0.94f);
-
-        AddText(panel, title, 64, new Vector2(0, 50), 260);
-        AddText(panel, "Tekrar oynamak için dokun", 34, new Vector2(0, -140), 80);
+        go.GetComponent<Image>().color = PanelColor;
+        return panel;
     }
 
-    private void AddText(RectTransform parent, string value, int size, Vector2 position, float height)
+    private void ShowResult(string header, string title, string hint)
+    {
+        var panel = CreatePanel("Result", new Vector2(760, 460));
+        result = panel.gameObject;
+        AddText(panel, header, 32, new Vector2(0, 170), 60, Color.white);
+        AddText(panel, title, 64, new Vector2(0, 40), 200, Color.white);
+        AddText(panel, hint, 34, new Vector2(0, -160), 80, Color.white);
+    }
+
+    private void ShowChoice(int plot, IReadOnlyList<PlantDefinition> offer)
+    {
+        var panel = CreatePanel("Choice", new Vector2(820, 560));
+        choicePanel = panel.gameObject;
+        AddText(panel, $"P{plot + 1} için bitki seç", 40, new Vector2(0, 225), 70, Color.white);
+
+        const float gap = 20, top = 170, height = 440;
+        float width = (panel.sizeDelta.x - gap * (offer.Count + 1)) / offer.Count;
+        for (int i = 0; i < offer.Count; i++)
+        {
+            var go = new GameObject("Card", typeof(RectTransform), typeof(Image));
+            var card = (RectTransform)go.transform;
+            card.SetParent(panel, false);
+            card.sizeDelta = new Vector2(width, height);
+            card.anchoredPosition = new Vector2(-panel.sizeDelta.x / 2 + gap + width / 2 + i * (width + gap), top - height / 2 - 10);
+            go.GetComponent<Image>().color = CardColor;
+
+            var plant = offer[i];
+            var lines = new List<string>();
+            foreach (var stage in plant.stages) lines.Add(Needs(stage));
+            AddText(card, plant.displayName, 34, new Vector2(0, 160), 70, CardText);
+            var needs = AddText(card, string.Join("\n\n", lines), 22, new Vector2(0, -30), 300, CardText);
+            needs.fontStyle = FontStyle.Normal;
+            cards.Add((card, plant));
+        }
+    }
+
+    private Text AddText(RectTransform parent, string value, int size, Vector2 position, float height, Color color)
     {
         var go = new GameObject("Text", typeof(RectTransform), typeof(Text));
         var rect = (RectTransform)go.transform;
         rect.SetParent(parent, false);
-        rect.sizeDelta = new Vector2(parent.sizeDelta.x - 40, height);
+        rect.sizeDelta = new Vector2(parent.sizeDelta.x - 24, height);
         rect.anchoredPosition = position;
         var text = go.GetComponent<Text>();
         text.font = turn.font;
         text.fontSize = size;
         text.fontStyle = FontStyle.Bold;
         text.alignment = TextAnchor.MiddleCenter;
-        text.color = Color.white;
+        text.color = color;
         text.text = value;
+        return text;
     }
 }
