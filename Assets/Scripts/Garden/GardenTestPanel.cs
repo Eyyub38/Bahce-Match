@@ -150,6 +150,7 @@ public sealed class GardenTestPanel : MonoBehaviour
         if (Button("Karıştır") && !board.Shuffle()) status = "Karıştırılamadı (tahta meşgul olabilir).";
         if (Button("Yeniden başlat")) garden.Restart();
         GUILayout.EndHorizontal();
+        if (Button("Aletleri doldur")) garden.FillTools();
     }
 
     private void DrawLog()

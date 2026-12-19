@@ -33,6 +33,14 @@ public sealed class GardenController : MonoBehaviour
     private readonly List<(RectTransform rect, PlantDefinition plant)> cards = new List<(RectTransform, PlantDefinition)>();
     private readonly List<string> log = new List<string>();
     private bool panelOpen;
+    // Bölümün aletleri ve şeritteki düğmeleri.
+    private readonly List<(ToolBar bar, RectTransform button, RectTransform fill, Image back, Text label)> tools =
+        new List<(ToolBar, RectTransform, RectTransform, Image, Text)>();
+    // Kürek hedef modunda: sıradaki dokunuş tahtadan bir taş seçer.
+    private ToolBar targeting;
+    private static readonly Color ToolBack = new Color(0.11f, 0.37f, 0.27f, 0.92f);
+    private static readonly Color ToolReadyBack = new Color(0.85f, 0.55f, 0.1f, 0.95f);
+    private static readonly Color ToolFill = new Color(0.4f, 0.72f, 0.38f, 1f);
     private bool unlockPending;
     private float resultShownAt;
     // Sonuç paneli bu kadar süre dokunuşu yok sayar; son dalgadaki hızlı dokunuş paneli geçmesin.
@@ -41,6 +49,7 @@ public sealed class GardenController : MonoBehaviour
     internal Garden Garden => garden;
     internal LevelSession Session => session;
     internal IReadOnlyList<PlantDefinition> Plants => level.plants;
+    internal bool Targeting => targeting != null;
     internal int LevelIndex => levelIndex;
     internal int LevelCount => levels.Length;
     // En yeni satır başta. Test paneli bu dökümü gösterir.
@@ -68,6 +77,12 @@ public sealed class GardenController : MonoBehaviour
         bool choose = SeedCards.Offer(level.plants, tuning.cardMode).Length > 0;
         garden = new Garden(tuning.seedsToPlant, choose ? null : level.plants[0]);
         session = new LevelSession(tuning.movesPerLevel, level.goals);
+        var kinds = level.tools ?? new ToolKind[0];
+        for (int i = 0; i < kinds.Length; i++)
+        {
+            int capacity = kinds[i] == ToolKind.Shovel ? tuning.shovelCapacity : tuning.hoseCapacity;
+            CreateToolButton(new ToolBar(kinds[i], capacity), i, kinds.Length);
+        }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         gameObject.AddComponent<GardenTestPanel>();
 #endif
@@ -102,14 +117,89 @@ public sealed class GardenController : MonoBehaviour
             return;
         }
 
-        if (!choicePanel) return;
         Vector2 screen = pointer.position.ReadValue();
-        foreach (var (rect, plant) in cards)
+        if (choicePanel)
         {
-            if (!RectTransformUtility.RectangleContainsScreenPoint(rect, screen, turn.canvas.worldCamera)) continue;
-            Choose(plant);
+            foreach (var (rect, plant) in cards)
+            {
+                if (!RectTransformUtility.RectangleContainsScreenPoint(rect, screen, turn.canvas.worldCamera)) continue;
+                Choose(plant);
+                return;
+            }
             return;
         }
+
+        var hit = ToolAt(screen);
+        if (targeting != null)
+        {
+            // Hedef modunda tahtadaki taş kazılır; başka her dokunuş modu iptal eder.
+            if (hit == null && TryDig(screen)) return;
+            EndTargeting();
+            return;
+        }
+        if (hit != null && hit.Ready && !board.IsBusy && session.Outcome == LevelOutcome.Playing) UseTool(hit);
+    }
+
+    private ToolBar ToolAt(Vector2 screen)
+    {
+        foreach (var tool in tools)
+            if (RectTransformUtility.RectangleContainsScreenPoint(tool.button, screen, turn.canvas.worldCamera))
+                return tool.bar;
+        return null;
+    }
+
+    private void UseTool(ToolBar bar)
+    {
+        if (bar.Kind == ToolKind.Shovel)
+        {
+            targeting = bar;
+            ApplyInputLock();
+            Refresh();
+            return;
+        }
+
+        // Hortum: dört parsele birer su, hamle harcamadan.
+        bar.Reset();
+        AddLog("Hortum: dört parsele 1 su");
+        for (int plot = 0; plot < Garden.PlotCount; plot++)
+        {
+            var before = Snapshot()[plot];
+            var change = garden.Give(plot, Piece.Water, 1);
+            if (change == PlotChange.Harvested) session.RecordHarvest(before.plant);
+            Report("Hortum", plot, before, change);
+            if (change == PlotChange.Harvested) DropReward("Hortum", plot, before.plant, new ClearedPiece[0]);
+        }
+        Conclude(session.EndMove(false));
+    }
+
+    private bool TryDig(Vector2 screen)
+    {
+        var view = board.GetComponent<BoardView>();
+        var cell = Vector2Int.RoundToInt(view.PointerPosition(screen));
+        if (!board.CanDig(cell)) return false;
+        var kind = board.PieceAt(cell);
+        // Kazının dalgası bu satırdan sonra yazılsın diye önce döküme ekle.
+        AddLog(kind == Piece.Trash
+            ? $"Kürek: {cell.x + 1}. sütun, {cell.y + 1}. satır · çöp yok edildi"
+            : $"Kürek: {cell.x + 1}. sütun, {cell.y + 1}. satır · {Names[(int)kind]} parsele gidiyor");
+        board.Dig(cell);
+        targeting.Reset();
+        EndTargeting();
+        return true;
+    }
+
+    private void EndTargeting()
+    {
+        targeting = null;
+        ApplyInputLock();
+        Refresh();
+    }
+
+    // Test paneli.
+    internal void FillTools()
+    {
+        foreach (var tool in tools) tool.bar.FillUp();
+        Refresh();
     }
 
     internal void LoadLevel(int index)
@@ -135,7 +225,7 @@ public sealed class GardenController : MonoBehaviour
         else SetInput(false);
     }
 
-    private bool Playable => session.Outcome == LevelOutcome.Playing && !choicePanel && !panelOpen;
+    private bool Playable => session.Outcome == LevelOutcome.Playing && !choicePanel && !panelOpen && targeting == null;
 
     private void LateUpdate()
     {
@@ -156,6 +246,7 @@ public sealed class GardenController : MonoBehaviour
         LogBlast(prefix, pieces);
         var before = Snapshot();
         var changes = garden.ApplyWave(pieces);
+        foreach (var tool in tools) tool.bar.Add(pieces);
         for (int i = 0; i < changes.Length; i++)
         {
             if (changes[i] == PlotChange.Harvested) session.RecordHarvest(before[i].plant);
@@ -189,6 +280,7 @@ public sealed class GardenController : MonoBehaviour
         }
         if (result) return;
 
+        targeting = null;
         CloseChoices();
         ApplyInputLock();
         bool last = levelIndex == levels.Length - 1;
@@ -213,6 +305,7 @@ public sealed class GardenController : MonoBehaviour
         CloseChoices();
         if (choices.Count > 0)
         {
+            targeting = null;
             int plot = choices.Peek();
             var offer = SeedCards.Offer(level.plants, tuning.cardMode);
             ShowChoice(plot, offer.Length > 0 ? offer : level.plants);
@@ -375,6 +468,15 @@ public sealed class GardenController : MonoBehaviour
 
         for (int i = 0; i < plots.Length; i++)
             plots[i].text = Describe(garden[i]);
+
+        foreach (var (bar, _, fill, back, label) in tools)
+        {
+            string name = bar.Kind == ToolKind.Shovel ? "Kürek" : "Hortum";
+            fill.anchorMax = new Vector2((float)bar.Fill / bar.Capacity, 1);
+            back.color = bar.Ready ? ToolReadyBack : ToolBack;
+            label.text = bar == targeting ? "Kürek · taş seç"
+                : bar.Ready ? $"{name} · hazır" : $"{name}  {bar.Fill}/{bar.Capacity}";
+        }
     }
 
     private string Describe(Plot plot)
@@ -411,6 +513,31 @@ public sealed class GardenController : MonoBehaviour
         panel.localPosition = new Vector3(center.x, center.y, 0);
         go.GetComponent<Image>().color = PanelColor;
         return panel;
+    }
+
+    // Bahçe kartları ile tahta arasındaki şerit (dünya y ≈ 8,13). Düğme: koyu zemin, dolum barı, yazı.
+    private void CreateToolButton(ToolBar bar, int index, int count)
+    {
+        var canvas = turn.canvas.transform;
+        var go = new GameObject("Tool " + bar.Kind, typeof(RectTransform), typeof(Image));
+        var button = (RectTransform)go.transform;
+        button.SetParent(canvas, false);
+        button.sizeDelta = new Vector2(320, 58);
+        float x = 3.5f + (index - (count - 1) / 2f) * 3.5f;
+        var center = canvas.InverseTransformPoint(new Vector3(x, 8.13f, canvas.position.z));
+        button.localPosition = new Vector3(center.x, center.y, 0);
+
+        var fillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+        var fill = (RectTransform)fillGo.transform;
+        fill.SetParent(button, false);
+        fill.anchorMin = Vector2.zero;
+        fill.anchorMax = new Vector2(0, 1);
+        fill.offsetMin = new Vector2(4, 4);
+        fill.offsetMax = new Vector2(-4, -4);
+        fillGo.GetComponent<Image>().color = ToolFill;
+
+        var label = AddText(button, "", 26, Vector2.zero, 58, Color.white);
+        tools.Add((bar, button, fill, go.GetComponent<Image>(), label));
     }
 
     private void ShowResult(string header, string title, string hint)

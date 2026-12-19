@@ -110,11 +110,15 @@ public sealed class Board : MonoBehaviour
     }
 
     // Kürek: tek taşı kır, ardından düşüş ve kaskadı hamle harcamadan işle. Ödül taşı seçilemez.
+    public bool CanDig(Vector2Int cell) =>
+        !IsBusy && BoardState.Contains(cell) && state[cell] != Piece.Empty && !state[cell].IsReward();
+
+    internal Piece PieceAt(Vector2Int cell) => state[cell];
+
     public bool Dig(Vector2Int cell)
     {
-        if (IsBusy || !BoardState.Contains(cell)) return false;
+        if (!CanDig(cell)) return false;
         var kind = state[cell];
-        if (kind == Piece.Empty || kind.IsReward()) return false;
         if (TryGetComponent(out BoardHints hints)) hints.Cancel();
         StartCoroutine(ResolveDig(cell, kind));
         return true;

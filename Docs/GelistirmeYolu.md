@@ -17,7 +17,7 @@ Editörde ve development build'de sol üstteki **Test** düğmesi paneli açar. 
 - **Hazır tahtalar:** Öğretici açılış, dikey 3 su (P2), yatay 3 su (P1 + P2), T kesişimi, dikey 4 su, satır taşı + bomba zinciri ve dikey 3 çöp (P2). Yüklenince oynanacak hamle panelde yazar.
 - **Bölümler:** 1, 2 veya 3. bölümü doğrudan yükleme.
 - **Parseller:** Her parseli boşaltma, bölümde açık bitkilerden birini seçip bir aşamaya koyma, tek tıkla +1 kaynak veya +1 çöp verme ve parselin sütununa satır taşı veya bomba koyma.
-- **Bölüm:** ±5 hamle, karıştırma ve yeniden başlatma.
+- **Bölüm:** ±5 hamle, karıştırma, yeniden başlatma ve aletleri doldurma.
 - **Dalga dökümü:** Her dalgada her parsele ne geldiği ve neyin neden boşa gittiği. Panel kapalıyken son üç satır ekranın altında görünür.
 
 Dökümdeki boşa gitme nedenleri: *parsel boş* (tohumdan başka kaynak ekilmemiş parsele gelir), *seçim bekliyor* (tohumu dolmuş, bitkisi seçilmemiş parsel), *ekim için fazla*, *bu aşama istemiyor*, *ihtiyaç zaten dolu* ve *ihtiyaçtan fazla*. Bir aşama dolunca aynı dalgadaki fazlalık yeni aşamaya taşınmaz; sayaç yeni aşamada 0'dan başlar.
@@ -33,6 +33,13 @@ Kartların nasıl sunulacağı game designer ile denenecek. **Assets/Settings/Ga
 - **A** (varsayılan) · Açık bitki sayısı kadar kart. Tek bitki açıkken kart çıkmaz, bitki doğrudan ekilir.
 - **B** · Her zaman 3 kart. Açık bitkiler sırayla tekrar eder.
 - **C** · Bütün açık bitkiler. Tek bitki açıkken de kart çıkar.
+
+## Aletler
+
+3. bölümde bahçe kartları ile tahta arasındaki şeritte **Kürek** ve **Hortum** düğmeleri var. Hangi bölümde hangi aletin olduğu bölüm varlığındaki **Tools** listesinde; barların kapasitesi **GameTuning** içinde (kürek 9, hortum 12). Barlar tahtada kırılan taş sayısıyla dolar: kürek gübreyle, hortum suyla. Kaskad, patlama ve kürekle kırılan taşlar da sayılır; çöp saymaz. Dolu alet turuncuya döner. Aletler hamle harcamaz ve yalnız tahta durgunken kullanılır.
+
+- **Kürek:** Dokununca "taş seç" moduna geçer; tahtada dokunulan taş kırılır ve kendi parseline kaynak gönderir. Çöp seçilirse yok olur, ödül taşı seçilemez. Düğmeye veya tahta dışına dokunmak modu iptal eder.
+- **Hortum:** Dokununca dört parsele birer su verir.
 
 ## Çöp
 
