@@ -8,4 +8,16 @@ public sealed class GameTuning : ScriptableObject
     [Min(1)] public int seedsToPlant = 3;
     [Tooltip("Bir bölümde oynanabilecek hamle.")]
     [Min(1)] public int movesPerLevel = 25;
+    [Tooltip("Boş parselde tohum dolunca kartların nasıl sunulacağı. Game designer ile karar verilecek.")]
+    public CardMode cardMode = CardMode.MatchUnlocked;
+}
+
+public enum CardMode
+{
+    [InspectorName("A · Açık bitki sayısı kadar (tek bitki doğrudan ekilir)")]
+    MatchUnlocked,
+    [InspectorName("B · Her zaman 3 kart (bitkiler tekrar eder)")]
+    AlwaysThree,
+    [InspectorName("C · Bütün açık bitkiler (tek bitkide de kart)")]
+    AllUnlocked
 }
