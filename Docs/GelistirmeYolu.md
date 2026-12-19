@@ -1,0 +1,83 @@
+# Bahçe Match geliştirme sırası
+
+İlk denemede 3. sütunun en altındaki suyu bir hücre yukarı kaydır. Su eşleşmesi iki parsele dağılmalı. Ardından düşen ışıklar ilk parseli beslemeli. Bu ikisini tek hamlede gözlemlemek hem tahta kurallarını hem de bahçeye giden veriyi sınar.
+
+Unity'de [BoardDemo sahnesini](../Assets/Scenes/BoardDemo.unity) açıp Play'e bas. Game penceresinde 9:16 oranı mobil düzeni gösterir. İki komşu taşa sırayla da dokunabilirsin. Aynı ilk hamleyi yeniden denemek için Play'i durdurup başlat. Başlangıç düzeni ve yeni taşların rastgele sayı üreteci bu amaçla sabit tutuluyor.
+
+| [Başlangıç](BoardDemo-Baslangic.png) | [Bir hamleden sonra](BoardDemo-IlkHamle.png) |
+| --- | --- |
+| <img src="BoardDemo-Baslangic.png" width="255" alt="Üçüncü sütunun altında işaretli su taşı"> | <img src="BoardDemo-IlkHamle.png" width="255" alt="Birinci parselde 1 su ve 3 ışık, ikinci parselde 2 su"> |
+
+Örnek ilk üç adımı kapsıyor. Parsellerde son başarılı hamlenin toplamı görünür. Şimdilik bitkiler büyümüyor ve ekrandaki sayaç oynanan hamleyi gösteriyor. Çöp, özel taşlar, aletler ve bölüm sonu eklenmedi.
+
+## Hareketli ipucu
+
+[İlk ipucunu izle](BoardHint.mp4). Açılışta üç su taşı birlikte parlar. Kaydırılacak su, okun gösterdiği yöne hafifçe yaklaşır. Ortadaki gübre bu eşleşmeye girmediği için yerinde kalır.
+
+Her hamleden sonra [MatchFinder](../Assets/Scripts/Board/Core/MatchFinder.cs) geçerli bir takası bulur. Eşleşmeyi geçici takasla hesaplayıp taşların hareketten önceki hücrelerine döner. [BoardHints](../Assets/Scripts/Board/Presentation/BoardHints.cs) yalnızca o görselleri hareket ettirir. Dokununca veya bir taşı seçince ipucu durur. Taşlar düşerken ipucu gösterilmez.
+
+Unity'de **Board → Board Hints** bileşeninden süreleri saniye cinsinden değiştirebilirsin. İlk gösterim 0,65 saniye sonra başlar. Sonraki hamlelerde tahta 3,5 saniye boşta kalınca ipucu görünür. Efekt 1,65 saniye sürer, 2 saniye ara verip tekrarlanır.
+
+## Hangi sırayla ilerleyelim?
+
+| Sıra | Birlikte kuracağımız parça | Çalıştığını nasıl anlarız? |
+| --- | --- | --- |
+| 1 | **Kod 1** · Dört kaynak türü ve 8×8 tahta. Önce sabit bir dizilim kullan. | Köşenin iki komşusu var. Bir takası geri alınca 64 hücre de eski halinde. |
+| 2 | **Kod 1** · Taşları göster, dokunmayı komşu iki hücreye çevir, yatay ve dikey en az üçlüleri bul. | Çapraz takas yapılamıyor. Eşleşmeyen takas geri dönüyor ve hak eksilmiyor. |
+| 3 | **Kod 1** · Eşleşen hücreleri bir kez say, temizle, düşür, doldur ve tekrar tara. Sonuçları dört parselde göster. | Örnek takasta iki dalga, altı taş ve bir hamle var. T kesişimi iki kez sayılmıyor. |
+| 4 | **Kod 2** · Tek bitkiyle başla. Boş parselde 3 tohum biriktir, marul ek, filize 2 su, fideye 2 su ver. | İlk aşamaya aynı dalgada 3 su gönderince fide 0/2 suyla başlıyor. Bir sonraki 2 su hasat sağlıyor. |
+| 5 | **Kod 1 ve 2** · Başlangıç dağılımını çeşitlendir, mevcut hamle kontrolünü yeni dağılımda da kullan. İlk bölümü 25 hamle ve 3 marul hedefiyle tamamla. | Başlangıçta bedava eşleşme yok. Karıştırma kaynak veya hamle üretmiyor. Son hamledeki hasat, yenilgi kontrolünden önce sayılıyor. |
+| 6 | **Jam için gerekli içerik** · Ayçiçeği ve domatesi ekle. Açılmış bitkiler arasından kart seçimini, bölüm tanımlarını ve sonuç ekranını bağla. | İkinci bölümde 2 ayçiçeği, üçüncüde 2 domates ve 1 ayçiçeği hasat edilebiliyor. |
+| 7 | **Kapsam genişletme** · Dörtlüden çizgi, beşliden renk taşı üret. GDD'nin ek içerik sırasıyla çöpü, aletleri, yabani otu, hasat taşlarını, kabağı ve son iki bölümü ekle. | Çöp özel taş üretmiyor. Aletler hak eksiltmiyor. Hasat taşı üçlü olmadan komşu takasıyla patlıyor. |
+
+GDD'nin bölüm örnekleri ikinci bölümde çöp, üçüncüde alet içeriyor. Jam listesinde ikisi de ek kapsamda. Önerim, önce üç bölümün hedeflerini oynanabilir yapmak ve bu mekanikler hazır olunca ilgili bölümlerde açmak. Dörtlü ve beşli özel taşların teslim sırası da bir planlama önerisi.
+
+## İlk takasın kodunu nasıl okuyalım?
+
+1. [OpeningBoard.Create](../Assets/Scripts/Board/Demo/OpeningBoard.cs) satırları yukarıdan aşağıya yazar. [BoardState](../Assets/Scripts/Board/Core/BoardState.cs) alttan sayar. Örnekte alt iki satırın üçüncü harfleri W ve F. Bunlar (2, 0) ve (2, 1) hücreleri.
+2. [BoardInput](../Assets/Scripts/Board/Input/BoardInput.cs) parmağın veya farenin hareketini bu iki koordinata çevirir. [Board.RequestSwap](../Assets/Scripts/Board/Board.cs) tahta meşgulse ya da hücreler komşu değilse isteği reddeder.
+3. [MatchFinder.WouldMatch](../Assets/Scripts/Board/Core/MatchFinder.cs) takası veride dener ve geri alır. [BoardView](../Assets/Scripts/Board/Presentation/BoardView.cs) takası gösterir. Geçersizse görsel de geri döner. Geçerliyse Board veriyi değiştirir ve tüm eşleşmeleri bulur.
+4. [BoardResolver.CollapseAndFill](../Assets/Scripts/Board/Core/BoardResolver.cs) her sütunu aşağıdan yukarıya okur. Boş olmayan taşları sırayla en alttaki boşluğa indirir ve üstten yeni taş ekler. Board yeni eşleşme kalmayana kadar döngüyü sürdürür.
+5. [BoardDemoHud.Receive](../Assets/Scripts/Board/Demo/BoardDemoHud.cs) her dalgada çalışır. İlk dalga önceki hamlenin tablosunu siler. Devamındaki dalgalar aynı tabloya eklenir. Tahta durulunca hamle sayısı güncellenir.
+
+Tahtada geçerli takas kalmazsa aynı taşlarla 256 defaya kadar karıştırma denenir. Başarısız olursa demo sabit başlangıç dizilimine döner. Yeni bölüm üreticisini eklerken bu geri dönüşü de bölüm kurallarına bağla.
+
+## Tahta ile bahçeyi nasıl bağlayalım?
+
+Kod 2'nin ilk bileşenini Board ile aynı nesneye ekleyebilirsin. [BoardDemoHud](../Assets/Scripts/Board/Demo/BoardDemoHud.cs) içindeki abonelikleri örnek al. `OnEnable` içinde iki olaya abone ol, `OnDisable` içinde aynı metotları çıkar. `PiecesCleared` içindeki liste her dalga için ayrı gelir. `BoardSettled` aynı işlem numarasıyla yalnızca bir kez gelir. Gerçek bahçedeki kaynakları hamle başında sıfırlama. Demoda sıfırlanan değer sadece son hamlenin dökümü.
+
+```csharp
+// BoardDemoHud.Receive içindeki dağıtım
+foreach (var piece in pieces)
+{
+    int plot = piece.Cell.x / 2;
+    totals[plot, (int)piece.Kind]++;
+}
+```
+
+[Tahta testlerinde](../Assets/Tests/Editor/BoardTests.cs) önce `OpeningSwapGivesSplitWaterThenLightInFirstPlot` örneğini oku. Aynı senaryoyu Play'de çalıştırdığında aşağıdaki üç bildirimi bekle.
+
+| Bildirim | İçerik | Sonuç |
+| --- | --- | --- |
+| PiecesCleared, işlem 1, dalga 0 | (1, 1), (2, 1), (3, 1) hücrelerinde su | P1 +1 su, P2 +2 su |
+| PiecesCleared, işlem 1, dalga 1 | (1, 0), (1, 1), (1, 2) hücrelerinde ışık | P1 +3 ışık |
+| BoardSettled, işlem 1 | spentMove = true | Toplam bir hamle |
+
+**Bir hareketi tek yerden başlat.** Girdi yalnızca başlangıç ve hedef hücreyi verir. Tahta sınırı, komşuluğu ve eşleşmeyi denetler. Animasyon ve düşüş sırasında yeni istek kabul etmez. Sol alt (0, 0), sağ üst (7, 7). Taş düşerken y azalır.
+
+**Her dalgada kırılan taşları taşı.** Taşın türünü ve koordinatını temizlemeden önce kaydet. Bahçe her taş için `parsel = x / 2` hesabını tamsayılarla yapar. Ekranda parseli numaralandırırken sonuca 1 eklenir. Böylece 2, 3 ve 4. sütunlardaki sular içeride 1, 2 ve 3 indekslerinden okunur. Sonuç P1 için 1 su, P2 için 2 sudur.
+
+**Bitkiyi dalga içinde güncelle.** Her parsele gelen kaynakları türlerine göre topla. O anda açık olan aşamanın ihtiyacını doldur, fazlasını at ve sonra büyümeyi değerlendir. Bir sonraki kaskad yeni aşamayı besleyebilir. İlk bölümde tek tür açıkken doğrudan marul ekmek bir prototip önerisi. Kartlar devreye girince aynı anda dolan parsellerin seçimlerini sıraya al ve seçimler tamamlanana kadar girdiyi kapalı tut.
+
+**Hamleyi bir kez kapat.** Son kaskad, düşüş ve gerekiyorsa karıştırma tamamlanınca tahta işlem sonunu bildirir. Bölüm yöneticisi sadece hamle harcayan işlemlerde sayacı azaltır. Hedefi kontrol et, hedef tutmadıysa kalan hamlelere bak. Yabani ot eklendiğinde bütün dalgalarda kaynak alan parselleri tek hamle boyunca kaydet. Kaynak alanın otunu sıfırla, diğer ekili parsellerin otunu bir kez büyüt. Çöp bu işareti vermez.
+
+## Sonraki mekanikleri nereye ekleyeceğiz?
+
+- **Çöp** eşleşmeyle kırılırsa sadece mevcut aşamada en son dolan ikonu siler. Bu nedenle ikonların dolma sırasını parsel tutmalı. Patlama ve kürekle kırılan çöp zarar vermez. Taşın kırılma nedenini bu aşamada bildirime ekle.
+- **Aletler** bitkinin kabul ettiği miktardan bağımsız olarak kırılan taş sayısıyla dolar. Önce kürek ve hortumu kur. Kürek tahtadan bir hücre temizlemesini ister, hortum dört parsele su yollar. İkisi de hamle harcamaz. Güneş panelini oyuncunun ilk eşleşmesine uygula. Kaskadı ve bar dolumunu çarpma. Geri dönüşüm kutusu doluyken ilk çöp grubunu yutar.
+- **Hasat ödülü** için bahçe tahtaya parselin iki sütunundan birini bildirir. Tahta ödülü üstten düşürür. Patlamada her taş kendi konumundan kaynak yollar. Olası takas taramasına ödül taşlarını da kat.
+- **Görseller** için aynı hücre koordinatını kullan. Alt bölümde taş modellerini, üstte 2D parselleri değiştirirken kurallar sabit kalır. Kaynak uçuşu her taşın kırıldığı yerden başlar. Alet barları ikisinin arasına gelir.
+
+## GDD'de netleştirilecek kararlar
+
+Metin ve ayar tablosu 8×8, açıklama çizimi 8×6. Uygulamada 8×8 kullanıyoruz. Marul için bitki tablosundaki 2 + 2 suyu esas alıyoruz. Üçten az bitki açıkken kartların nasıl sunulacağı, aynı anda oluşan birden fazla eşleşmede güneş panelinin hangi grubu etkileyeceği ve özel taşların hangi hücrede oluşacağı tasarım kararı bekliyor.
