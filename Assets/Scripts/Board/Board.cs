@@ -166,9 +166,10 @@ public sealed class Board : MonoBehaviour
         moveId++;
         var matches = MatchFinder.Find(state);
         // Takas edilen ödül taşları gittikleri hücrede patlar; aynı anda oluşan eşleşmelerle birlikte kırılır.
-        var triggers = new List<Vector2Int>();
-        if (state[from].IsReward()) triggers.Add(from);
-        if (state[to].IsReward()) triggers.Add(to);
+        // Renk taşının hedefi takas edildiği komşunun türü.
+        var triggers = new List<(Vector2Int, Piece)>();
+        if (state[from].IsReward()) triggers.Add((from, state[to]));
+        if (state[to].IsReward()) triggers.Add((to, state[from]));
         matches = Blast.Merge(matches, Blast.Resolve(state, triggers));
         yield return ResolveWaves(matches, true);
     }

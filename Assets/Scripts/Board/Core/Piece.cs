@@ -11,12 +11,14 @@ public enum Piece
     RowBlast,
     Bomb,
     // Eşleşince parseldeki son dolan ikonları siler. Kaynak göndermez.
-    Trash
+    Trash,
+    // Hasat ödülü: takas edilen komşunun rengindeki bütün taşları siler.
+    ColorBlast
 }
 
 public static class PieceKinds
 {
-    public static bool IsReward(this Piece kind) => kind == Piece.RowBlast || kind == Piece.Bomb;
+    public static bool IsReward(this Piece kind) => kind == Piece.RowBlast || kind == Piece.Bomb || kind == Piece.ColorBlast;
 }
 
 // Düşüş başlamadan önce kırılan taşın konumunu sakla.

@@ -83,6 +83,87 @@ public class RewardTests
         Assert.AreEqual(8, Blast.Resolve(board, new[] { C(0, 6) }).Count);
     }
 
+    // Filler sayıları: ışık 22, su 21, gübre 21.
+    private static (Vector2Int, Piece)[] Swap(Vector2Int cell, Piece target) => new[] { (cell, target) };
+
+    [Test]
+    public void ColorBlastNeverMatches()
+    {
+        var board = Filler();
+        for (int x = 0; x < 3; x++) board[C(x, 4)] = Piece.ColorBlast;
+        Assert.IsEmpty(MatchFinder.Find(board));
+        Assert.IsTrue(Piece.ColorBlast.IsReward());
+    }
+
+    [Test]
+    public void ColorBlastClearsSwappedColor()
+    {
+        var board = Filler();
+        board[C(3, 3)] = Piece.ColorBlast;
+        var cleared = Blast.Resolve(board, Swap(C(3, 3), Piece.Light));
+        Assert.AreEqual(22 + 1, cleared.Count);
+        Assert.IsTrue(cleared.All(p => p.Blasted));
+        Assert.IsTrue(cleared.All(p => p.Kind == Piece.Light || p.Cell == C(3, 3)));
+    }
+
+    [Test]
+    public void ColorBlastWithTrashClearsAllTrash()
+    {
+        var board = Filler();
+        board[C(0, 0)] = Piece.Trash;
+        board[C(5, 5)] = Piece.Trash;
+        board[C(2, 2)] = Piece.ColorBlast;
+        CollectionAssert.AreEquivalent(new[] { C(0, 0), C(2, 2), C(5, 5) },
+            Cells(Blast.Resolve(board, Swap(C(2, 2), Piece.Trash))));
+    }
+
+    [Test]
+    public void ChainedColorBlastClearsMostCommonColor()
+    {
+        var board = Filler();
+        board[C(0, 1)] = Piece.RowBlast;
+        board[C(4, 1)] = Piece.ColorBlast;
+        var cleared = Blast.Resolve(board, new[] { C(0, 1) });
+        // Işık 21, su 21, gübre 20: eşitlikte su. Satır 1 (8) + satır dışındaki 19 su.
+        Assert.AreEqual(27, cleared.Count);
+        Assert.IsTrue(cleared.All(p => p.Cell.y == 1 || p.Kind == Piece.Water));
+    }
+
+    [Test]
+    public void TwoColorBlastsSwap()
+    {
+        var board = Filler();
+        board[C(3, 3)] = Piece.ColorBlast;
+        board[C(4, 3)] = Piece.ColorBlast;
+        // Su 20, ışık 21, gübre 21: eşitlikte ışık.
+        var cleared = Blast.Resolve(board, new[] { (C(3, 3), Piece.ColorBlast), (C(4, 3), Piece.ColorBlast) });
+        Assert.AreEqual(21 + 2, cleared.Count);
+        Assert.IsTrue(cleared.All(p => p.Kind == Piece.Light || p.Kind == Piece.ColorBlast));
+    }
+
+    [Test]
+    public void ColorBlastWithRowBlastFiresBoth()
+    {
+        var board = Filler();
+        board[C(3, 3)] = Piece.ColorBlast;
+        board[C(4, 3)] = Piece.RowBlast;
+        var cleared = Blast.Resolve(board, new[] { (C(3, 3), Piece.RowBlast), (C(4, 3), Piece.ColorBlast) });
+        // Su 20, ışık 21, gübre 21 → ışık. Satır 3 (8) + satır dışındaki 19 ışık.
+        Assert.AreEqual(8 + 19, cleared.Count);
+        Assert.IsTrue(cleared.All(p => p.Cell.y == 3 || p.Kind == Piece.Light));
+    }
+
+    [Test]
+    public void ColorBlastWithoutResourcesClearsOnlyItself()
+    {
+        var board = new BoardState();
+        for (int y = 0; y < BoardState.Size; y++)
+        for (int x = 0; x < BoardState.Size; x++)
+            board[C(x, y)] = Piece.Trash;
+        board[C(0, 0)] = Piece.ColorBlast;
+        CollectionAssert.AreEqual(new[] { C(0, 0) }, Cells(Blast.Resolve(board, new[] { C(0, 0) })));
+    }
+
     [Test]
     public void RewardDropsOnTopOfRefill()
     {
