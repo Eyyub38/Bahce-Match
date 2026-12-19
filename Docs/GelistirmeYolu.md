@@ -8,7 +8,7 @@ Unity'de [BoardDemo sahnesini](../Assets/Scenes/BoardDemo.unity) açıp Play'e b
 | --- | --- |
 | <img src="BoardDemo-Baslangic.png" width="255" alt="Üçüncü sütunun altında işaretli su taşı"> | <img src="BoardDemo-IlkHamle.png" width="255" alt="Birinci parselde 1 su ve 3 ışık, ikinci parselde 2 su"> |
 
-Örnek ilk üç adımı kapsıyor. Parsellerde son başarılı hamlenin toplamı görünür. Şimdilik bitkiler büyümüyor ve ekrandaki sayaç oynanan hamleyi gösteriyor. Çöp, özel taşlar, aletler ve bölüm sonu eklenmedi.
+Örnek ilk beş adımı kapsıyor. Parsellerde 3 tohum toplanınca marul ekilir, su ile büyür ve hasat edilir. Ekrandaki sayaç kalan hamleyi ve hasat hedefini gösterir; 25 hamlede 3 marul toplanınca bölüm kazanılır. Kart seçimi, diğer bitkiler, çöp, özel taşlar ve aletler eklenmedi.
 
 ## Hareketli ipucu
 
@@ -25,8 +25,8 @@ Unity'de **Board → Board Hints** bileşeninden süreleri saniye cinsinden değ
 | 1 | **Kod 1** · Dört kaynak türü ve 8×8 tahta. Önce sabit bir dizilim kullan. | Köşenin iki komşusu var. Bir takası geri alınca 64 hücre de eski halinde. |
 | 2 | **Kod 1** · Taşları göster, dokunmayı komşu iki hücreye çevir, yatay ve dikey en az üçlüleri bul. | Çapraz takas yapılamıyor. Eşleşmeyen takas geri dönüyor ve hak eksilmiyor. |
 | 3 | **Kod 1** · Eşleşen hücreleri bir kez say, temizle, düşür, doldur ve tekrar tara. Sonuçları dört parselde göster. | Örnek takasta iki dalga, altı taş ve bir hamle var. T kesişimi iki kez sayılmıyor. |
-| 4 | **Kod 2** · Tek bitkiyle başla. Boş parselde 3 tohum biriktir, marul ek, filize 2 su, fideye 2 su ver. | İlk aşamaya aynı dalgada 3 su gönderince fide 0/2 suyla başlıyor. Bir sonraki 2 su hasat sağlıyor. |
-| 5 | **Kod 1 ve 2** · Başlangıç dağılımını çeşitlendir, mevcut hamle kontrolünü yeni dağılımda da kullan. İlk bölümü 25 hamle ve 3 marul hedefiyle tamamla. | Başlangıçta bedava eşleşme yok. Karıştırma kaynak veya hamle üretmiyor. Son hamledeki hasat, yenilgi kontrolünden önce sayılıyor. |
+| 4 ✓ | **Kod 2** · Tek bitkiyle başla. Boş parselde 3 tohum biriktir, marul ek, filize 2 su, fideye 2 su ver. | İlk aşamaya aynı dalgada 3 su gönderince fide 0/2 suyla başlıyor. Bir sonraki 2 su hasat sağlıyor. |
+| 5 ✓ | **Kod 1 ve 2** · Başlangıç dağılımını çeşitlendir, mevcut hamle kontrolünü yeni dağılımda da kullan. İlk bölümü 25 hamle ve 3 marul hedefiyle tamamla. | Başlangıçta bedava eşleşme yok. Karıştırma kaynak veya hamle üretmiyor. Son hamledeki hasat, yenilgi kontrolünden önce sayılıyor. |
 | 6 | **Jam için gerekli içerik** · Ayçiçeği ve domatesi ekle. Açılmış bitkiler arasından kart seçimini, bölüm tanımlarını ve sonuç ekranını bağla. | İkinci bölümde 2 ayçiçeği, üçüncüde 2 domates ve 1 ayçiçeği hasat edilebiliyor. |
 | 7 | **Kapsam genişletme** · Dörtlüden çizgi, beşliden renk taşı üret. GDD'nin ek içerik sırasıyla çöpü, aletleri, yabani otu, hasat taşlarını, kabağı ve son iki bölümü ekle. | Çöp özel taş üretmiyor. Aletler hak eksiltmiyor. Hasat taşı üçlü olmadan komşu takasıyla patlıyor. |
 
@@ -38,21 +38,18 @@ GDD'nin bölüm örnekleri ikinci bölümde çöp, üçüncüde alet içeriyor. 
 2. [BoardInput](../Assets/Scripts/Board/Input/BoardInput.cs) parmağın veya farenin hareketini bu iki koordinata çevirir. [Board.RequestSwap](../Assets/Scripts/Board/Board.cs) tahta meşgulse ya da hücreler komşu değilse isteği reddeder.
 3. [MatchFinder.WouldMatch](../Assets/Scripts/Board/Core/MatchFinder.cs) takası veride dener ve geri alır. [BoardView](../Assets/Scripts/Board/Presentation/BoardView.cs) takası gösterir. Geçersizse görsel de geri döner. Geçerliyse Board veriyi değiştirir ve tüm eşleşmeleri bulur.
 4. [BoardResolver.CollapseAndFill](../Assets/Scripts/Board/Core/BoardResolver.cs) her sütunu aşağıdan yukarıya okur. Boş olmayan taşları sırayla en alttaki boşluğa indirir ve üstten yeni taş ekler. Board yeni eşleşme kalmayana kadar döngüyü sürdürür.
-5. [BoardDemoHud.Receive](../Assets/Scripts/Board/Demo/BoardDemoHud.cs) her dalgada çalışır. İlk dalga önceki hamlenin tablosunu siler. Devamındaki dalgalar aynı tabloya eklenir. Tahta durulunca hamle sayısı güncellenir.
+5. [GardenController.Receive](../Assets/Scripts/Garden/GardenController.cs) her dalgada çalışır ve kaynakları [Garden.ApplyWave](../Assets/Scripts/Garden/Core/Garden.cs) ile parsellere dağıtır. Tahta durulunca [LevelSession.EndMove](../Assets/Scripts/Garden/Core/LevelSession.cs) hamleyi düşer ve bölüm sonucunu kontrol eder.
 
 Tahtada geçerli takas kalmazsa aynı taşlarla 256 defaya kadar karıştırma denenir. Başarısız olursa demo sabit başlangıç dizilimine döner. Yeni bölüm üreticisini eklerken bu geri dönüşü de bölüm kurallarına bağla.
 
 ## Tahta ile bahçeyi nasıl bağlayalım?
 
-Kod 2'nin ilk bileşenini Board ile aynı nesneye ekleyebilirsin. [BoardDemoHud](../Assets/Scripts/Board/Demo/BoardDemoHud.cs) içindeki abonelikleri örnek al. `OnEnable` içinde iki olaya abone ol, `OnDisable` içinde aynı metotları çıkar. `PiecesCleared` içindeki liste her dalga için ayrı gelir. `BoardSettled` aynı işlem numarasıyla yalnızca bir kez gelir. Gerçek bahçedeki kaynakları hamle başında sıfırlama. Demoda sıfırlanan değer sadece son hamlenin dökümü.
+Kod 2'nin ilk bileşenini Board ile aynı nesneye ekleyebilirsin. [GardenController](../Assets/Scripts/Garden/GardenController.cs) içindeki abonelikleri örnek al. `OnEnable` içinde iki olaya abone ol, `OnDisable` içinde aynı metotları çıkar. `PiecesCleared` içindeki liste her dalga için ayrı gelir. `BoardSettled` aynı işlem numarasıyla yalnızca bir kez gelir. Bahçedeki kaynakları hamle başında sıfırlama.
 
 ```csharp
-// BoardDemoHud.Receive içindeki dağıtım
+// Garden.ApplyWave içindeki dağıtım
 foreach (var piece in pieces)
-{
-    int plot = piece.Cell.x / 2;
-    totals[plot, (int)piece.Kind]++;
-}
+    amounts[PlotOf(piece.Cell), (int)piece.Kind]++;
 ```
 
 [Tahta testlerinde](../Assets/Tests/Editor/BoardTests.cs) önce `OpeningSwapGivesSplitWaterThenLightInFirstPlot` örneğini oku. Aynı senaryoyu Play'de çalıştırdığında aşağıdaki üç bildirimi bekle.
