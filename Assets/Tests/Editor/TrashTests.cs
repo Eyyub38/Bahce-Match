@@ -108,6 +108,24 @@ public class TrashTests
     }
 
     [Test]
+    public void BlastWinsOverMatchForSameCell()
+    {
+        var matches = new System.Collections.Generic.List<ClearedPiece>
+        {
+            new ClearedPiece(C(3, 1), Piece.Trash), new ClearedPiece(C(3, 2), Piece.Trash), new ClearedPiece(C(3, 3), Piece.Trash)
+        };
+        var blast = new System.Collections.Generic.List<ClearedPiece>
+        {
+            new ClearedPiece(C(3, 2), Piece.Trash, true), new ClearedPiece(C(3, 3), Piece.Trash, true), new ClearedPiece(C(4, 3), Piece.Bomb, true)
+        };
+        var merged = Blast.Merge(matches, blast);
+        Assert.AreEqual(4, merged.Count);
+        Assert.IsFalse(merged.Single(p => p.Cell == C(3, 1)).Blasted);
+        Assert.IsTrue(merged.Single(p => p.Cell == C(3, 2)).Blasted);
+        Assert.IsTrue(merged.Single(p => p.Cell == C(3, 3)).Blasted);
+    }
+
+    [Test]
     public void ResolverDrawsTrashOnlyWithWeight()
     {
         bool Has(BoardState board) => Enumerable.Range(0, 64).Any(i => board[C(i % 8, i / 8)] == Piece.Trash);

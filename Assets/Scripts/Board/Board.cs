@@ -146,8 +146,7 @@ public sealed class Board : MonoBehaviour
         var triggers = new List<Vector2Int>();
         if (state[from].IsReward()) triggers.Add(from);
         if (state[to].IsReward()) triggers.Add(to);
-        foreach (var piece in Blast.Resolve(state, triggers))
-            if (!matches.Exists(m => m.Cell == piece.Cell)) matches.Add(piece);
+        matches = Blast.Merge(matches, Blast.Resolve(state, triggers));
         while (matches.Count > 0 && wave < MaxWavesPerMove)
         {
             foreach (var piece in matches)

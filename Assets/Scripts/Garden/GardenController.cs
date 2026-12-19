@@ -342,6 +342,7 @@ public sealed class GardenController : MonoBehaviour
             return part + (idle > 0 ? $"; {idle} etkisiz)" : ")");
         }
         string reason = before.awaiting || change == PlotChange.AwaitingChoice ? "seçim bekliyor"
+            : change == PlotChange.Planted ? "yeni ekildi"
             : !before.plant ? "parsel boş"
             : change == PlotChange.Grew || change == PlotChange.Harvested ? "aşama tamamlandı"
             : "silinecek ikon yok";

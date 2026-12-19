@@ -32,6 +32,16 @@ public static class Blast
         return result;
     }
 
+    // Aynı dalgadaki eşleşmeleri ve patlamayı birleştir. Bir hücre ikisinde de varsa patlama kazanır:
+    // bombanın kırdığı çöp, eşleşmiş olsa da parsele gitmez.
+    public static List<ClearedPiece> Merge(List<ClearedPiece> matches, List<ClearedPiece> blast)
+    {
+        var result = new List<ClearedPiece>(blast);
+        foreach (var piece in matches)
+            if (!blast.Exists(b => b.Cell == piece.Cell)) result.Add(piece);
+        return result;
+    }
+
     private static IEnumerable<Vector2Int> Area(Piece kind, Vector2Int center)
     {
         if (kind == Piece.RowBlast)
