@@ -46,6 +46,28 @@ public sealed class Board : MonoBehaviour
         StartCoroutine(ResolveSwap(from, to));
     }
 
+    // Test paneli: tahtayı hazır bir dizilimle değiştir. Tahta meşgulse reddeder.
+    public bool LoadLayout(BoardState layout, bool tutorial)
+    {
+        if (IsBusy) return false;
+        if (TryGetComponent(out BoardHints hints)) hints.Cancel();
+        state = layout;
+        IsTutorial = tutorial;
+        view.Highlight(null);
+        view.Show(state);
+        return true;
+    }
+
+    // Test paneli: aynı taşları oynanabilir bir düzende karıştır.
+    public bool Shuffle()
+    {
+        if (IsBusy || !resolver.TryShuffle(state)) return false;
+        if (TryGetComponent(out BoardHints hints)) hints.Cancel();
+        view.Highlight(null);
+        view.Show(state);
+        return true;
+    }
+
     internal List<Vector2Int> GetHint(out Vector2Int a, out Vector2Int b)
     {
         if (IsTutorial && moveId == 0)

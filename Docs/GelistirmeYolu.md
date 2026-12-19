@@ -10,6 +10,17 @@ Unity'de [BoardDemo sahnesini](../Assets/Scenes/BoardDemo.unity) açıp Play'e b
 
 Örnek ilk beş adımı kapsıyor. Parsellerde 3 tohum toplanınca marul ekilir, su ile büyür ve hasat edilir. Ekrandaki sayaç kalan hamleyi ve hasat hedefini gösterir; 25 hamlede 3 marul toplanınca bölüm kazanılır. Kart seçimi, diğer bitkiler, çöp, özel taşlar ve aletler eklenmedi.
 
+## Test paneli
+
+Editörde ve development build'de sol üstteki **Test** düğmesi paneli açar. Panel açıkken tahta girdisi kapalıdır; kapatınca oynamaya devam edilir. Normal build'de panel yoktur.
+
+- **Hazır tahtalar:** Öğretici açılış, dikey 3 su (P2), yatay 3 su (P1 + P2), T kesişimi ve dikey 4 su. Yüklenince oynanacak hamle panelde yazar.
+- **Parseller:** Her parseli boşaltma, bitkiyi bir aşamaya koyma ve tek tıkla +1 kaynak verme.
+- **Bölüm:** ±5 hamle, karıştırma ve yeniden başlatma.
+- **Dalga dökümü:** Her dalgada her parsele ne geldiği ve neyin neden boşa gittiği. Panel kapalıyken son üç satır ekranın altında görünür.
+
+Dökümdeki boşa gitme nedenleri: *parsel boş* (tohumdan başka kaynak ekilmemiş parsele gelir), *ekim için fazla*, *bu aşama istemiyor*, *ihtiyaç zaten dolu* ve *ihtiyaçtan fazla*. Bir aşama dolunca aynı dalgadaki fazlalık yeni aşamaya taşınmaz; sayaç yeni aşamada 0'dan başlar.
+
 ## Hareketli ipucu
 
 [İlk ipucunu izle](BoardHint.mp4). Açılışta üç su taşı birlikte parlar. Kaydırılacak su, okun gösterdiği yöne hafifçe yaklaşır. Ortadaki gübre bu eşleşmeye girmediği için yerinde kalır.

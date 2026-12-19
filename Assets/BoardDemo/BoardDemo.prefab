@@ -429,7 +429,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7052056870175891639
 RectTransform:
   m_ObjectHideFlags: 0
@@ -855,7 +855,6 @@ MonoBehaviour:
   - {fileID: 5410944474446410412}
   - {fileID: 8309130993126847731}
   turn: {fileID: 3945364281013734901}
-  message: {fileID: 6740481604586891536}
 --- !u!114 &8417639202382674525
 MonoBehaviour:
   m_ObjectHideFlags: 0
