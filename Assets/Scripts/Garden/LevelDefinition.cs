@@ -11,7 +11,11 @@ public struct HarvestGoal
 [CreateAssetMenu(menuName = "Bahçe Match/Bölüm", fileName = "Level")]
 public sealed class LevelDefinition : ScriptableObject
 {
-    [Tooltip("Kart seçimi gelene kadar yeterli tohum toplanınca ekilecek bitki.")]
-    public PlantDefinition autoPlant;
+    [Tooltip("Bu bölümde tohum kartlarında çıkabilecek bitkiler.")]
+    public PlantDefinition[] plants;
     public HarvestGoal[] goals;
+    [Tooltip("Rastgele açılışta ve düşen taşlarda kullanılacak taş dağılımı.")]
+    public PieceDistribution distribution;
+    [Tooltip("Sabit öğretici dizilimle başlar.")]
+    public bool tutorialOpening;
 }

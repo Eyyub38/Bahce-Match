@@ -23,7 +23,7 @@ public sealed class GardenController : MonoBehaviour
 
     internal Garden Garden => garden;
     internal LevelSession Session => session;
-    internal PlantDefinition AutoPlant => level.autoPlant;
+    internal PlantDefinition AutoPlant => level.plants[0];
     // En yeni satır başta. Test paneli bu dökümü gösterir.
     internal IReadOnlyList<string> Log => log;
 
@@ -31,15 +31,15 @@ public sealed class GardenController : MonoBehaviour
     {
         board = GetComponent<Board>();
         // Eksik bağlantı, tahtanın coroutine'inde hata verip girdiyi kalıcı kilitlemesin.
-        if (!tuning || !level || !level.autoPlant || level.goals == null)
+        if (!tuning || !level || level.plants == null || level.plants.Length == 0 || level.goals == null)
         {
-            Debug.LogError("GardenController: tuning, level ve level.autoPlant atanmalı.", this);
+            Debug.LogError("GardenController: tuning, level ve level.plants atanmalı.", this);
             enabled = false;
             return;
         }
         turn.verticalOverflow = VerticalWrapMode.Overflow;
         turn.lineSpacing = 0.9f;
-        garden = new Garden(tuning.seedsToPlant, level.autoPlant);
+        garden = new Garden(tuning.seedsToPlant, level.plants[0]);
         session = new LevelSession(tuning.movesPerLevel, level.goals);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         gameObject.AddComponent<GardenTestPanel>();
@@ -104,7 +104,7 @@ public sealed class GardenController : MonoBehaviour
     // Test paneli: parseli boşalt (stage < 0) veya bölümün bitkisini istenen aşamaya koy.
     internal void SetPlot(int plot, int stage)
     {
-        garden[plot].Set(stage < 0 ? null : level.autoPlant, Mathf.Max(0, stage));
+        garden[plot].Set(stage < 0 ? null : level.plants[0], Mathf.Max(0, stage));
         AddLog($"Test  P{plot + 1} → {Describe(garden[plot]).Replace('\n', ' ')}");
         Refresh();
     }

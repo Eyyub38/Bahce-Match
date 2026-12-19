@@ -29,13 +29,24 @@ public sealed class Board : MonoBehaviour
 
     private void Awake()
     {
+        view = GetComponent<BoardView>();
+    }
+
+    // Bölüm yöneticisi Start'tan önce (Awake içinde) çağırır; prefabdaki ayarları ezer.
+    public void Configure(PieceDistribution distribution, bool tutorial)
+    {
+        pieceDistribution = distribution;
+        useTutorialOpening = tutorial;
+    }
+
+    private void Start()
+    {
         IsTutorial = useTutorialOpening;
         RandomSeed = IsTutorial ? OpeningBoard.Seed : Guid.NewGuid().GetHashCode();
         resolver = !IsTutorial && pieceDistribution
             ? pieceDistribution.CreateResolver(RandomSeed)
             : new BoardResolver(RandomSeed);
         state = IsTutorial ? OpeningBoard.Create() : resolver.CreateOpening();
-        view = GetComponent<BoardView>();
         view.Show(state);
     }
 

@@ -1,0 +1,31 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+
+public class LevelAssetTests
+{
+    private static T Load<T>(string path) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(path);
+
+    private static void AssertLevel(string path, string[] plants, (string plant, int count)[] goals,
+        int[] weights, bool tutorial)
+    {
+        var level = Load<LevelDefinition>(path);
+        Assert.IsNotNull(level, path);
+        CollectionAssert.AreEqual(plants, level.plants.Select(p => p.displayName), path);
+        CollectionAssert.AreEqual(goals, level.goals.Select(g => (g.plant.displayName, g.count)), path);
+        var d = level.distribution;
+        CollectionAssert.AreEqual(weights, new[] { d.water, d.light, d.fertilizer, d.seed }, path);
+        Assert.AreEqual(tutorial, level.tutorialOpening, path);
+    }
+
+    [Test]
+    public void LevelsMatchTheDesign()
+    {
+        AssertLevel("Assets/Garden/Level01.asset", new[] { "Marul" },
+            new[] { ("Marul", 3) }, new[] { 25, 25, 25, 25 }, true);
+        AssertLevel("Assets/Garden/Level02.asset", new[] { "Marul", "Ayçiçeği" },
+            new[] { ("Ayçiçeği", 2) }, new[] { 25, 35, 15, 25 }, false);
+        AssertLevel("Assets/Garden/Level03.asset", new[] { "Marul", "Ayçiçeği", "Domates" },
+            new[] { ("Domates", 2), ("Ayçiçeği", 1) }, new[] { 25, 30, 20, 25 }, false);
+    }
+}
