@@ -10,7 +10,8 @@ public static class ScenarioBoards
         "Dikey 3 su (P2)",
         "Yatay 3 su (P1 + P2)",
         "T kesişimi 5 su (P2 + P3)",
-        "Dikey 4 su (P4)"
+        "Dikey 4 su (P4)",
+        "Satır taşı + bomba zinciri"
     };
 
     private static readonly Vector2Int[][] Water =
@@ -19,7 +20,15 @@ public static class ScenarioBoards
         new[] { C(2, 0), C(2, 1), C(3, 2) },
         new[] { C(1, 1), C(3, 1), C(2, 2) },
         new[] { C(2, 3), C(4, 3), C(3, 2), C(3, 4), C(3, 5) },
-        new[] { C(6, 0), C(6, 1), C(6, 3), C(7, 2) }
+        new[] { C(6, 0), C(6, 1), C(6, 3), C(7, 2) },
+        new Vector2Int[0]
+    };
+
+    // Senaryodaki hasat ödül taşları.
+    private static readonly (Vector2Int cell, Piece kind)[][] Rewards =
+    {
+        null, null, null, null, null,
+        new[] { (C(3, 4), Piece.RowBlast), (C(6, 3), Piece.Bomb) }
     };
 
     private static readonly (Vector2Int from, Vector2Int to)[] Moves =
@@ -28,7 +37,8 @@ public static class ScenarioBoards
         (C(3, 2), C(2, 2)),
         (C(2, 2), C(2, 1)),
         (C(3, 2), C(3, 3)),
-        (C(7, 2), C(6, 2))
+        (C(7, 2), C(6, 2)),
+        (C(3, 4), C(3, 3))
     };
 
     private static readonly Piece[] Filler = { Piece.Light, Piece.Fertilizer, Piece.Seed };
@@ -47,6 +57,9 @@ public static class ScenarioBoards
             board[C(x, y)] = Filler[(x + y) % Filler.Length];
         foreach (var cell in Water[index])
             board[cell] = Piece.Water;
+        if (Rewards[index] != null)
+            foreach (var (cell, kind) in Rewards[index])
+                board[cell] = kind;
         return board;
     }
 }

@@ -14,9 +14,9 @@ Unity'de [BoardDemo sahnesini](../Assets/Scenes/BoardDemo.unity) açıp Play'e b
 
 Editörde ve development build'de sol üstteki **Test** düğmesi paneli açar. Panel açıkken tahta girdisi kapalıdır; kapatınca oynamaya devam edilir. Normal build'de panel yoktur.
 
-- **Hazır tahtalar:** Öğretici açılış, dikey 3 su (P2), yatay 3 su (P1 + P2), T kesişimi ve dikey 4 su. Yüklenince oynanacak hamle panelde yazar.
+- **Hazır tahtalar:** Öğretici açılış, dikey 3 su (P2), yatay 3 su (P1 + P2), T kesişimi, dikey 4 su ve satır taşı + bomba zinciri. Yüklenince oynanacak hamle panelde yazar.
 - **Bölümler:** 1, 2 veya 3. bölümü doğrudan yükleme.
-- **Parseller:** Her parseli boşaltma, bölümde açık bitkilerden birini seçip bir aşamaya koyma ve tek tıkla +1 kaynak verme.
+- **Parseller:** Her parseli boşaltma, bölümde açık bitkilerden birini seçip bir aşamaya koyma, tek tıkla +1 kaynak verme ve parselin sütununa satır taşı veya bomba koyma.
 - **Bölüm:** ±5 hamle, karıştırma ve yeniden başlatma.
 - **Dalga dökümü:** Her dalgada her parsele ne geldiği ve neyin neden boşa gittiği. Panel kapalıyken son üç satır ekranın altında görünür.
 
@@ -33,6 +33,10 @@ Kartların nasıl sunulacağı game designer ile denenecek. **Assets/Settings/Ga
 - **A** (varsayılan) · Açık bitki sayısı kadar kart. Tek bitki açıkken kart çıkmaz, bitki doğrudan ekilir.
 - **B** · Her zaman 3 kart. Açık bitkiler sırayla tekrar eder.
 - **C** · Bütün açık bitkiler. Tek bitki açıkken de kart çıkar.
+
+## Hasat taşları
+
+Ayçiçeği hasadı **satır taşı**, domates hasadı **bomba** bırakır; marulun ödülü yok. Ödül, hasat edilen parselin o dalgada taş kırılan sütununun en üstünden iner (ikisinde de kırıldıysa rastgele biri). Ödül taşının rengi yoktur, eşleşmeye girmez ve karıştırmada yerinde kalır. Herhangi bir komşusuyla takas edilince gittiği hücrede patlar ve bir hamle harcanır. Satır taşı bulunduğu satırı, bomba çevresindeki 3×3 alanı kırar. Patlamaya giren ödül taşları da patlar. Kırılan her renkli taş kendi sütununun parseline kaynak gönderir. 3D modeller gelene kadar ödül taşları kodla çizilir ([RewardMesh](../Assets/Scripts/Board/Presentation/RewardMesh.cs)). Bitkinin ödülü **PlantDefinition → Harvest Reward** alanında.
 
 ## Hareketli ipucu
 

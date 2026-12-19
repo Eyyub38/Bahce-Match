@@ -1,0 +1,103 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Hasat ödül taşlarının geçici görünümü: renkli yuvarlak taban ve üstünde işaret.
+// Satır taşı: yatay çift ok. Bomba: sekiz köşeli yıldız.
+public static class RewardMesh
+{
+    private static readonly Dictionary<Piece, Mesh> Cache = new Dictionary<Piece, Mesh>();
+
+    public static Mesh Get(Piece kind)
+    {
+        if (Cache.TryGetValue(kind, out var mesh) && mesh) return mesh;
+        mesh = Build(kind);
+        Cache[kind] = mesh;
+        return mesh;
+    }
+
+    private static Mesh Build(Piece kind)
+    {
+        var vertices = new List<Vector3>();
+        var colors = new List<Color32>();
+        var triangles = new List<int>();
+
+        bool row = kind == Piece.RowBlast;
+        Color32 rim = row ? new Color32(0x8a, 0x2c, 0x12, 255) : new Color32(0x1e, 0x1e, 0x2a, 255);
+        Color32 body = row ? new Color32(0xe0, 0x5a, 0x2b, 255) : new Color32(0x3d, 0x3d, 0x52, 255);
+        Color32 mark = row ? new Color32(0xff, 0xf5, 0xda, 255) : new Color32(0xff, 0xd2, 0x3f, 255);
+
+        Fan(vertices, colors, triangles, Circle(0.42f, 0.03f), rim);
+        Fan(vertices, colors, triangles, Circle(0.36f, 0f), body);
+        if (row)
+        {
+            const float z = -0.04f;
+            Fan(vertices, colors, triangles, new[]
+            {
+                new Vector3(-0.17f, -0.055f, z), new Vector3(-0.17f, 0.055f, z),
+                new Vector3(0.17f, 0.055f, z), new Vector3(0.17f, -0.055f, z)
+            }, mark);
+            foreach (float side in new[] { -1f, 1f })
+                Fan(vertices, colors, triangles, new[]
+                {
+                    new Vector3(side * 0.3f, 0, z), new Vector3(side * 0.15f, 0.14f, z), new Vector3(side * 0.15f, -0.14f, z)
+                }, mark);
+        }
+        else
+        {
+            var star = new Vector3[16];
+            for (int i = 0; i < star.Length; i++)
+            {
+                float angle = i * Mathf.PI * 2 / star.Length + Mathf.PI / 2;
+                float radius = i % 2 == 0 ? 0.28f : 0.12f;
+                star[i] = new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, -0.04f);
+            }
+            Fan(vertices, colors, triangles, star, mark, Vector3.forward * -0.04f);
+        }
+
+        var mesh = new Mesh { name = kind + " (geçici)" };
+        mesh.SetVertices(vertices);
+        mesh.SetColors(colors);
+        mesh.SetTriangles(triangles, 0);
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    private static Vector3[] Circle(float radius, float z)
+    {
+        var points = new Vector3[28];
+        for (int i = 0; i < points.Length; i++)
+        {
+            float angle = i * Mathf.PI * 2 / points.Length;
+            points[i] = new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, z);
+        }
+        return points;
+    }
+
+    // Çokgeni merkezden üçgenlere böl. Yıldız gibi merkeze göre içbükey olmayan şekillerde de çalışır.
+    private static void Fan(List<Vector3> vertices, List<Color32> colors, List<int> triangles,
+        IReadOnlyList<Vector3> outline, Color32 color, Vector3? center = null)
+    {
+        int start = vertices.Count;
+        var middle = center ?? Average(outline);
+        vertices.Add(middle);
+        colors.Add(color);
+        foreach (var point in outline)
+        {
+            vertices.Add(point);
+            colors.Add(color);
+        }
+        for (int i = 0; i < outline.Count; i++)
+        {
+            triangles.Add(start);
+            triangles.Add(start + 1 + i);
+            triangles.Add(start + 1 + (i + 1) % outline.Count);
+        }
+    }
+
+    private static Vector3 Average(IReadOnlyList<Vector3> points)
+    {
+        var sum = Vector3.zero;
+        foreach (var point in points) sum += point;
+        return sum / points.Count;
+    }
+}

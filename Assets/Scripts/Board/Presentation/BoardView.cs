@@ -41,11 +41,22 @@ public sealed class BoardView : MonoBehaviour
             Piece.Light => lightPiece,
             Piece.Fertilizer => fertilizer,
             Piece.Seed => seed,
+            Piece.RowBlast or Piece.Bomb => null,
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
-        Transform tile = Instantiate(prefab, transform);
+        Transform tile = prefab ? Instantiate(prefab, transform) : CreateReward(kind);
         tile.localPosition = Position(cell);
         return tile;
+    }
+
+    // 3D model gelene kadar ödül taşları kodla çizilir; taşlarla aynı köşe renkli malzemeyi kullanır.
+    private Transform CreateReward(Piece kind)
+    {
+        var go = new GameObject(kind.ToString(), typeof(MeshFilter), typeof(MeshRenderer));
+        go.transform.SetParent(transform, false);
+        go.GetComponent<MeshFilter>().sharedMesh = RewardMesh.Get(kind);
+        go.GetComponent<MeshRenderer>().sharedMaterial = water.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+        return go.transform;
     }
 
     public void Show(BoardState board)

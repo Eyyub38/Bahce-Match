@@ -13,7 +13,10 @@ public class ScenarioBoardTests
         new[] { C(2, 0), C(2, 1), C(2, 2) },
         new[] { C(1, 1), C(2, 1), C(3, 1) },
         new[] { C(2, 3), C(3, 3), C(4, 3), C(3, 4), C(3, 5) },
-        new[] { C(6, 0), C(6, 1), C(6, 2), C(6, 3) }
+        new[] { C(6, 0), C(6, 1), C(6, 2), C(6, 3) },
+        // Satır taşı 3. satırı, zincirlenen bomba (6, 3) çevresini kırar.
+        Enumerable.Range(0, 8).Select(x => C(x, 3))
+            .Concat(new[] { C(5, 2), C(6, 2), C(7, 2), C(5, 4), C(6, 4), C(7, 4) }).ToArray()
     };
 
     [Test]
@@ -29,8 +32,12 @@ public class ScenarioBoardTests
 
             board.Swap(from, to);
             var hits = MatchFinder.Find(board);
-            CollectionAssert.AreEquivalent(FirstWave[i], hits.Select(hit => hit.Cell), ScenarioBoards.Names[i]);
-            Assert.IsTrue(hits.All(hit => hit.Kind == Piece.Water), ScenarioBoards.Names[i]);
+            var triggers = new[] { from, to }.Where(cell => board[cell].IsReward()).ToArray();
+            var blast = Blast.Resolve(board, triggers);
+            var cells = hits.Select(hit => hit.Cell).Union(blast.Select(hit => hit.Cell));
+            CollectionAssert.AreEquivalent(FirstWave[i], cells, ScenarioBoards.Names[i]);
+            if (triggers.Length == 0)
+                Assert.IsTrue(hits.All(hit => hit.Kind == Piece.Water), ScenarioBoards.Names[i]);
         }
     }
 
