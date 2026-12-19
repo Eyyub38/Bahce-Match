@@ -33,6 +33,10 @@ public sealed class GardenController : MonoBehaviour
     private readonly List<(RectTransform rect, PlantDefinition plant)> cards = new List<(RectTransform, PlantDefinition)>();
     private readonly List<string> log = new List<string>();
     private bool panelOpen;
+    private bool unlockPending;
+    private float resultShownAt;
+    // Sonuç paneli bu kadar süre dokunuşu yok sayar; son dalgadaki hızlı dokunuş paneli geçmesin.
+    private const float ResultTapDelay = 0.6f;
 
     internal Garden Garden => garden;
     internal LevelSession Session => session;
@@ -86,10 +90,12 @@ public sealed class GardenController : MonoBehaviour
     private void Update()
     {
         var pointer = Pointer.current;
-        if (pointer == null || !pointer.press.wasPressedThisFrame) return;
+        // Test paneli açıkken basışlar panelin düğmelerine aittir.
+        if (panelOpen || pointer == null || !pointer.press.wasPressedThisFrame) return;
 
         if (result)
         {
+            if (Time.unscaledTime - resultShownAt < ResultTapDelay) return;
             // Kazanınca sonraki bölüm (sonuncudan sonra baştan), kaybedince aynı bölüm.
             bool won = session.Outcome == LevelOutcome.Won;
             LoadLevel(won ? (levelIndex + 1) % levels.Length : levelIndex);
@@ -121,11 +127,27 @@ public sealed class GardenController : MonoBehaviour
         ApplyInputLock();
     }
 
+    // Kilit hemen kapanır; açılma LateUpdate'e kalır. Böylece kartı seçen veya paneli kapatan
+    // dokunuş aynı karede BoardInput'a ulaşıp takas başlatamaz.
     private void ApplyInputLock()
     {
-        bool playable = session.Outcome == LevelOutcome.Playing && !choicePanel && !panelOpen;
-        if (TryGetComponent(out BoardInput input)) input.enabled = playable;
-        if (TryGetComponent(out BoardHints hints)) hints.enabled = session.Outcome == LevelOutcome.Playing && !choicePanel;
+        if (Playable) unlockPending = true;
+        else SetInput(false);
+    }
+
+    private bool Playable => session.Outcome == LevelOutcome.Playing && !choicePanel && !panelOpen;
+
+    private void LateUpdate()
+    {
+        if (!unlockPending) return;
+        unlockPending = false;
+        if (Playable) SetInput(true);
+    }
+
+    private void SetInput(bool on)
+    {
+        if (TryGetComponent(out BoardInput input)) input.enabled = on;
+        if (TryGetComponent(out BoardHints hints)) hints.enabled = on;
     }
 
     private void Receive(int moveId, int wave, IReadOnlyList<ClearedPiece> pieces)
@@ -338,6 +360,7 @@ public sealed class GardenController : MonoBehaviour
     {
         var panel = CreatePanel("Result", new Vector2(760, 460));
         result = panel.gameObject;
+        resultShownAt = Time.unscaledTime;
         AddText(panel, header, 32, new Vector2(0, 170), 60, Color.white);
         AddText(panel, title, 64, new Vector2(0, 40), 200, Color.white);
         AddText(panel, hint, 34, new Vector2(0, -160), 80, Color.white);
