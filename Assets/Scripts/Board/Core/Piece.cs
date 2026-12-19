@@ -6,7 +6,15 @@ public enum Piece
     Water,
     Light,
     Fertilizer,
-    Seed
+    Seed,
+    // Hasat ödül taşları: renkleri yok, eşleşmez, takasla patlar.
+    RowBlast,
+    Bomb
+}
+
+public static class PieceKinds
+{
+    public static bool IsReward(this Piece kind) => kind == Piece.RowBlast || kind == Piece.Bomb;
 }
 
 // Düşüş başlamadan önce kırılan taşın konumunu sakla.

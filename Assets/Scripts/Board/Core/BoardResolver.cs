@@ -81,7 +81,9 @@ public sealed class BoardResolver
     }
 
     // Görsel katman her taşı hangi yükseklikten düşüreceğini bu listeden okur.
-    public List<(Vector2Int from, Vector2Int to)> CollapseAndFill(BoardState board)
+    // pending: hasattan gelen ödül taşları. Sütunda yeni taş iniyorsa ödül en üste konur ve listeden çıkar.
+    public List<(Vector2Int from, Vector2Int to)> CollapseAndFill(BoardState board,
+        List<(int column, Piece reward)> pending = null)
     {
         var falls = new List<(Vector2Int, Vector2Int)>();
         for (int x = 0; x < Size; x++)
@@ -100,11 +102,21 @@ public sealed class BoardResolver
 
             // Yeni taşlar tahtanın üstünden, var olan taşların arkasından gelir.
             int spawn = Size;
+            int firstNew = target;
             while (target < Size)
             {
                 var to = new Vector2Int(x, target++);
                 board[to] = Draw();
                 falls.Add((new Vector2Int(x, spawn++), to));
+            }
+
+            // Ödüller yeni taşların en üstüne, yukarıdan aşağı yerleşir.
+            for (int top = Size - 1; pending != null && top >= firstNew; top--)
+            {
+                int index = pending.FindIndex(p => p.column == x);
+                if (index < 0) break;
+                board[new Vector2Int(x, top)] = pending[index].reward;
+                pending.RemoveAt(index);
             }
         }
         return falls;
@@ -113,25 +125,31 @@ public sealed class BoardResolver
     public bool TryShuffle(BoardState board)
     {
         // Deneme sınırı, çözümü olmayan bir dizilimde sonsuz döngüyü önler.
-        var pieces = new Piece[Size * Size];
-        for (int i = 0; i < pieces.Length; i++)
-            pieces[i] = board[new Vector2Int(i % Size, i / Size)];
-
+        // Ödül taşları yerinde kalır; yalnız renkli taşlar karışır.
+        var cells = new List<Vector2Int>();
         var candidate = new BoardState();
+        for (int i = 0; i < Size * Size; i++)
+        {
+            var cell = new Vector2Int(i % Size, i / Size);
+            candidate[cell] = board[cell];
+            if (!board[cell].IsReward()) cells.Add(cell);
+        }
+        var pieces = cells.ConvertAll(cell => board[cell]);
+
         for (int attempt = 0; attempt < 256; attempt++)
         {
-            for (int i = pieces.Length - 1; i > 0; i--)
+            for (int i = pieces.Count - 1; i > 0; i--)
             {
                 int j = random.Next(i + 1);
                 (pieces[i], pieces[j]) = (pieces[j], pieces[i]);
             }
 
-            for (int i = 0; i < pieces.Length; i++)
-                candidate[new Vector2Int(i % Size, i / Size)] = pieces[i];
+            for (int i = 0; i < cells.Count; i++)
+                candidate[cells[i]] = pieces[i];
 
             if (MatchFinder.Find(candidate).Count != 0 || !MatchFinder.HasMove(candidate)) continue;
-            for (int i = 0; i < pieces.Length; i++)
-                board[new Vector2Int(i % Size, i / Size)] = pieces[i];
+            for (int i = 0; i < cells.Count; i++)
+                board[cells[i]] = pieces[i];
             return true;
         }
         return false;

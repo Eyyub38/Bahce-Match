@@ -33,7 +33,8 @@ public sealed class Garden
     {
         var amounts = new int[PlotCount, 5];
         foreach (var piece in pieces)
-            amounts[PlotOf(piece.Cell), (int)piece.Kind]++;
+            if (!piece.Kind.IsReward())
+                amounts[PlotOf(piece.Cell), (int)piece.Kind]++;
 
         var changes = new PlotChange[PlotCount];
         var row = new int[5];

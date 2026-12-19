@@ -7,7 +7,7 @@ public static class MatchFinder
     private static bool InLine(BoardState board, Vector2Int cell, Vector2Int direction)
     {
         Piece kind = board[cell];
-        if (kind == Piece.Empty) return false;
+        if (kind == Piece.Empty || kind.IsReward()) return false;
 
         int count = 1;
         for (var p = cell + direction; BoardState.Contains(p) && board[p] == kind; p += direction)
@@ -38,7 +38,10 @@ public static class MatchFinder
 
     public static bool WouldMatch(BoardState board, Vector2Int a, Vector2Int b)
     {
-        if (!board.CanSwap(a, b) || board[a] == board[b]) return false;
+        if (!board.CanSwap(a, b)) return false;
+        // Ödül taşı her komşusuyla takas edilip patlatılabilir.
+        if (board[a].IsReward() || board[b].IsReward()) return true;
+        if (board[a] == board[b]) return false;
 
         board.Swap(a, b);
         bool matches = IsMatched(board, a) || IsMatched(board, b);
@@ -68,6 +71,12 @@ public static class MatchFinder
     {
         var members = new List<Vector2Int>();
         if (!WouldMatch(board, a, b)) return members;
+        if (board[a].IsReward() || board[b].IsReward())
+        {
+            members.Add(a);
+            members.Add(b);
+            return members;
+        }
 
         board.Swap(a, b);
         try
