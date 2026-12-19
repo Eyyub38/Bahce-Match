@@ -152,6 +152,8 @@ public sealed class GardenController : MonoBehaviour
     {
         if (bar.Kind == ToolKind.Shovel)
         {
+            // Önceden seçilmiş taş kazıdan sonra yanlış takasa yol açmasın.
+            if (TryGetComponent(out BoardInput input)) input.ClearSelection();
             targeting = bar;
             ApplyInputLock();
             Refresh();
@@ -182,8 +184,9 @@ public sealed class GardenController : MonoBehaviour
         AddLog(kind == Piece.Trash
             ? $"Kürek: {cell.x + 1}. sütun, {cell.y + 1}. satır · çöp yok edildi"
             : $"Kürek: {cell.x + 1}. sütun, {cell.y + 1}. satır · {Names[(int)kind]} parsele gidiyor");
-        board.Dig(cell);
+        // Bar kazıdan önce sıfırlanır; kazılan gübre küreğin barına sayılır.
         targeting.Reset();
+        board.Dig(cell);
         EndTargeting();
         return true;
     }
@@ -281,6 +284,7 @@ public sealed class GardenController : MonoBehaviour
         if (result) return;
 
         targeting = null;
+        Refresh();
         CloseChoices();
         ApplyInputLock();
         bool last = levelIndex == levels.Length - 1;
@@ -306,6 +310,7 @@ public sealed class GardenController : MonoBehaviour
         if (choices.Count > 0)
         {
             targeting = null;
+            Refresh();
             int plot = choices.Peek();
             var offer = SeedCards.Offer(level.plants, tuning.cardMode);
             ShowChoice(plot, offer.Length > 0 ? offer : level.plants);
