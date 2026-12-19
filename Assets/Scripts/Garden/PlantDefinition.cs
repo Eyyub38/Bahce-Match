@@ -30,4 +30,6 @@ public sealed class PlantDefinition : ScriptableObject
 {
     public string displayName;
     public PlantStage[] stages;
+    [Tooltip("Hasatta tahtaya düşen ödül taşı. Empty: ödül yok.")]
+    public Piece harvestReward;
 }

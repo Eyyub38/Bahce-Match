@@ -36,3 +36,4 @@ MonoBehaviour:
       amount: 1
     - kind: 2
       amount: 2
+  harvestReward: 6

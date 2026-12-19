@@ -28,3 +28,4 @@ MonoBehaviour:
       amount: 3
     - kind: 1
       amount: 1
+  harvestReward: 5

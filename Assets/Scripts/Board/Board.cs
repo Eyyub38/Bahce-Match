@@ -26,6 +26,8 @@ public sealed class Board : MonoBehaviour
     private BoardView view;
     private BoardResolver resolver;
     private int moveId;
+    // Hamle sürerken hasattan gelen ödül taşları; bir sonraki dolumda sütunun en üstüne iner.
+    private readonly List<(int column, Piece reward)> pendingRewards = new List<(int, Piece)>();
 
     private void Awake()
     {
@@ -79,6 +81,34 @@ public sealed class Board : MonoBehaviour
         return true;
     }
 
+    // Hasat ödülünü sütuna düşür. Hamle sürüyorsa sıradaki dolumda, değilse hemen en üste konur.
+    public void DropReward(int column, Piece reward)
+    {
+        if (!reward.IsReward()) return;
+        pendingRewards.Add((column, reward));
+        if (!IsBusy) PlaceWaitingRewards();
+    }
+
+    // Dolumda yer bulamayan ödülleri sütunun en üstteki renkli taşının yerine koy.
+    private void PlaceWaitingRewards()
+    {
+        if (pendingRewards.Count == 0) return;
+        foreach (var (column, reward) in pendingRewards)
+        {
+            for (int y = BoardState.Size - 1; y >= 0; y--)
+            {
+                var cell = new Vector2Int(column, y);
+                if (state[cell].IsReward()) continue;
+                state[cell] = reward;
+                break;
+            }
+        }
+        pendingRewards.Clear();
+        if (TryGetComponent(out BoardHints hints)) hints.Cancel();
+        view.Highlight(null);
+        view.Show(state);
+    }
+
     internal List<Vector2Int> GetHint(out Vector2Int a, out Vector2Int b)
     {
         if (IsTutorial && moveId == 0)
@@ -110,6 +140,12 @@ public sealed class Board : MonoBehaviour
         moveId++;
         int wave = 0;
         var matches = MatchFinder.Find(state);
+        // Takas edilen ödül taşları gittikleri hücrede patlar; aynı anda oluşan eşleşmelerle birlikte kırılır.
+        var triggers = new List<Vector2Int>();
+        if (state[from].IsReward()) triggers.Add(from);
+        if (state[to].IsReward()) triggers.Add(to);
+        foreach (var piece in Blast.Resolve(state, triggers))
+            if (!matches.Exists(m => m.Cell == piece.Cell)) matches.Add(piece);
         while (matches.Count > 0 && wave < MaxWavesPerMove)
         {
             foreach (var piece in matches)
@@ -117,12 +153,13 @@ public sealed class Board : MonoBehaviour
 
             PiecesCleared?.Invoke(moveId, wave, matches.AsReadOnly());
             yield return view.Clear(matches);
-            var falls = resolver.CollapseAndFill(state);
+            var falls = resolver.CollapseAndFill(state, pendingRewards);
             yield return view.Fall(state, falls);
             matches = MatchFinder.Find(state);
             wave++;
         }
 
+        PlaceWaitingRewards();
         if (matches.Count > 0 || !MatchFinder.HasMove(state))
         {
             if (!resolver.TryShuffle(state)) state = resolver.CreateOpening();

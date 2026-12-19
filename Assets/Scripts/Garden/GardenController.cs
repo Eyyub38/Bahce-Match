@@ -152,12 +152,15 @@ public sealed class GardenController : MonoBehaviour
 
     private void Receive(int moveId, int wave, IReadOnlyList<ClearedPiece> pieces)
     {
+        string prefix = $"H{moveId} D{wave}";
+        LogBlast(prefix, pieces);
         var before = Snapshot();
         var changes = garden.ApplyWave(pieces);
         for (int i = 0; i < changes.Length; i++)
         {
             if (changes[i] == PlotChange.Harvested) session.RecordHarvest(before[i].plant);
-            Report($"H{moveId} D{wave}", i, before[i], changes[i]);
+            Report(prefix, i, before[i], changes[i]);
+            if (changes[i] == PlotChange.Harvested) DropReward(prefix, i, before[i].plant, pieces);
         }
         Refresh();
     }
@@ -254,8 +257,42 @@ public sealed class GardenController : MonoBehaviour
         var change = garden.Give(plot, kind, 1);
         if (change == PlotChange.Harvested) session.RecordHarvest(before.plant);
         Report("Test", plot, before, change);
+        if (change == PlotChange.Harvested) DropReward("Test", plot, before.plant, new ClearedPiece[0]);
         if (!board.IsBusy) Conclude(session.EndMove(false));
         else Refresh();
+    }
+
+    internal static string RewardName(Piece reward) => reward == Piece.RowBlast ? "satır taşı" : "bomba";
+
+    // Hasat edilen bitkinin ödülünü parselin sütunlarından birine düşür.
+    private void DropReward(string prefix, int plot, PlantDefinition plant, IReadOnlyList<ClearedPiece> wave)
+    {
+        if (!plant || !plant.harvestReward.IsReward()) return;
+        var columns = Garden.RewardColumns(plot, wave);
+        int column = columns[Random.Range(0, columns.Length)];
+        board.DropReward(column, plant.harvestReward);
+        AddLog($"{prefix}  P{plot + 1} ödülü: {column + 1}. sütuna {RewardName(plant.harvestReward)} düştü");
+    }
+
+    // Test paneli: parselin sütunlarından birine ödül taşı koy.
+    internal void GiveReward(int plot, Piece reward)
+    {
+        int column = plot * 2 + Random.Range(0, 2);
+        board.DropReward(column, reward);
+        AddLog($"Test  {column + 1}. sütuna {RewardName(reward)} kondu");
+    }
+
+    private void LogBlast(string prefix, IReadOnlyList<ClearedPiece> pieces)
+    {
+        var rewards = new List<string>();
+        int broken = 0;
+        foreach (var piece in pieces)
+        {
+            if (piece.Kind.IsReward()) rewards.Add($"{RewardName(piece.Kind)} ({piece.Cell.x + 1}. sütun)");
+            else broken++;
+        }
+        if (rewards.Count > 0)
+            AddLog($"{prefix}  Patlama: {string.Join(", ", rewards)} · {broken} taş kırıldı");
     }
 
     internal void AddMoves(int delta)

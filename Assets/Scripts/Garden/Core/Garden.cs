@@ -29,6 +29,20 @@ public sealed class Garden
 
     public void Plant(int plot, PlantDefinition plant) => plots[plot].Choose(plant);
 
+    // Hasat ödülünün düşebileceği sütunlar: parselin bu dalgada taş kırılan sütunları, hiçbiri yoksa ikisi.
+    public static int[] RewardColumns(int plot, IReadOnlyList<ClearedPiece> wave)
+    {
+        int left = plot * 2, right = left + 1;
+        bool hasLeft = false, hasRight = false;
+        foreach (var piece in wave)
+        {
+            hasLeft |= piece.Cell.x == left;
+            hasRight |= piece.Cell.x == right;
+        }
+        if (hasLeft == hasRight) return new[] { left, right };
+        return new[] { hasLeft ? left : right };
+    }
+
     public PlotChange[] ApplyWave(IReadOnlyList<ClearedPiece> pieces)
     {
         var amounts = new int[PlotCount, 5];

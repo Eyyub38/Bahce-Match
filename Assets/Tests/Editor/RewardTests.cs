@@ -122,6 +122,27 @@ public class RewardTests
     }
 
     [Test]
+    public void RewardColumnsAreThePlotsClearedColumns()
+    {
+        var wave = new[] { new ClearedPiece(C(3, 0), Piece.Water), new ClearedPiece(C(3, 1), Piece.Water), new ClearedPiece(C(4, 1), Piece.Light) };
+        CollectionAssert.AreEqual(new[] { 3 }, Garden.RewardColumns(1, wave));
+        CollectionAssert.AreEqual(new[] { 4 }, Garden.RewardColumns(2, wave));
+        wave = new[] { new ClearedPiece(C(2, 0), Piece.Water), new ClearedPiece(C(3, 0), Piece.Water) };
+        CollectionAssert.AreEqual(new[] { 2, 3 }, Garden.RewardColumns(1, wave));
+        // Test panelinden verilen hasatta dalga yok: iki sütun da aday.
+        CollectionAssert.AreEqual(new[] { 6, 7 }, Garden.RewardColumns(3, new ClearedPiece[0]));
+    }
+
+    [Test]
+    public void PlantRewardsMatchTheGdd()
+    {
+        PlantDefinition Load(string name) => UnityEditor.AssetDatabase.LoadAssetAtPath<PlantDefinition>($"Assets/Garden/{name}.asset");
+        Assert.AreEqual(Piece.Empty, Load("Lettuce").harvestReward);
+        Assert.AreEqual(Piece.RowBlast, Load("Sunflower").harvestReward);
+        Assert.AreEqual(Piece.Bomb, Load("Tomato").harvestReward);
+    }
+
+    [Test]
     public void GardenIgnoresRewardPieces()
     {
         var garden = new Garden(3, null);

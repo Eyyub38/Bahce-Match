@@ -22,3 +22,4 @@ MonoBehaviour:
     needs:
     - kind: 1
       amount: 2
+  harvestReward: 0
