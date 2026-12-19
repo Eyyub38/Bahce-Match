@@ -17,7 +17,10 @@ public class ScenarioBoardTests
         // Satır taşı 3. satırı, zincirlenen bomba (6, 3) çevresini kırar.
         Enumerable.Range(0, 8).Select(x => C(x, 3))
             .Concat(new[] { C(5, 2), C(6, 2), C(7, 2), C(5, 4), C(6, 4), C(7, 4) }).ToArray(),
-        new[] { C(2, 0), C(2, 1), C(2, 2) }
+        new[] { C(2, 0), C(2, 1), C(2, 2) },
+        // Renk taşı (3, 3)'e iner; takas ettiği ışık rengindeki bütün taşlar kırılır.
+        Enumerable.Range(0, 64).Select(i => C(i % 8, i / 8))
+            .Where(c => (c.x + c.y) % 3 == 0 && c != C(3, 3)).Append(C(3, 4)).Append(C(3, 3)).ToArray()
     };
 
     [Test]
@@ -33,7 +36,8 @@ public class ScenarioBoardTests
 
             board.Swap(from, to);
             var hits = MatchFinder.Find(board);
-            var triggers = new[] { from, to }.Where(cell => board[cell].IsReward()).ToArray();
+            // Board gibi: renk taşının hedefi takas ettiği komşu.
+            var triggers = new[] { (from, board[to]), (to, board[from]) }.Where(t => board[t.Item1].IsReward()).ToArray();
             var blast = Blast.Resolve(board, triggers);
             var cells = hits.Select(hit => hit.Cell).Union(blast.Select(hit => hit.Cell));
             CollectionAssert.AreEquivalent(FirstWave[i], cells, ScenarioBoards.Names[i]);

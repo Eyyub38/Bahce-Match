@@ -29,5 +29,30 @@ public class LevelAssetTests
             new[] { ("Ayçiçeği", 2) }, new[] { 23, 31, 13, 23, 10 }, false);
         AssertLevel("Assets/Garden/Level03.asset", new[] { "Marul", "Ayçiçeği", "Domates" },
             new[] { ("Domates", 2), ("Ayçiçeği", 1) }, new[] { 21, 26, 17, 21, 15 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true);
+        AssertLevel("Assets/Garden/Level04.asset", new[] { "Marul", "Ayçiçeği", "Domates", "Kabak" },
+            new[] { ("Kabak", 1) }, new[] { 20, 20, 22, 18, 20 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true);
+    }
+
+    [Test]
+    public void PumpkinMatchesTheGdd()
+    {
+        var pumpkin = Load<PlantDefinition>("Assets/Garden/Pumpkin.asset");
+        Assert.IsNotNull(pumpkin);
+        Assert.AreEqual("Kabak", pumpkin.displayName);
+        var stages = pumpkin.stages.Select(s => (s.name, s.needs.Select(n => (n.kind, n.amount)).ToArray())).ToArray();
+        CollectionAssert.AreEqual(new[] { "Filiz", "Fide", "Olgun" }, stages.Select(s => s.name));
+        CollectionAssert.AreEquivalent(new[] { (Piece.Fertilizer, 2), (Piece.Water, 1) }, stages[0].Item2);
+        CollectionAssert.AreEquivalent(new[] { (Piece.Water, 2), (Piece.Fertilizer, 2) }, stages[1].Item2);
+        CollectionAssert.AreEquivalent(new[] { (Piece.Water, 1), (Piece.Light, 2), (Piece.Fertilizer, 2) }, stages[2].Item2);
+    }
+
+    [Test]
+    public void GameRunsEveryLevelInOrder()
+    {
+        var prefab = Load<UnityEngine.GameObject>("Assets/BoardDemo/BoardDemo.prefab");
+        var levels = (LevelDefinition[])typeof(GardenController)
+            .GetField("levels", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+            .GetValue(prefab.GetComponentInChildren<GardenController>(true));
+        CollectionAssert.AreEqual(new[] { "Level01", "Level02", "Level03", "Level04" }, levels.Select(l => l.name));
     }
 }

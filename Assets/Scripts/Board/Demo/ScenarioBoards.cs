@@ -12,7 +12,8 @@ public static class ScenarioBoards
         "T kesişimi 5 su (P2 + P3)",
         "Dikey 4 su (P4)",
         "Satır taşı + bomba zinciri",
-        "Dikey 3 çöp (P2)"
+        "Dikey 3 çöp (P2)",
+        "Renk taşı (ışık)"
     };
 
     private static readonly Vector2Int[][] Water =
@@ -23,7 +24,8 @@ public static class ScenarioBoards
         new[] { C(2, 3), C(4, 3), C(3, 2), C(3, 4), C(3, 5) },
         new[] { C(6, 0), C(6, 1), C(6, 3), C(7, 2) },
         new Vector2Int[0],
-        new[] { C(2, 0), C(2, 1), C(3, 2) }
+        new[] { C(2, 0), C(2, 1), C(3, 2) },
+        new Vector2Int[0]
     };
 
     // Senaryodaki hasat ödül taşları.
@@ -31,7 +33,8 @@ public static class ScenarioBoards
     {
         null, null, null, null, null,
         new[] { (C(3, 4), Piece.RowBlast), (C(6, 3), Piece.Bomb) },
-        null
+        null,
+        new[] { (C(3, 4), Piece.ColorBlast) }
     };
 
     private static readonly (Vector2Int from, Vector2Int to)[] Moves =
@@ -42,7 +45,8 @@ public static class ScenarioBoards
         (C(3, 2), C(3, 3)),
         (C(7, 2), C(6, 2)),
         (C(3, 4), C(3, 3)),
-        (C(3, 2), C(2, 2))
+        (C(3, 2), C(2, 2)),
+        (C(3, 4), C(3, 3))
     };
 
     // Senaryonun hamlesinde eşleşen taş türü.

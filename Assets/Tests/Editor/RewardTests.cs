@@ -221,6 +221,7 @@ public class RewardTests
         Assert.AreEqual(Piece.Empty, Load("Lettuce").harvestReward);
         Assert.AreEqual(Piece.RowBlast, Load("Sunflower").harvestReward);
         Assert.AreEqual(Piece.Bomb, Load("Tomato").harvestReward);
+        Assert.AreEqual(Piece.ColorBlast, Load("Pumpkin").harvestReward);
     }
 
     [Test]

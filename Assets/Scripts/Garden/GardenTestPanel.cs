@@ -129,6 +129,7 @@ public sealed class GardenTestPanel : MonoBehaviour
             GUILayout.BeginHorizontal();
             if (Button("Satır taşı")) garden.GiveReward(p, Piece.RowBlast);
             if (Button("Bomba")) garden.GiveReward(p, Piece.Bomb);
+            if (Button("Renk taşı")) garden.GiveReward(p, Piece.ColorBlast);
             GUILayout.EndHorizontal();
         }
     }

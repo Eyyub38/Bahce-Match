@@ -41,7 +41,7 @@ public sealed class BoardView : MonoBehaviour
             Piece.Light => lightPiece,
             Piece.Fertilizer => fertilizer,
             Piece.Seed => seed,
-            Piece.RowBlast or Piece.Bomb or Piece.Trash => null,
+            Piece.RowBlast or Piece.Bomb or Piece.Trash or Piece.ColorBlast => null,
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
         Transform tile = prefab ? Instantiate(prefab, transform) : CreateReward(kind);

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Model gelene kadar ödül taşlarının ve çöpün geçici görünümü: renkli yuvarlak taban ve üstünde işaret.
-// Satır taşı: yatay çift ok. Bomba: sekiz köşeli yıldız. Çöp: gri taban, koyu çarpı.
+// Satır taşı: yatay çift ok. Bomba: sekiz köşeli yıldız. Çöp: gri taban, koyu çarpı. Renk taşı: mor taban, beyaz halka.
 public static class RewardMesh
 {
     private static readonly Dictionary<Piece, Mesh> Cache = new Dictionary<Piece, Mesh>();
@@ -23,13 +23,20 @@ public static class RewardMesh
 
         bool row = kind == Piece.RowBlast;
         bool trash = kind == Piece.Trash;
-        Color32 rim = trash ? new Color32(0x5e, 0x5e, 0x5e, 255) : row ? new Color32(0x8a, 0x2c, 0x12, 255) : new Color32(0x1e, 0x1e, 0x2a, 255);
-        Color32 body = trash ? new Color32(0x9c, 0x9a, 0x94, 255) : row ? new Color32(0xe0, 0x5a, 0x2b, 255) : new Color32(0x3d, 0x3d, 0x52, 255);
-        Color32 mark = trash ? new Color32(0x3a, 0x38, 0x36, 255) : row ? new Color32(0xff, 0xf5, 0xda, 255) : new Color32(0xff, 0xd2, 0x3f, 255);
+        bool color = kind == Piece.ColorBlast;
+        Color32 rim = color ? new Color32(0x3e, 0x1a, 0x5c, 255) : trash ? new Color32(0x5e, 0x5e, 0x5e, 255) : row ? new Color32(0x8a, 0x2c, 0x12, 255) : new Color32(0x1e, 0x1e, 0x2a, 255);
+        Color32 body = color ? new Color32(0x7b, 0x3f, 0xb5, 255) : trash ? new Color32(0x9c, 0x9a, 0x94, 255) : row ? new Color32(0xe0, 0x5a, 0x2b, 255) : new Color32(0x3d, 0x3d, 0x52, 255);
+        Color32 mark = color ? new Color32(0xff, 0xff, 0xff, 255) : trash ? new Color32(0x3a, 0x38, 0x36, 255) : row ? new Color32(0xff, 0xf5, 0xda, 255) : new Color32(0xff, 0xd2, 0x3f, 255);
 
         Fan(vertices, colors, triangles, Circle(0.42f, 0.03f), rim);
         Fan(vertices, colors, triangles, Circle(0.36f, 0f), body);
-        if (trash)
+        if (color)
+        {
+            // Halka: beyaz daire, üstünde taban renginde küçük daire.
+            Fan(vertices, colors, triangles, Circle(0.24f, -0.04f), mark);
+            Fan(vertices, colors, triangles, Circle(0.14f, -0.06f), body);
+        }
+        else if (trash)
         {
             foreach (float angle in new[] { 45f, -45f })
             {

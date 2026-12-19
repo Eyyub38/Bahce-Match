@@ -390,7 +390,12 @@ public sealed class GardenController : MonoBehaviour
         else Refresh();
     }
 
-    internal static string RewardName(Piece reward) => reward == Piece.RowBlast ? "satır taşı" : "bomba";
+    internal static string RewardName(Piece reward) => reward switch
+    {
+        Piece.RowBlast => "satır taşı",
+        Piece.Bomb => "bomba",
+        _ => "renk taşı"
+    };
 
     // Hasat edilen bitkinin ödülünü parselin sütunlarından birine düşür.
     private void DropReward(string prefix, int plot, PlantDefinition plant, IReadOnlyList<ClearedPiece> wave)
