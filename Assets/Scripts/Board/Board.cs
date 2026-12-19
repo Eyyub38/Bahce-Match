@@ -133,6 +133,8 @@ public sealed class Board : MonoBehaviour
         {
             yield return view.Swap(to, from);
             IsBusy = false;
+            // Geri dönen takas sırasında test panelinden verilen ödül beklemede kalmasın.
+            PlaceWaitingRewards();
             yield break;
         }
 
