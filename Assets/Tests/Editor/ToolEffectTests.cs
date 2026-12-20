@@ -110,3 +110,29 @@ public class ToolEffectTests
         Assert.AreEqual(0, garden[0].Weed);
     }
 }
+
+public class ToolPicksTests
+{
+    [Test]
+    public void ToolPicksKeepsTwoNewest()
+    {
+        var picks = new ToolPicks(new[] { ToolKind.Shovel, ToolKind.Hose });
+        Assert.IsTrue(picks.Ready);
+        picks.Toggle(ToolKind.Solar);
+        CollectionAssert.AreEqual(new[] { ToolKind.Hose, ToolKind.Solar }, picks.Picked);
+        Assert.IsTrue(picks.Ready);
+    }
+
+    [Test]
+    public void ToolPicksToggleOff()
+    {
+        var picks = new ToolPicks(null);
+        Assert.IsFalse(picks.Ready);
+        picks.Toggle(ToolKind.Shears);
+        picks.Toggle(ToolKind.Seeds);
+        picks.Toggle(ToolKind.Shears);
+        CollectionAssert.AreEqual(new[] { ToolKind.Seeds }, picks.Picked);
+        Assert.IsFalse(picks.Ready);
+        Assert.IsTrue(picks.Contains(ToolKind.Seeds));
+    }
+}

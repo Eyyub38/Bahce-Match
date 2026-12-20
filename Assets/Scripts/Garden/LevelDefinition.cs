@@ -20,6 +20,8 @@ public sealed class LevelDefinition : ScriptableObject
     public bool tutorialOpening;
     [Tooltip("Bölümde kullanılabilen aletler (en çok 2).")]
     public ToolKind[] tools;
+    [Tooltip("Bölüm başında oyuncu 6 aletten 2'sini seçer; Tools ilk açılışta seçili gelir.")]
+    public bool chooseTools;
     [Tooltip("Beslenmeyen bitkinin yanında yabani ot büyür ve sınırda bitkiyi kurutur.")]
     public bool weeds;
     [Tooltip("Ulaşılması gereken puan. 0: puan hedefi yok.")]

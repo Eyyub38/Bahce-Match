@@ -7,7 +7,7 @@ public class LevelAssetTests
     private static T Load<T>(string path) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(path);
 
     private static void AssertLevel(string path, string[] plants, (string plant, int count)[] goals,
-        int[] weights, bool tutorial, ToolKind[] tools = null, bool weeds = false, int targetScore = 0, int moves = 0)
+        int[] weights, bool tutorial, ToolKind[] tools = null, bool weeds = false, int targetScore = 0, int moves = 0, bool chooseTools = false)
     {
         var level = Load<LevelDefinition>(path);
         Assert.IsNotNull(level, path);
@@ -20,6 +20,7 @@ public class LevelAssetTests
         Assert.AreEqual(weeds, level.weeds, path);
         Assert.AreEqual(targetScore, level.targetScore, path);
         Assert.AreEqual(moves, level.moves, path);
+        Assert.AreEqual(chooseTools, level.chooseTools, path);
     }
 
     [Test]
@@ -30,11 +31,11 @@ public class LevelAssetTests
         AssertLevel("Assets/Garden/Level02.asset", new[] { "Marul", "Ayçiçeği" },
             new[] { ("Ayçiçeği", 2) }, new[] { 23, 31, 13, 23, 10 }, false);
         AssertLevel("Assets/Garden/Level03.asset", new[] { "Marul", "Ayçiçeği", "Domates" },
-            new[] { ("Domates", 2), ("Ayçiçeği", 1) }, new[] { 21, 26, 17, 21, 15 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true);
+            new[] { ("Domates", 2), ("Ayçiçeği", 1) }, new[] { 21, 26, 17, 21, 15 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true, chooseTools: true);
         AssertLevel("Assets/Garden/Level04.asset", new[] { "Marul", "Ayçiçeği", "Domates", "Kabak" },
-            new[] { ("Kabak", 1) }, new[] { 20, 20, 22, 18, 20 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true);
+            new[] { ("Kabak", 1) }, new[] { 20, 20, 22, 18, 20 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true, chooseTools: true);
         AssertLevel("Assets/Garden/Level05.asset", new[] { "Marul", "Ayçiçeği", "Domates", "Kabak" },
-            new (string, int)[0], new[] { 19, 19, 19, 18, 25 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true, 600, 30);
+            new (string, int)[0], new[] { 19, 19, 19, 18, 25 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true, 600, 30, true);
     }
 
     [Test]

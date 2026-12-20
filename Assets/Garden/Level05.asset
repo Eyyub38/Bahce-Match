@@ -26,3 +26,4 @@ MonoBehaviour:
   weeds: 1
   targetScore: 600
   moves: 30
+  chooseTools: 1
