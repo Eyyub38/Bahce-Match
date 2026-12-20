@@ -77,6 +77,24 @@ public sealed class Plot
         return true;
     }
 
+    // Bahçe makası.
+    public void ClearWeed() => Weed = 0;
+
+    // Ata tohumları: yalnız boş parselde tohum hemen dolar.
+    public PlotChange Sow(PlantDefinition autoPlant)
+    {
+        if (Plant != null || AwaitingChoice) return PlotChange.None;
+        Seeds = 0;
+        if (autoPlant)
+        {
+            Set(autoPlant, 0);
+            fed = false;
+            return PlotChange.Planted;
+        }
+        AwaitingChoice = true;
+        return PlotChange.AwaitingChoice;
+    }
+
     // Seçim bekleyen parsele kartla seçilen bitkiyi ilk aşamadan ek.
     public void Choose(PlantDefinition plant)
     {

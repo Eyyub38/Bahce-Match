@@ -30,6 +30,17 @@ public sealed class Garden
 
     public void Plant(int plot, PlantDefinition plant) => plots[plot].Choose(plant);
 
+    // Ata tohumları: boş parsel tohum dolmuş gibi seçime geçer (tek bitkili bölümde doğrudan ekilir).
+    public PlotChange Sow(int plot) => plots[plot].Sow(autoPlant);
+
+    // Dalgada parsele gidecek eşleşmiş çöp var mı? Patlamada kırılan çöp sayılmaz.
+    public static bool HasTrashMatch(IReadOnlyList<ClearedPiece> pieces)
+    {
+        foreach (var piece in pieces)
+            if (piece.Kind == Piece.Trash && !piece.Blasted) return true;
+        return false;
+    }
+
     // Hamle sonunda otları işler; kuruyan parsellerin indekslerini döndürür.
     public List<int> EndMove(bool spent, int weedLimit)
     {
@@ -53,7 +64,8 @@ public sealed class Garden
         return new[] { hasLeft ? left : right };
     }
 
-    public PlotChange[] ApplyWave(IReadOnlyList<ClearedPiece> pieces)
+    // multiplier: güneş panelinde 2 (kaynak ve çöp). absorbTrash: geri dönüşüm çöpü yutar.
+    public PlotChange[] ApplyWave(IReadOnlyList<ClearedPiece> pieces, int multiplier = 1, bool absorbTrash = false)
     {
         var amounts = new int[PlotCount, 5];
         var trash = new int[PlotCount];
@@ -62,10 +74,10 @@ public sealed class Garden
             if (piece.Kind == Piece.Trash)
             {
                 // Patlamayla kırılan çöp parsele gitmez.
-                if (!piece.Blasted) trash[PlotOf(piece.Cell)]++;
+                if (!piece.Blasted && !absorbTrash) trash[PlotOf(piece.Cell)] += multiplier;
             }
             else if (!piece.Kind.IsReward())
-                amounts[PlotOf(piece.Cell), (int)piece.Kind]++;
+                amounts[PlotOf(piece.Cell), (int)piece.Kind] += multiplier;
         }
 
         var changes = new PlotChange[PlotCount];

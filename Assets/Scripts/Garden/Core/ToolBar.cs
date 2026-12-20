@@ -1,9 +1,14 @@
 using System.Collections.Generic;
 
+// Varlıklar sayıyla saklar: yeni aletler sona eklenir.
 public enum ToolKind
 {
     Shovel,
-    Hose
+    Hose,
+    Seeds,
+    Solar,
+    Recycler,
+    Shears
 }
 
 // Bir aletin barı. Tahtada kırılan taş sayısıyla dolar; dolu barın fazlası boşa gider.
@@ -20,14 +25,23 @@ public sealed class ToolBar
         Capacity = capacity;
     }
 
-    // Kürek gübreyle, hortum suyla dolar. Çöp ve ödül taşları hiçbir barı doldurmaz.
-    public static Piece FilledBy(ToolKind kind) => kind == ToolKind.Shovel ? Piece.Fertilizer : Piece.Water;
+    // GDD: kürek gübre, hortum su, ata tohumu tohum, güneş ışık, makas su veya tohum,
+    // geri dönüşüm çöp dışında her renkle dolar. Çöp ve ödül taşları hiçbir barı doldurmaz.
+    public static bool Fills(ToolKind tool, Piece piece) => tool switch
+    {
+        ToolKind.Shovel => piece == Piece.Fertilizer,
+        ToolKind.Hose => piece == Piece.Water,
+        ToolKind.Seeds => piece == Piece.Seed,
+        ToolKind.Solar => piece == Piece.Light,
+        ToolKind.Shears => piece == Piece.Water || piece == Piece.Seed,
+        ToolKind.Recycler => piece >= Piece.Water && piece <= Piece.Seed,
+        _ => false
+    };
 
     public void Add(IReadOnlyList<ClearedPiece> pieces)
     {
-        var kind = FilledBy(Kind);
         foreach (var piece in pieces)
-            if (piece.Kind == kind && Fill < Capacity) Fill++;
+            if (Fills(Kind, piece.Kind) && Fill < Capacity) Fill++;
     }
 
     public void Reset() => Fill = 0;
