@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -63,6 +64,14 @@ public sealed class GardenController : MonoBehaviour
     private static readonly Color ToolFill = new Color(0.4f, 0.72f, 0.38f, 1f);
     private bool unlockPending;
     private float resultShownAt;
+    // Bölüm sonu sahnesi: parsel başına bu bölümdeki hasat sayısı, sürmekte olan sahne ve ardından açılacak panel.
+    private readonly int[] harvests = new int[Garden.PlotCount];
+    private Coroutine celebration;
+    private System.Action afterCelebration;
+    private readonly List<GameObject> celebrationLabels = new List<GameObject>();
+    private Color[] plotColors;
+    private static readonly Color HarvestGlow = new Color(0.86f, 0.5f, 0.04f);
+    private const float CelebrationStagger = 0.18f, CelebrationPulse = 0.5f, CelebrationLength = 1.6f;
     // Sonuç paneli bu kadar süre dokunuşu yok sayar; son dalgadaki hızlı dokunuş paneli geçmesin.
     private const float ResultTapDelay = 0.6f;
 
@@ -238,6 +247,13 @@ public sealed class GardenController : MonoBehaviour
         var pointer = Pointer.current;
         // Test paneli açıkken basışlar panelin düğmelerine aittir.
         if (panelOpen || pointer == null || !pointer.press.wasPressedThisFrame) return;
+
+        // Dokunmak bölüm sonu sahnesini atlar.
+        if (celebration != null)
+        {
+            FinishCelebration();
+            return;
+        }
 
         if (result)
         {
@@ -558,7 +574,7 @@ public sealed class GardenController : MonoBehaviour
             QueueChoices();
             return;
         }
-        if (result) return;
+        if (result || celebration != null) return;
 
         CloseToolChoice();
         targeting = null;
@@ -572,7 +588,73 @@ public sealed class GardenController : MonoBehaviour
             : last ? "Baştan başlamak için dokun" : "Sonraki bölüm için dokun";
         int stars = session.Stars(tuning.twoStarMoves, tuning.threeStarMoves);
         string starLine = outcome == LevelOutcome.Won ? new string('★', stars) + new string('☆', 3 - stars) : "";
-        ShowResult($"Bölüm {levelIndex + 1} · Puan {session.Score}", title, starLine, hint);
+        string header = $"Bölüm {levelIndex + 1} · Puan {session.Score}";
+        if (outcome == LevelOutcome.Won)
+        {
+            afterCelebration = () => ShowResult(header, title, starLine, hint);
+            celebration = StartCoroutine(Celebrate());
+        }
+        else ShowResult(header, title, starLine, hint);
+    }
+
+    // Kazanınca parseller sırayla büyüyüp küçülür; hasat yapılan parsel altın renge döner ve
+    // üstünden hasat sayısı yükselir. Asıl 2D görseller gelene kadar kodla.
+    private IEnumerator Celebrate()
+    {
+        plotColors = new Color[plots.Length];
+        var labels = new RectTransform[plots.Length];
+        for (int i = 0; i < plots.Length; i++)
+        {
+            plotColors[i] = plots[i].color;
+            if (harvests[i] == 0) continue;
+            var rect = plots[i].rectTransform;
+            // Filizin üstünde okunsun diye turuncu rozet.
+            var go = new GameObject("Harvest", typeof(RectTransform), typeof(Image));
+            labels[i] = (RectTransform)go.transform;
+            labels[i].SetParent(rect, false);
+            labels[i].sizeDelta = new Vector2(190, 50);
+            go.GetComponent<Image>().color = HarvestGlow;
+            AddText(labels[i], $"★ ×{harvests[i]} hasat", 28, Vector2.zero, 50, Color.white);
+            go.SetActive(false);
+            celebrationLabels.Add(go);
+        }
+
+        for (float time = 0; time < CelebrationLength; time += Time.deltaTime)
+        {
+            for (int i = 0; i < plots.Length; i++)
+            {
+                float local = time - i * CelebrationStagger;
+                if (local < 0) continue;
+                float pulse = local < CelebrationPulse ? Mathf.Sin(Mathf.PI * local / CelebrationPulse) : 0;
+                plots[i].rectTransform.localScale = Vector3.one * (1 + 0.2f * pulse);
+                if (!labels[i]) continue;
+                plots[i].color = Color.Lerp(plotColors[i], HarvestGlow, Mathf.Clamp01(local / CelebrationPulse));
+                labels[i].gameObject.SetActive(true);
+                float rise = Mathf.Clamp01(local / 1f);
+                var basePosition = new Vector2(0, plots[i].rectTransform.sizeDelta.y / 2 + 20);
+                labels[i].anchoredPosition = basePosition + Vector2.up * 50 * rise;
+                float fade = 1 - Mathf.Clamp01((local - 0.9f) / 0.5f);
+                foreach (var graphic in labels[i].GetComponentsInChildren<Graphic>())
+                {
+                    var c = graphic.color;
+                    graphic.color = new Color(c.r, c.g, c.b, fade);
+                }
+            }
+            yield return null;
+        }
+        FinishCelebration();
+    }
+
+    private void FinishCelebration()
+    {
+        if (celebration != null) StopCoroutine(celebration);
+        celebration = null;
+        foreach (var plot in plots) plot.rectTransform.localScale = Vector3.one;
+        foreach (var label in celebrationLabels) if (label) Destroy(label);
+        celebrationLabels.Clear();
+        var show = afterCelebration;
+        afterCelebration = null;
+        show?.Invoke();
     }
 
     // Hamle bitince tohumu dolan parseller sırayla kart ister.
@@ -728,6 +810,7 @@ public sealed class GardenController : MonoBehaviour
 
         string state = before.awaiting ? "Seçim bekliyor"
             : before.plant ? $"{before.plant.displayName} · {before.plant.stages[before.stage].name}" : "Boş";
+        if (change == PlotChange.Harvested) harvests[plot]++;
         string outcome = change switch
         {
             PlotChange.Planted => $" → {p.Plant.displayName} ekildi",
