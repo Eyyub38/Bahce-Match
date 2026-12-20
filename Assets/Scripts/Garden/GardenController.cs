@@ -1013,7 +1013,8 @@ public sealed class GardenController : MonoBehaviour
     {
         plots[plot].text = Describe(garden[plot]);
         var p = garden[plot];
-        var sprite = Time.time < witheredUntil[plot] && withered[plot] ? withered[plot].witheredSprite
+        // Kurumuş çizim yalnız parsel hâlâ boşken; yeniden ekilen bitkiyi örtmez.
+        var sprite = !p.Plant && !p.AwaitingChoice && Time.time < witheredUntil[plot] && withered[plot] ? withered[plot].witheredSprite
             : p.AwaitingChoice ? null : GardenVisuals.Stage(p.Plant, p.StageIndex);
         SetArt(plotArt[plot], sprite);
     }
@@ -1032,6 +1033,8 @@ public sealed class GardenController : MonoBehaviour
     private IEnumerator ClearWithered(int plot)
     {
         yield return new WaitForSeconds(WitheredTime);
+        if (Time.time < witheredUntil[plot] - 0.05f) yield break;  // sonradan başka bir kuruma süreyi uzattı
+        witheredUntil[plot] = 0;
         if (!plotLag.Holding(plot)) ShowPlot(plot);
     }
 

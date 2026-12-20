@@ -48,6 +48,8 @@ public sealed class FlightDirector : MonoBehaviour
         var go = new GameObject("Flight", typeof(RectTransform), typeof(Image));
         var drop = (RectTransform)go.transform;
         drop.SetParent(canvas, false);
+        // Seçim ve sonuç panellerinin arkasında kalsın.
+        drop.SetAsFirstSibling();
         drop.sizeDelta = new Vector2(DropSize, DropSize);
         var image = go.GetComponent<Image>();
         image.sprite = circle;
