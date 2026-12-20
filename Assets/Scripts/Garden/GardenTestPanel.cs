@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Geliştirme paneli: hazır tahtalar, parsel durumu, hamle kısayolları ve dalga dökümü.
@@ -13,7 +14,7 @@ public sealed class GardenTestPanel : MonoBehaviour
     private GardenController garden;
     private bool open;
     private int plantIndex;
-    private ToolKind[] toolPick;
+    private List<ToolKind> toolPick;
     private string status = "";
     private Vector2 scroll;
     private GUIStyle button, label, small, recent, header;
@@ -158,21 +159,32 @@ public sealed class GardenTestPanel : MonoBehaviour
         DrawToolPicker();
     }
 
-    // İki alet seçip bölümü onlarla yeniden başlat.
+    // Altı aletten ikisini seçip bölümü onlarla yeniden başlat. Üçüncü seçim en eskisinin yerini alır.
     private void DrawToolPicker()
     {
-        if (toolPick == null)
+        if (toolPick == null) toolPick = new List<ToolKind>(garden.ToolKinds);
+        GUILayout.Label("Alet seçimi (2 alet seç, sonra Uygula)", small);
+        var all = (ToolKind[])System.Enum.GetValues(typeof(ToolKind));
+        for (int row = 0; row < all.Length; row += 3)
         {
-            var current = garden.ToolKinds;
-            toolPick = new[] { current.Count > 0 ? current[0] : ToolKind.Shovel, current.Count > 1 ? current[1] : ToolKind.Hose };
+            GUILayout.BeginHorizontal();
+            for (int i = row; i < row + 3 && i < all.Length; i++)
+            {
+                var kind = all[i];
+                bool selected = toolPick.Contains(kind);
+                if (!Button((selected ? "✓ " : "") + GardenController.ToolName(kind))) continue;
+                if (selected) toolPick.Remove(kind);
+                else
+                {
+                    toolPick.Add(kind);
+                    if (toolPick.Count > 2) toolPick.RemoveAt(0);
+                }
+            }
+            GUILayout.EndHorizontal();
         }
-        GUILayout.Label("Aletler (dokununca sıradaki alet)", small);
-        GUILayout.BeginHorizontal();
-        for (int i = 0; i < 2; i++)
-            if (Button(GardenController.ToolName(toolPick[i])))
-                toolPick[i] = (ToolKind)(((int)toolPick[i] + 1) % System.Enum.GetValues(typeof(ToolKind)).Length);
-        if (Button("Uygula")) garden.SetTestTools(toolPick[0], toolPick[1]);
-        GUILayout.EndHorizontal();
+        GUI.enabled = toolPick.Count == 2;
+        if (Button(toolPick.Count == 2 ? "Uygula" : "Uygula (2 alet seç)")) garden.SetTestTools(toolPick[0], toolPick[1]);
+        GUI.enabled = true;
     }
 
     private void DrawLog()
