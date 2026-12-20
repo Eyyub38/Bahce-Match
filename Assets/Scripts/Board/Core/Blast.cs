@@ -17,16 +17,19 @@ public static class Blast
     {
         var hit = new HashSet<Vector2Int>();
         var fired = new HashSet<Vector2Int>();
-        var queue = new Queue<(Vector2Int cell, Piece target)>(triggers);
+        var none = new HashSet<Vector2Int>();
+        var queue = new Queue<(Vector2Int cell, Piece target, bool chained)>();
+        foreach (var (cell, target) in triggers) queue.Enqueue((cell, target, false));
         while (queue.Count > 0)
         {
-            var (center, target) = queue.Dequeue();
+            var (center, target, chained) = queue.Dequeue();
             if (!board[center].IsReward() || !fired.Add(center)) continue;
             hit.Add(center);
-            foreach (var cell in Area(board, center, target))
+            // Zincirle tetiklenen renk taşı, patlamanın zaten kırdığı hücreleri saymaz.
+            foreach (var cell in new List<Vector2Int>(Area(board, center, target, chained ? hit : none)))
             {
                 hit.Add(cell);
-                if (board[cell].IsReward() && !fired.Contains(cell)) queue.Enqueue((cell, Piece.Empty));
+                if (board[cell].IsReward() && !fired.Contains(cell)) queue.Enqueue((cell, Piece.Empty, true));
             }
         }
 
@@ -51,13 +54,14 @@ public static class Blast
         return result;
     }
 
-    private static IEnumerable<Vector2Int> Area(BoardState board, Vector2Int center, Piece target)
+    // skip: en bol rengi sayarken atlanacak hücreler.
+    private static IEnumerable<Vector2Int> Area(BoardState board, Vector2Int center, Piece target, HashSet<Vector2Int> skip)
     {
         var kind = board[center];
         if (kind == Piece.ColorBlast)
         {
             // Kaynak rengi veya çöp değilse (ödül, boş) en bol kaynak rengi.
-            if (target != Piece.Trash && (target < Piece.Water || target > Piece.Seed)) target = MostCommonResource(board);
+            if (target != Piece.Trash && (target < Piece.Water || target > Piece.Seed)) target = MostCommonResource(board, skip);
             if (target == Piece.Empty) yield break;
             for (int y = 0; y < BoardState.Size; y++)
             for (int x = 0; x < BoardState.Size; x++)
@@ -89,13 +93,15 @@ public static class Blast
     }
 
     // Eşitlikte sırada önce gelen (su, ışık, gübre, tohum). Kaynak yoksa Empty.
-    private static Piece MostCommonResource(BoardState board)
+    private static Piece MostCommonResource(BoardState board, HashSet<Vector2Int> skip)
     {
         var counts = new int[(int)Piece.Seed + 1];
         for (int y = 0; y < BoardState.Size; y++)
         for (int x = 0; x < BoardState.Size; x++)
         {
-            var kind = board[new Vector2Int(x, y)];
+            var cell = new Vector2Int(x, y);
+            if (skip.Contains(cell)) continue;
+            var kind = board[cell];
             if (kind >= Piece.Water && kind <= Piece.Seed) counts[(int)kind]++;
         }
         var best = Piece.Empty;

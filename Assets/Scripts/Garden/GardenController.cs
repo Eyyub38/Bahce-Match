@@ -515,6 +515,8 @@ public sealed class GardenController : MonoBehaviour
             tool.bar.Reset();
             absorb = true;
             AddLog($"{prefix}  Geri dönüşüm: eşleşen çöp yutuldu");
+            // İki geri dönüşüm aleti varsa yalnız ilki boşalır.
+            break;
         }
         var changes = garden.ApplyWave(pieces, multiplier, absorb);
         foreach (var tool in tools) tool.bar.Add(pieces);

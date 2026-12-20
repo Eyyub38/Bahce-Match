@@ -94,6 +94,19 @@ public static class MatchFinder
 
     public static bool HasMove(BoardState board) => TryFindMove(board, out _, out _);
 
+    // Kaynak getiren (yalnız çöp eşleştirmeyen) bir hamle var mı? Yoksa tahta karıştırılır.
+    public static bool HasResourceMove(BoardState board)
+    {
+        for (int y = 0; y < BoardState.Size; y++)
+        for (int x = 0; x < BoardState.Size; x++)
+        {
+            var a = new Vector2Int(x, y);
+            foreach (var step in new[] { Vector2Int.right, Vector2Int.up })
+                if (WouldMatch(board, a, a + step) && !OnlyTrash(board, a, a + step)) return true;
+        }
+        return false;
+    }
+
     // Kaynak getiren hamle varsa onu döndür; yalnız çöp eşleştiren hamle son çaredir.
     public static bool TryFindMove(BoardState board, out Vector2Int a, out Vector2Int b)
     {

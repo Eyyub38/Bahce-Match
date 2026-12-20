@@ -165,6 +165,22 @@ public class TrashTests
     }
 
     [Test]
+    public void TrashOnlyBoardIsShuffledToAResourceMove()
+    {
+        // Dört renkli çapraz desen hamlesiz; üç çöp tek bir çöp hamlesi kurar.
+        var board = new BoardState();
+        for (int y = 0; y < 8; y++)
+        for (int x = 0; x < 8; x++)
+            board[C(x, y)] = (Piece)(1 + (x + y) % 4);
+        board[C(0, 0)] = board[C(0, 1)] = board[C(1, 2)] = Piece.Trash;
+        Assert.IsTrue(MatchFinder.HasMove(board));
+        Assert.IsFalse(MatchFinder.HasResourceMove(board));
+        Assert.IsTrue(new BoardResolver(42).TryShuffle(board));
+        Assert.IsTrue(MatchFinder.HasResourceMove(board));
+        Assert.IsEmpty(MatchFinder.Find(board));
+    }
+
+    [Test]
     public void TrashOnlyMoveStillCountsAsMove()
     {
         var board = WithTrashMove();

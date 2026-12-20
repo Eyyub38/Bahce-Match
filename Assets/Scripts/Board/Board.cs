@@ -94,15 +94,7 @@ public sealed class Board : MonoBehaviour
     {
         if (pendingRewards.Count == 0) return;
         foreach (var (column, reward) in pendingRewards)
-        {
-            for (int y = BoardState.Size - 1; y >= 0; y--)
-            {
-                var cell = new Vector2Int(column, y);
-                if (state[cell].IsReward()) continue;
-                state[cell] = reward;
-                break;
-            }
-        }
+            BoardResolver.PlaceReward(state, column, reward);
         pendingRewards.Clear();
         if (TryGetComponent(out BoardHints hints)) hints.Cancel();
         view.Highlight(null);
@@ -200,9 +192,10 @@ public sealed class Board : MonoBehaviour
         }
 
         PlaceWaitingRewards();
-        if (matches.Count > 0 || !MatchFinder.HasMove(state))
+        // Yalnız çöp hamlesi kalan tahta da karışır: oyuncu çöp eşleştirmeye zorlanmasın.
+        if (matches.Count > 0 || !MatchFinder.HasResourceMove(state))
         {
-            if (!resolver.TryShuffle(state)) state = resolver.CreateOpening();
+            if (!resolver.TryShuffle(state)) state = resolver.Rebuild(state);
             view.Show(state);
         }
 

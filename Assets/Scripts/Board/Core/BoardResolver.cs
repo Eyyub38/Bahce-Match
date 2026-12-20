@@ -44,7 +44,7 @@ public sealed class BoardResolver
         var board = new BoardState();
         for (int attempt = 0; attempt < 32; attempt++)
         {
-            if (TryFillOpening(board) && MatchFinder.HasMove(board))
+            if (TryFillOpening(board) && MatchFinder.HasResourceMove(board))
                 return board;
         }
 
@@ -56,6 +56,40 @@ public sealed class BoardResolver
         for (int x = 0; x < Size; x++)
             board[new Vector2Int(x, y)] = (x + y) % 2 == 0 ? first : second;
         return board;
+    }
+
+    // Karıştırma çözüm bulamazsa yeni tahta kur; ödül taşları yerinde kalır.
+    // Ödül eşleşmeye girmediği için üstüne konması eşleşme yaratmaz.
+    public BoardState Rebuild(BoardState old)
+    {
+        var board = CreateOpening();
+        for (int y = 0; y < Size; y++)
+        for (int x = 0; x < Size; x++)
+        {
+            var cell = new Vector2Int(x, y);
+            if (old[cell].IsReward()) board[cell] = old[cell];
+        }
+        return board;
+    }
+
+    // Ödülü sütunun en üstteki renkli taşının yerine koy. Sütun ödülle doluysa önce aynı parselin
+    // öbür sütunu, sonra en yakın sütun (eşitlikte sol). Tahtada hiç yer yoksa false.
+    public static bool PlaceReward(BoardState board, int column, Piece reward)
+    {
+        var order = new List<int> { column, column ^ 1 };
+        for (int d = 1; d < Size; d++)
+            foreach (var x in new[] { column - d, column + d })
+                if (x >= 0 && x < Size && !order.Contains(x)) order.Add(x);
+
+        foreach (var x in order)
+        for (int y = Size - 1; y >= 0; y--)
+        {
+            var cell = new Vector2Int(x, y);
+            if (board[cell].IsReward()) continue;
+            board[cell] = reward;
+            return true;
+        }
+        return false;
     }
 
     private bool TryFillOpening(BoardState board)
@@ -147,7 +181,7 @@ public sealed class BoardResolver
             for (int i = 0; i < cells.Count; i++)
                 candidate[cells[i]] = pieces[i];
 
-            if (MatchFinder.Find(candidate).Count != 0 || !MatchFinder.HasMove(candidate)) continue;
+            if (MatchFinder.Find(candidate).Count != 0 || !MatchFinder.HasResourceMove(candidate)) continue;
             for (int i = 0; i < cells.Count; i++)
                 board[cells[i]] = pieces[i];
             return true;
