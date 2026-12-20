@@ -114,6 +114,34 @@ public class ColoredLineTests
     }
 
     [Test]
+    public void PlacedLineNeverCompletesAMatch()
+    {
+        // Üst sırada iki su: 2. sütuna düşen su satır taşı (2, 7)'ye konarsa hazır üçlü olur.
+        var board = Filler();
+        board[C(0, 7)] = board[C(1, 7)] = Piece.Water;
+        board[C(2, 7)] = Piece.Seed;
+        Assert.IsEmpty(MatchFinder.Find(board));
+        Assert.IsTrue(BoardResolver.PlaceReward(board, 2, Piece.RowWater));
+        Assert.AreNotEqual(Piece.RowWater, board[C(2, 7)]);
+        Assert.IsEmpty(MatchFinder.Find(board));
+        Assert.AreEqual(1, Enumerable.Range(0, 64).Count(i => board[C(i % 8, i / 8)] == Piece.RowWater));
+    }
+
+    [Test]
+    public void RebuildNeverLeavesAReadyMatchWithLines()
+    {
+        for (int seed = 0; seed < 20; seed++)
+        {
+            var old = new BoardState();
+            foreach (var x in new[] { 0, 2, 4, 6 }) old[C(x, 0)] = Piece.RowWater;
+            var board = new BoardResolver(seed).Rebuild(old);
+            Assert.IsEmpty(MatchFinder.Find(board), $"seed {seed}");
+            Assert.IsTrue(MatchFinder.HasResourceMove(board), $"seed {seed}");
+            foreach (var x in new[] { 0, 2, 4, 6 }) Assert.AreEqual(Piece.RowWater, board[C(x, 0)]);
+        }
+    }
+
+    [Test]
     public void LineColorFeedsPlotAndTools()
     {
         var garden = new Garden(3, null);

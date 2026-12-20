@@ -82,12 +82,15 @@ public sealed class Board : MonoBehaviour
     }
 
     // Hasat ödülünü sütuna düşür. Hamle sürüyorsa sıradaki dolumda, değilse hemen en üste konur.
-    public void DropReward(int column, Piece reward)
+    // Döner: tahtaya giden taş (renksiz çizgi taşı renk almış olur).
+    public Piece DropReward(int column, Piece reward)
     {
-        if (!reward.IsReward()) return;
+        if (!reward.IsReward()) return reward;
         // Renksiz satır/sütun taşı düştüğü anda tahtadaki en bol kaynak rengini alır.
-        pendingRewards.Add((column, BoardResolver.Colorize(state, reward)));
+        reward = BoardResolver.Colorize(state, reward);
+        pendingRewards.Add((column, reward));
         if (!IsBusy) PlaceWaitingRewards();
+        return reward;
     }
 
     // Dolumda yer bulamayan ödülleri sütunun en üstteki renkli taşının yerine koy.

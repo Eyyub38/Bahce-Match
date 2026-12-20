@@ -22,6 +22,8 @@ public static class MatchFinder
         return InLine(board, cell, Vector2Int.right) || InLine(board, cell, Vector2Int.up);
     }
 
+    public static bool MatchesAt(BoardState board, Vector2Int cell) => IsMatched(board, cell);
+
     public static List<ClearedPiece> Find(BoardState board)
     {
         var result = new List<ClearedPiece>();

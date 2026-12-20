@@ -59,15 +59,20 @@ public sealed class BoardResolver
     }
 
     // Karıştırma çözüm bulamazsa yeni tahta kur; ödül taşları yerinde kalır.
-    // Ödül eşleşmeye girmediği için üstüne konması eşleşme yaratmaz.
+    // Renkli çizgi taşı eşleşebildiği için hazır eşleşme kurmayan bir açılış aranır.
     public BoardState Rebuild(BoardState old)
     {
-        var board = CreateOpening();
-        for (int y = 0; y < Size; y++)
-        for (int x = 0; x < Size; x++)
+        BoardState board = null;
+        for (int attempt = 0; attempt < 32; attempt++)
         {
-            var cell = new Vector2Int(x, y);
-            if (old[cell].IsReward()) board[cell] = old[cell];
+            board = CreateOpening();
+            for (int y = 0; y < Size; y++)
+            for (int x = 0; x < Size; x++)
+            {
+                var cell = new Vector2Int(x, y);
+                if (old[cell].IsReward()) board[cell] = old[cell];
+            }
+            if (MatchFinder.Find(board).Count == 0 && MatchFinder.HasResourceMove(board)) break;
         }
         return board;
     }
@@ -81,7 +86,8 @@ public sealed class BoardResolver
     }
 
     // Ödülü sütunun en üstteki renkli taşının yerine koy. Sütun ödülle doluysa önce aynı parselin
-    // öbür sütunu, sonra en yakın sütun (eşitlikte sol). Tahtada hiç yer yoksa false.
+    // öbür sütunu, sonra en yakın sütun (eşitlikte sol). Renkli çizgi taşı hazır eşleşme kuracaksa
+    // o hücre atlanır; hiç uygun hücre yoksa ilk boş yer kullanılır. Tahtada hiç yer yoksa false.
     public static bool PlaceReward(BoardState board, int column, Piece reward)
     {
         var order = new List<int> { column, column ^ 1 };
@@ -89,15 +95,21 @@ public sealed class BoardResolver
             foreach (var x in new[] { column - d, column + d })
                 if (x >= 0 && x < Size && !order.Contains(x)) order.Add(x);
 
+        Vector2Int? fallback = null;
         foreach (var x in order)
         for (int y = Size - 1; y >= 0; y--)
         {
             var cell = new Vector2Int(x, y);
             if (board[cell].IsReward()) continue;
+            fallback ??= cell;
+            var previous = board[cell];
             board[cell] = reward;
-            return true;
+            if (!MatchFinder.MatchesAt(board, cell)) return true;
+            board[cell] = previous;
         }
-        return false;
+        if (fallback == null) return false;
+        board[fallback.Value] = reward;
+        return true;
     }
 
     private bool TryFillOpening(BoardState board)

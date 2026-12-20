@@ -758,16 +758,16 @@ public sealed class GardenController : MonoBehaviour
         if (!plant || !plant.harvestReward.IsReward()) return;
         var columns = Garden.RewardColumns(plot, wave);
         int column = columns[Random.Range(0, columns.Length)];
-        board.DropReward(column, plant.harvestReward);
-        AddLog($"{prefix}  P{plot + 1} ödülü: {column + 1}. sütuna {RewardName(plant.harvestReward)} düştü");
+        var placed = board.DropReward(column, plant.harvestReward);
+        AddLog($"{prefix}  P{plot + 1} ödülü: {column + 1}. sütuna {RewardName(placed)} düştü");
     }
 
     // Test paneli: parselin sütunlarından birine ödül taşı koy.
     internal void GiveReward(int plot, Piece reward)
     {
         int column = plot * 2 + Random.Range(0, 2);
-        board.DropReward(column, reward);
-        AddLog($"Test  {column + 1}. sütuna {RewardName(reward)} kondu");
+        var placed = board.DropReward(column, reward);
+        AddLog($"Test  {column + 1}. sütuna {RewardName(placed)} kondu");
     }
 
     private void LogBlast(string prefix, IReadOnlyList<ClearedPiece> pieces)
