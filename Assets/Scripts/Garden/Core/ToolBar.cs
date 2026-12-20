@@ -41,7 +41,7 @@ public sealed class ToolBar
     public void Add(IReadOnlyList<ClearedPiece> pieces)
     {
         foreach (var piece in pieces)
-            if (Fills(Kind, piece.Kind) && Fill < Capacity) Fill++;
+            if (Fills(Kind, piece.Kind.MatchColor()) && Fill < Capacity) Fill++;
     }
 
     public void Reset() => Fill = 0;

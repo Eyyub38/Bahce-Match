@@ -6,13 +6,13 @@ public static class MatchFinder
     // Her taşı yatay ve dikey dizinin merkezi olarak ayrı ayrı kontrol et.
     private static bool InLine(BoardState board, Vector2Int cell, Vector2Int direction)
     {
-        Piece kind = board[cell];
-        if (kind == Piece.Empty || kind.IsReward()) return false;
+        Piece kind = board[cell].MatchColor();
+        if (kind == Piece.Empty) return false;
 
         int count = 1;
-        for (var p = cell + direction; BoardState.Contains(p) && board[p] == kind; p += direction)
+        for (var p = cell + direction; BoardState.Contains(p) && board[p].MatchColor() == kind; p += direction)
             count++;
-        for (var p = cell - direction; BoardState.Contains(p) && board[p] == kind; p -= direction)
+        for (var p = cell - direction; BoardState.Contains(p) && board[p].MatchColor() == kind; p -= direction)
             count++;
         return count >= 3;
     }
@@ -47,15 +47,15 @@ public static class MatchFinder
         for (int x = 0; x < BoardState.Size; x++)
         {
             var start = new Vector2Int(x, y);
-            var kind = board[start];
+            var kind = board[start].MatchColor();
             if (kind < Piece.Water || kind > Piece.Seed) continue;
             // Yalnız dizinin ilk hücresinden say.
             var before = start - direction;
-            if (BoardState.Contains(before) && board[before] == kind) continue;
+            if (BoardState.Contains(before) && board[before].MatchColor() == kind) continue;
             var cells = new List<Vector2Int>();
-            for (var p = start; BoardState.Contains(p) && board[p] == kind; p += direction) cells.Add(p);
+            for (var p = start; BoardState.Contains(p) && board[p].MatchColor() == kind; p += direction) cells.Add(p);
             if (cells.Count < 4) continue;
-            var special = cells.Count >= 5 ? Piece.ColorBlast : direction == Vector2Int.right ? Piece.RowBlast : Piece.ColumnBlast;
+            var special = cells.Count >= 5 ? Piece.ColorBlast : PieceKinds.Line(direction == Vector2Int.right, kind);
             runs.Add((cells, special));
         }
 
@@ -82,9 +82,9 @@ public static class MatchFinder
     public static bool WouldMatch(BoardState board, Vector2Int a, Vector2Int b)
     {
         if (!board.CanSwap(a, b)) return false;
-        // Ödül taşı her komşusuyla takas edilip patlatılabilir.
-        if (board[a].IsReward() || board[b].IsReward()) return true;
-        if (board[a] == board[b]) return false;
+        // Bomba ve renk taşı her komşusuyla takas edilip patlatılabilir; çizgi taşı yalnız eşleşerek.
+        if (board[a].FiresOnSwap() || board[b].FiresOnSwap()) return true;
+        if (board[a].MatchColor() == board[b].MatchColor()) return false;
 
         board.Swap(a, b);
         bool matches = IsMatched(board, a) || IsMatched(board, b);
@@ -134,10 +134,10 @@ public static class MatchFinder
 
     private static bool OnlyTrash(BoardState board, Vector2Int a, Vector2Int b)
     {
-        if (board[a].IsReward() || board[b].IsReward()) return false;
+        if (board[a].FiresOnSwap() || board[b].FiresOnSwap()) return false;
         board.Swap(a, b);
-        bool useful = (IsMatched(board, a) && board[a] != Piece.Trash) ||
-                      (IsMatched(board, b) && board[b] != Piece.Trash);
+        bool useful = (IsMatched(board, a) && board[a].MatchColor() != Piece.Trash) ||
+                      (IsMatched(board, b) && board[b].MatchColor() != Piece.Trash);
         board.Swap(a, b);
         return !useful;
     }
@@ -147,7 +147,7 @@ public static class MatchFinder
     {
         var members = new List<Vector2Int>();
         if (!WouldMatch(board, a, b)) return members;
-        if (board[a].IsReward() || board[b].IsReward())
+        if (board[a].FiresOnSwap() || board[b].FiresOnSwap())
         {
             members.Add(a);
             members.Add(b);

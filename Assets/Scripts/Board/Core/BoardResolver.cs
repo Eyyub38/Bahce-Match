@@ -72,6 +72,14 @@ public sealed class BoardResolver
         return board;
     }
 
+    // Hasat ödülü olarak gelen renksiz satır/sütun taşı tahtadaki en bol kaynak rengini alır.
+    public static Piece Colorize(BoardState board, Piece reward)
+    {
+        if (reward != Piece.RowBlast && reward != Piece.ColumnBlast) return reward;
+        var color = Blast.MostCommonResource(board);
+        return PieceKinds.Line(reward == Piece.RowBlast, color == Piece.Empty ? Piece.Water : color);
+    }
+
     // Ödülü sütunun en üstteki renkli taşının yerine koy. Sütun ödülle doluysa önce aynı parselin
     // öbür sütunu, sonra en yakın sütun (eşitlikte sol). Tahtada hiç yer yoksa false.
     public static bool PlaceReward(BoardState board, int column, Piece reward)

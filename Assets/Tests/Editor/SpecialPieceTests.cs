@@ -25,18 +25,18 @@ public class SpecialPieceTests
     }
 
     [Test]
-    public void HorizontalFourMakesRowBlastAtMovedCell()
+    public void HorizontalFourMakesRowLineAtMovedCell()
     {
         var board = With(Piece.Seed, C(1, 2), C(2, 2), C(3, 2), C(4, 2));
-        CollectionAssert.AreEqual(new[] { (C(3, 2), Piece.RowBlast) }, MatchFinder.FindSpecials(board, new[] { C(3, 2), C(3, 3) }));
+        CollectionAssert.AreEqual(new[] { (C(3, 2), Piece.RowSeed) }, MatchFinder.FindSpecials(board, new[] { C(3, 2), C(3, 3) }));
     }
 
     [Test]
-    public void VerticalFourMakesColumnBlastAtBottom()
+    public void VerticalFourMakesColumnLineAtBottom()
     {
         var board = With(Piece.Seed, C(5, 3), C(5, 4), C(5, 5), C(5, 6));
-        CollectionAssert.AreEqual(new[] { (C(5, 3), Piece.ColumnBlast) }, MatchFinder.FindSpecials(board, null));
-        Assert.IsTrue(Piece.ColumnBlast.IsReward());
+        CollectionAssert.AreEqual(new[] { (C(5, 3), Piece.ColumnSeed) }, MatchFinder.FindSpecials(board, null));
+        Assert.IsTrue(Piece.ColumnSeed.IsReward());
     }
 
     [Test]
@@ -67,7 +67,7 @@ public class SpecialPieceTests
         // Yatay 4 ve dikey 5 (1, 1)'de kesişir: renk taşı önce seçer.
         var board = With(Piece.Seed, C(0, 1), C(1, 1), C(2, 1), C(3, 1), C(1, 0), C(1, 2), C(1, 3), C(1, 4));
         var specials = MatchFinder.FindSpecials(board, new[] { C(1, 1) });
-        CollectionAssert.AreEquivalent(new[] { (C(1, 1), Piece.ColorBlast), (C(0, 1), Piece.RowBlast) }, specials);
+        CollectionAssert.AreEquivalent(new[] { (C(1, 1), Piece.ColorBlast), (C(0, 1), Piece.RowSeed) }, specials);
     }
 
     [Test]

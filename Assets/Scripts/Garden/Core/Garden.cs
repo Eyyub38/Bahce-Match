@@ -76,8 +76,9 @@ public sealed class Garden
                 // Patlamayla kırılan çöp parsele gitmez.
                 if (!piece.Blasted && !absorbTrash) trash[PlotOf(piece.Cell)] += multiplier;
             }
-            else if (!piece.Kind.IsReward())
-                amounts[PlotOf(piece.Cell), (int)piece.Kind] += multiplier;
+            else if (piece.Kind.MatchColor() >= Piece.Water)
+                // Renkli çizgi taşı kendi rengini gönderir.
+                amounts[PlotOf(piece.Cell), (int)piece.Kind.MatchColor()] += multiplier;
         }
 
         var changes = new PlotChange[PlotCount];

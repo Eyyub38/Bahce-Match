@@ -44,6 +44,15 @@ public static class Blast
         return result;
     }
 
+    // Eşleşmeye giren renkli çizgi taşlarını patlat ve patlamayı eşleşmelerle birleştir.
+    public static List<ClearedPiece> Expand(BoardState board, List<ClearedPiece> matches)
+    {
+        var lines = new List<Vector2Int>();
+        foreach (var piece in matches)
+            if (piece.Kind.IsLine()) lines.Add(piece.Cell);
+        return lines.Count == 0 ? matches : Merge(matches, Resolve(board, lines));
+    }
+
     // Aynı dalgadaki eşleşmeleri ve patlamayı birleştir. Bir hücre ikisinde de varsa patlama kazanır:
     // bombanın kırdığı çöp, eşleşmiş olsa da parsele gitmez.
     public static List<ClearedPiece> Merge(List<ClearedPiece> matches, List<ClearedPiece> blast)
@@ -60,23 +69,24 @@ public static class Blast
         var kind = board[center];
         if (kind == Piece.ColorBlast)
         {
-            // Kaynak rengi veya çöp değilse (ödül, boş) en bol kaynak rengi.
+            // Hedef çizgi taşıysa onun rengi. Kaynak rengi veya çöp değilse (ödül, boş) en bol kaynak rengi.
+            target = target.MatchColor();
             if (target != Piece.Trash && (target < Piece.Water || target > Piece.Seed)) target = MostCommonResource(board, skip);
             if (target == Piece.Empty) yield break;
             for (int y = 0; y < BoardState.Size; y++)
             for (int x = 0; x < BoardState.Size; x++)
-                if (board[new Vector2Int(x, y)] == target) yield return new Vector2Int(x, y);
+                if (board[new Vector2Int(x, y)].MatchColor() == target) yield return new Vector2Int(x, y);
             yield break;
         }
 
-        if (kind == Piece.ColumnBlast)
+        if (kind == Piece.ColumnBlast || kind.IsColumnLine())
         {
             for (int y = 0; y < BoardState.Size; y++)
                 yield return new Vector2Int(center.x, y);
             yield break;
         }
 
-        if (kind == Piece.RowBlast)
+        if (kind == Piece.RowBlast || kind.IsRowLine())
         {
             for (int x = 0; x < BoardState.Size; x++)
                 yield return new Vector2Int(x, center.y);
@@ -93,15 +103,15 @@ public static class Blast
     }
 
     // Eşitlikte sırada önce gelen (su, ışık, gübre, tohum). Kaynak yoksa Empty.
-    private static Piece MostCommonResource(BoardState board, HashSet<Vector2Int> skip)
+    internal static Piece MostCommonResource(BoardState board, HashSet<Vector2Int> skip = null)
     {
         var counts = new int[(int)Piece.Seed + 1];
         for (int y = 0; y < BoardState.Size; y++)
         for (int x = 0; x < BoardState.Size; x++)
         {
             var cell = new Vector2Int(x, y);
-            if (skip.Contains(cell)) continue;
-            var kind = board[cell];
+            if (skip != null && skip.Contains(cell)) continue;
+            var kind = board[cell].MatchColor();
             if (kind >= Piece.Water && kind <= Piece.Seed) counts[(int)kind]++;
         }
         var best = Piece.Empty;

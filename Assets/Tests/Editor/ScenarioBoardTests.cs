@@ -30,8 +30,8 @@ public class ScenarioBoardTests
     {
         (int index, Vector2Int cell, Piece kind)[] expected =
         {
-            (4, C(6, 2), Piece.ColumnBlast),
-            (8, C(3, 1), Piece.RowBlast),
+            (4, C(6, 2), Piece.ColumnWater),
+            (8, C(3, 1), Piece.RowWater),
             (9, C(3, 5), Piece.ColorBlast)
         };
         foreach (var (index, cell, kind) in expected)
