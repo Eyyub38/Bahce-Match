@@ -848,6 +848,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GardenController
   tuning: {fileID: 11400000, guid: 40663e0dbfcd4e6491f79a57dfa52c4c, type: 2}
+  audioLibrary: {fileID: 11400000, guid: ca658540b7e643f390800c784d1fbe83, type: 2}
   levels:
   - {fileID: 11400000, guid: 1f63b80f76664692ae3c19fe5be1c45e, type: 2}
   - {fileID: 11400000, guid: f79b187be7994ac8b3e713a8f7ff4cff, type: 2}

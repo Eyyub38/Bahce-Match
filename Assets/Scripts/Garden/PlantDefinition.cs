@@ -34,4 +34,6 @@ public sealed class PlantDefinition : ScriptableObject
     public Piece harvestReward;
     [Tooltip("Hasatta kazanılan puan.")]
     [Min(0)] public int score;
+    [Tooltip("Bu bitki bahçedeyken müziğe eklenen döngü katmanı; temel döngüyle aynı uzunlukta olmalı. Boş: katman yok.")]
+    public AudioClip musicLayer;
 }

@@ -11,6 +11,7 @@ using UnityEngine.UI;
 public sealed class GardenController : MonoBehaviour
 {
     [SerializeField] private GameTuning tuning;
+    [SerializeField] private AudioLibrary audioLibrary;
     [SerializeField] private LevelDefinition[] levels;
     [SerializeField] private Text[] plots;
     [SerializeField] private Text turn;
@@ -74,8 +75,14 @@ public sealed class GardenController : MonoBehaviour
     private const float CelebrationStagger = 0.18f, CelebrationPulse = 0.5f, CelebrationLength = 1.6f;
     // Sonuç paneli bu kadar süre dokunuşu yok sayar; son dalgadaki hızlı dokunuş paneli geçmesin.
     private const float ResultTapDelay = 0.6f;
+    // Bu kademeden itibaren ot rozeti kırmızı ve uyarı sesi çalar.
+    private const int WeedDanger = 3;
 
     internal Garden Garden => garden;
+    internal AudioLibrary Audio => audioLibrary;
+    // Ses (ve ileride görsel efekt) bu anları dinler; oyun kuralları dinleyiciye bakmaz.
+    internal event System.Action<GameMoment> Moment;
+    private void Emit(GameMoment moment) => Moment?.Invoke(moment);
     internal LevelSession Session => session;
     internal IReadOnlyList<PlantDefinition> Plants => level.plants;
     internal bool Targeting => targeting != null;
@@ -145,6 +152,7 @@ public sealed class GardenController : MonoBehaviour
 
     private void Start()
     {
+        if (audioLibrary) gameObject.AddComponent<AudioDirector>().Init(this, audioLibrary, level.plants);
         CreateMenuButton();
         Refresh();
         if (picks != null) ShowToolChoice();
@@ -224,11 +232,13 @@ public sealed class GardenController : MonoBehaviour
         foreach (var (rect, kind, _) in toolCards)
         {
             if (!RectTransformUtility.RectangleContainsScreenPoint(rect, screen, cam)) continue;
+            Emit(GameMoment.Tap);
             picks.Toggle(kind);
             RefreshToolChoice();
             return true;
         }
         if (!picks.Ready || !RectTransformUtility.RectangleContainsScreenPoint(startButton, screen, cam)) return false;
+        Emit(GameMoment.Tap);
         StartWithTools();
         return true;
     }
@@ -265,6 +275,7 @@ public sealed class GardenController : MonoBehaviour
 
         if (menuButton && RectTransformUtility.RectangleContainsScreenPoint(menuButton, pointer.position.ReadValue(), turn.canvas.worldCamera))
         {
+            Emit(GameMoment.Tap);
             MainMenu.OpenLevels();
             return;
         }
@@ -279,6 +290,7 @@ public sealed class GardenController : MonoBehaviour
         if (result)
         {
             if (Time.unscaledTime - resultShownAt < ResultTapDelay) return;
+            Emit(GameMoment.Tap);
             // Kazanınca sonraki bölüm (sonuncudan sonra bölüm seçimi), kaybedince aynı bölüm.
             bool won = session.Outcome == LevelOutcome.Won;
             if (won && levelIndex == levels.Length - 1) MainMenu.OpenLevels();
@@ -297,6 +309,7 @@ public sealed class GardenController : MonoBehaviour
             foreach (var (rect, plant) in cards)
             {
                 if (!RectTransformUtility.RectangleContainsScreenPoint(rect, screen, turn.canvas.worldCamera)) continue;
+                Emit(GameMoment.Tap);
                 Choose(plant);
                 return;
             }
@@ -368,6 +381,7 @@ public sealed class GardenController : MonoBehaviour
         {
             bar.Reset();
             solarArmed = true;
+            Emit(GameMoment.ToolUse);
             AddLog("Güneş paneli: sıradaki eşleşme parsele iki kat gidecek");
             Refresh();
             return;
@@ -395,6 +409,7 @@ public sealed class GardenController : MonoBehaviour
 
         // Hortum: dört parsele birer su, hamle harcamadan.
         bar.Reset();
+        Emit(GameMoment.ToolUse);
         AddLog("Hortum: dört parsele 1 su");
         for (int plot = 0; plot < Garden.PlotCount; plot++)
         {
@@ -421,6 +436,7 @@ public sealed class GardenController : MonoBehaviour
             : $"Kürek: {cell.x + 1}. sütun, {cell.y + 1}. satır · {Names[(int)kind]} parsele gidiyor");
         // Bar kazıdan önce sıfırlanır; kazılan gübre küreğin barına sayılır.
         targeting.Reset();
+        Emit(GameMoment.ToolUse);
         digging = true;
         board.Dig(cell);
         EndTargeting();
@@ -433,6 +449,7 @@ public sealed class GardenController : MonoBehaviour
         if (plot < 0 || !CanUseOn(targeting.Kind, plot)) return false;
         var bar = targeting;
         bar.Reset();
+        Emit(GameMoment.ToolUse);
         EndTargeting();
         if (bar.Kind == ToolKind.Shears)
         {
@@ -459,13 +476,28 @@ public sealed class GardenController : MonoBehaviour
     }
 
     // Test paneli: parselin otunu bir kademe büyüt.
+    // Ot tehlike kademesine yeni geldiyse uyar.
+    private bool WarnWeed(int before, int after)
+    {
+        if (before >= WeedDanger || after < WeedDanger) return false;
+        Emit(GameMoment.WeedWarning);
+        return true;
+    }
+
     internal void AddWeed(int plot)
     {
         var plant = garden[plot].Plant;
+        int weed = garden[plot].Weed;
         if (garden[plot].GrowWeed(tuning.weedLimit))
+        {
             AddLog($"Test  P{plot + 1} {plant.displayName} kurudu (yabani ot)");
+            Emit(GameMoment.Wither);
+        }
         else if (plant)
+        {
             AddLog($"Test  P{plot + 1} ot {garden[plot].Weed}/{tuning.weedLimit}");
+            WarnWeed(weed, garden[plot].Weed);
+        }
         Refresh();
     }
 
@@ -553,12 +585,21 @@ public sealed class GardenController : MonoBehaviour
             if (tool.bar.Kind != ToolKind.Recycler || !tool.bar.Ready || !Garden.HasTrashMatch(pieces)) continue;
             tool.bar.Reset();
             absorb = true;
+            Emit(GameMoment.ToolUse);
             AddLog($"{prefix}  Geri dönüşüm: eşleşen çöp yutuldu");
             // İki geri dönüşüm aleti varsa yalnız ilki boşalır.
             break;
         }
+        foreach (var moment in SoundMoments.FromWave(pieces)) Emit(moment);
         var changes = garden.ApplyWave(pieces, multiplier, absorb);
-        foreach (var tool in tools) tool.bar.Add(pieces);
+        bool becameReady = false;
+        foreach (var tool in tools)
+        {
+            bool wasReady = tool.bar.Ready;
+            tool.bar.Add(pieces);
+            becameReady |= !wasReady && tool.bar.Ready;
+        }
+        if (becameReady) Emit(GameMoment.ToolReady);
         for (int i = 0; i < changes.Length; i++)
         {
             if (changes[i] == PlotChange.Harvested) session.RecordHarvest(before[i].plant);
@@ -583,8 +624,14 @@ public sealed class GardenController : MonoBehaviour
         if (level.weeds)
         {
             var before = Snapshot();
-            foreach (int plot in garden.EndMove(spentMove, tuning.weedLimit))
+            var weeds = new int[Garden.PlotCount];
+            for (int i = 0; i < weeds.Length; i++) weeds[i] = garden[i].Weed;
+            var died = garden.EndMove(spentMove, tuning.weedLimit);
+            foreach (int plot in died)
                 AddLog($"H{moveId}  P{plot + 1} {before[plot].plant.displayName} kurudu (yabani ot)");
+            if (died.Count > 0) Emit(GameMoment.Wither);
+            for (int i = 0; i < weeds.Length; i++)
+                if (WarnWeed(weeds[i], garden[i].Weed)) break;
         }
         Conclude(session.EndMove(spentMove));
     }
@@ -611,6 +658,7 @@ public sealed class GardenController : MonoBehaviour
             : last ? "Bölüm seçimi için dokun" : "Sonraki bölüm için dokun";
         int stars = session.Stars(tuning.twoStarMoves, tuning.threeStarMoves);
         if (outcome == LevelOutcome.Won) SavedProgress.RecordWin(levelIndex, stars);
+        Emit(outcome == LevelOutcome.Won ? GameMoment.Win : GameMoment.Lose);
         string starLine = outcome == LevelOutcome.Won ? new string('★', stars) + new string('☆', 3 - stars) : "";
         string header = $"Bölüm {levelIndex + 1} · Puan {session.Score}";
         if (outcome == LevelOutcome.Won)
@@ -825,6 +873,7 @@ public sealed class GardenController : MonoBehaviour
 
     private void Report(string prefix, int plot, (PlantDefinition plant, int stage, bool awaiting) before, PlotChange change)
     {
+        if (SoundMoments.FromChange(change) is GameMoment moment) Emit(moment);
         var p = garden[plot];
         var parts = new List<string>();
         for (int kind = 1; kind < Names.Length; kind++)
@@ -906,7 +955,7 @@ public sealed class GardenController : MonoBehaviour
             var (badge, back, label) = weedBadges[i];
             int weed = garden[i].Weed;
             badge.SetActive(garden[i].Plant && weed > 0);
-            back.color = weed >= 3 ? new Color(0.72f, 0.16f, 0.1f, 0.95f) : new Color(0.27f, 0.42f, 0.16f, 0.95f);
+            back.color = weed >= WeedDanger ? new Color(0.72f, 0.16f, 0.1f, 0.95f) : new Color(0.27f, 0.42f, 0.16f, 0.95f);
             label.text = $"Ot {weed}/{tuning.weedLimit}";
         }
 
