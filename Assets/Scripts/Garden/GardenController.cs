@@ -67,7 +67,11 @@ public sealed class GardenController : MonoBehaviour
     internal IReadOnlyList<string> Log => log;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetLevel() => levelIndex = 0;
+    private static void ResetLevel()
+    {
+        levelIndex = 0;
+        testTools = null;
+    }
 
     private void Awake()
     {
@@ -497,6 +501,7 @@ public sealed class GardenController : MonoBehaviour
     internal void SetPlot(int plot, PlantDefinition plant, int stage)
     {
         garden[plot].Set(plant, stage);
+        sownPlots.Remove(plot);
         if (level.weeds && !board.IsBusy) garden.EndMove(false, tuning.weedLimit);
         AddLog($"Test  P{plot + 1} → {Describe(garden[plot]).Replace('\n', ' ')}");
         Refresh();
