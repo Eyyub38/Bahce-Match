@@ -65,7 +65,7 @@ Ayçiçeği hasadı **satır taşı**, domates hasadı **bomba**, kabak hasadı 
 
 ## Ana menü
 
-Oyun **MainMenu** sahnesiyle açılır (build sırası 0, bahçe sahnesi 1). Arka plan oyundaki bahçe; logo ("Bahçe Match" ve kodla çizilmiş filiz), **Oyna** ve **Kapat** tahta çerçevesinin içindeki panelde, sürüm yeşil rozette. **Oyna** bölüm seçimini açar: her kartta bölüm numarası, hedef ve en iyi yıldızlar. 1. bölüm açık; bir bölüm öncekini kazanınca açılır, kilitli kart gri. İlerleme cihazda saklanır (PlayerPrefs; editörde sıfırlamak için **Edit → Clear All PlayerPrefs**). Oyun ekranının sol üstündeki **Menü** düğmesi bölüm seçimine döner; son bölümü kazanınca dokunmak da oraya götürür. Editörde bahçe sahnesi açıkken Play'e basmak doğrudan oyunu başlatır; test paneli her bölümü kilitten bağımsız açar. Bölüm listesi bahçe prefabındaki GardenController'dan okunur ([MainMenu](../Assets/Scripts/Garden/MainMenu.cs)).
+Oyun **MainMenu** sahnesiyle açılır (build sırası 0, bahçe sahnesi 1). Arka plan oyundaki bahçe; logo ("Bahçe Match" ve kodla çizilmiş filiz), **Oyna** ve **Kapat** tahta çerçevesinin içindeki panelde, sürüm yeşil rozette. **Oyna** bölüm seçimini açar: her kartta bölüm numarası, hedef ve en iyi yıldızlar. 1. bölüm açık; bir bölüm öncekini kazanınca açılır, kilitli kart gri. İlerleme cihazda saklanır (PlayerPrefs; editörde sıfırlamak için **Edit → Clear All PlayerPrefs**). Oyun ekranının sağ üst köşesindeki **Menü** düğmesi bölüm seçimine döner; son bölümü kazanınca dokunmak da oraya götürür. Editörde bahçe sahnesi açıkken Play'e basmak doğrudan oyunu başlatır; test paneli her bölümü kilitten bağımsız açar. Bölüm listesi bahçe prefabındaki GardenController'dan okunur ([MainMenu](../Assets/Scripts/Garden/MainMenu.cs)).
 
 ## Bölüm sonu sahnesi
 

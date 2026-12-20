@@ -13,7 +13,7 @@
 | Ana menü | **Oyna**, **Kapat** (editörde Play'i durdurur), köşede sürüm. |
 | Bölüm seçimi | "Bölüm seç"; 5 kart (numara, kısa hedef, en iyi yıldız ★★☆); **Geri**. |
 | Kilit | 1. bölüm açık; bir bölüm öncekini kazanınca açılır. Kilitli kart gri, "Kilitli". En iyi yıldızlar ve açılanlar cihazda saklanır (PlayerPrefs). |
-| Oyun içi | Köşede **Menü** düğmesi bölüm seçimine döner. Son bölümü kazanınca dokunmak bölüm seçimine götürür. Test paneli kilitten bağımsız her bölümü açar. |
+| Oyun içi | Sağ üst köşede **Menü** düğmesi bölüm seçimine döner. Son bölümü kazanınca dokunmak bölüm seçimine götürür. Test paneli kilitten bağımsız her bölümü açar. |
 
 ## Yaklaşımlar
 

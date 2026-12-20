@@ -523,6 +523,7 @@ public sealed class GardenController : MonoBehaviour
 
     private void LateUpdate()
     {
+        PlaceMenuButton();
         if (!unlockPending) return;
         unlockPending = false;
         if (Playable) SetInput(true);
@@ -972,18 +973,26 @@ public sealed class GardenController : MonoBehaviour
     }
 
     // Bahçe kartları ile tahta arasındaki şerit (dünya y ≈ 8,13). Düğme: koyu zemin, dolum barı, yazı.
-    // Sol üst köşe, başlığın üstü.
+    // Görünen alanın sağ üst köşesi: sol üstteki test paneli düğmesinden uzak, her ekran oranında görünür.
     private void CreateMenuButton()
     {
-        var canvas = turn.canvas.transform;
         var go = new GameObject("Menu", typeof(RectTransform), typeof(Image));
         menuButton = (RectTransform)go.transform;
-        menuButton.SetParent(canvas, false);
+        menuButton.SetParent(turn.canvas.transform, false);
         menuButton.sizeDelta = new Vector2(150, 60);
-        var center = canvas.InverseTransformPoint(new Vector3(-0.15f, 13.1f, canvas.position.z));
-        menuButton.localPosition = new Vector3(center.x, center.y, 0);
         go.GetComponent<Image>().color = ToolBack;
         AddText(menuButton, "Menü", 30, Vector2.zero, 60, Color.white);
+        PlaceMenuButton();
+    }
+
+    private void PlaceMenuButton()
+    {
+        var cam = turn.canvas.worldCamera;
+        if (!menuButton || !cam) return;
+        var canvas = turn.canvas.transform;
+        var corner = cam.ViewportToWorldPoint(new Vector3(1, 1, 0));
+        var center = canvas.InverseTransformPoint(new Vector3(corner.x - 0.95f, corner.y - 0.5f, canvas.position.z));
+        menuButton.localPosition = new Vector3(center.x, center.y, 0);
     }
 
     private void CreateToolButton(ToolBar bar, int index, int count)

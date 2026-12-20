@@ -53,6 +53,14 @@ public sealed class MainMenu : MonoBehaviour
         openLevels = false;
     }
 
+    // Koddan üretilen daire dokusu sahneyle gitmez; elle bırak.
+    private void OnDestroy()
+    {
+        if (!circle) return;
+        Destroy(circle.texture);
+        Destroy(circle);
+    }
+
     private void Update()
     {
         var pointer = Pointer.current;
