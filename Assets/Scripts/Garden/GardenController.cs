@@ -744,6 +744,8 @@ public sealed class GardenController : MonoBehaviour
 
     internal static string RewardName(Piece reward) => reward switch
     {
+        _ when reward.IsRowLine() => $"{Names[(int)reward.MatchColor()]} satır taşı",
+        _ when reward.IsColumnLine() => $"{Names[(int)reward.MatchColor()]} sütun taşı",
         Piece.RowBlast => "satır taşı",
         Piece.Bomb => "bomba",
         Piece.ColumnBlast => "sütun taşı",

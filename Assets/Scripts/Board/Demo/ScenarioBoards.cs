@@ -11,7 +11,7 @@ public static class ScenarioBoards
         "Yatay 3 su (P1 + P2)",
         "T kesişimi 5 su (P2 + P3)",
         "Dikey 4 su (P4)",
-        "Satır taşı + bomba zinciri",
+        "Su satır taşı eşleşmesi + bomba zinciri",
         "Dikey 3 çöp (P2)",
         "Renk taşı (ışık)",
         "Yatay 4 su → satır taşı",
@@ -25,7 +25,7 @@ public static class ScenarioBoards
         new[] { C(1, 1), C(3, 1), C(2, 2) },
         new[] { C(2, 3), C(4, 3), C(3, 2), C(3, 4), C(3, 5) },
         new[] { C(6, 0), C(6, 1), C(6, 3), C(7, 2) },
-        new Vector2Int[0],
+        new[] { C(1, 3), C(2, 3) },
         new[] { C(2, 0), C(2, 1), C(3, 2) },
         new Vector2Int[0],
         new[] { C(1, 1), C(2, 1), C(4, 1), C(3, 2) },
@@ -36,7 +36,7 @@ public static class ScenarioBoards
     private static readonly (Vector2Int cell, Piece kind)[][] Rewards =
     {
         null, null, null, null, null,
-        new[] { (C(3, 4), Piece.RowBlast), (C(6, 3), Piece.Bomb) },
+        new[] { (C(3, 4), Piece.RowWater), (C(6, 3), Piece.Bomb) },
         null,
         new[] { (C(3, 4), Piece.ColorBlast) },
         null,

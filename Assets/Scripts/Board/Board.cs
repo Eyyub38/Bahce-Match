@@ -85,7 +85,8 @@ public sealed class Board : MonoBehaviour
     public void DropReward(int column, Piece reward)
     {
         if (!reward.IsReward()) return;
-        pendingRewards.Add((column, reward));
+        // Renksiz satır/sütun taşı düştüğü anda tahtadaki en bol kaynak rengini alır.
+        pendingRewards.Add((column, BoardResolver.Colorize(state, reward)));
         if (!IsBusy) PlaceWaitingRewards();
     }
 
@@ -157,11 +158,13 @@ public sealed class Board : MonoBehaviour
         state.Swap(from, to);
         moveId++;
         var matches = MatchFinder.Find(state);
-        // Takas edilen ödül taşları gittikleri hücrede patlar; aynı anda oluşan eşleşmelerle birlikte kırılır.
-        // Renk taşının hedefi takas edildiği komşunun türü.
+        // Takas edilen bomba ve renk taşı gittikleri hücrede patlar; eşleşmeye giren çizgi taşları da patlar.
+        // Hepsi aynı anda oluşan eşleşmelerle birlikte kırılır. Renk taşının hedefi takas edildiği komşunun türü.
         var triggers = new List<(Vector2Int, Piece)>();
-        if (state[from].IsReward()) triggers.Add((from, state[to]));
-        if (state[to].IsReward()) triggers.Add((to, state[from]));
+        if (state[from].FiresOnSwap()) triggers.Add((from, state[to]));
+        if (state[to].FiresOnSwap()) triggers.Add((to, state[from]));
+        foreach (var piece in matches)
+            if (piece.Kind.IsLine()) triggers.Add((piece.Cell, Piece.Empty));
         matches = Blast.Merge(matches, Blast.Resolve(state, triggers));
         yield return ResolveWaves(matches, true, new[] { from, to });
     }
@@ -187,7 +190,7 @@ public sealed class Board : MonoBehaviour
             }
             var falls = resolver.CollapseAndFill(state, pendingRewards);
             yield return view.Fall(state, falls);
-            matches = MatchFinder.Find(state);
+            matches = Blast.Expand(state, MatchFinder.Find(state));
             wave++;
         }
 
