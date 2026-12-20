@@ -82,6 +82,20 @@ public sealed class GardenController : MonoBehaviour
     internal bool Weeds => level.weeds;
     internal int LevelIndex => levelIndex;
     internal int LevelCount => levels.Length;
+    internal IReadOnlyList<LevelDefinition> Levels => levels;
+
+    public const string SceneName = "BoardDemo";
+    internal static Progress SavedProgress => new Progress(new PlayerPrefsStore());
+    // Oyun içi Menü düğmesi: bölüm seçimine döner.
+    private RectTransform menuButton;
+
+    // Bölüm seçiminden: seçilen bölümü aç.
+    internal static void StartLevel(int index)
+    {
+        levelIndex = Mathf.Max(0, index);
+        testTools = null;
+        SceneManager.LoadScene(SceneName);
+    }
     // En yeni satır başta. Test paneli bu dökümü gösterir.
     internal IReadOnlyList<string> Log => log;
 
@@ -131,6 +145,7 @@ public sealed class GardenController : MonoBehaviour
 
     private void Start()
     {
+        CreateMenuButton();
         Refresh();
         if (picks != null) ShowToolChoice();
     }
@@ -248,6 +263,12 @@ public sealed class GardenController : MonoBehaviour
         // Test paneli açıkken basışlar panelin düğmelerine aittir.
         if (panelOpen || pointer == null || !pointer.press.wasPressedThisFrame) return;
 
+        if (menuButton && RectTransformUtility.RectangleContainsScreenPoint(menuButton, pointer.position.ReadValue(), turn.canvas.worldCamera))
+        {
+            MainMenu.OpenLevels();
+            return;
+        }
+
         // Dokunmak bölüm sonu sahnesini atlar.
         if (celebration != null)
         {
@@ -258,9 +279,10 @@ public sealed class GardenController : MonoBehaviour
         if (result)
         {
             if (Time.unscaledTime - resultShownAt < ResultTapDelay) return;
-            // Kazanınca sonraki bölüm (sonuncudan sonra baştan), kaybedince aynı bölüm.
+            // Kazanınca sonraki bölüm (sonuncudan sonra bölüm seçimi), kaybedince aynı bölüm.
             bool won = session.Outcome == LevelOutcome.Won;
-            LoadLevel(won ? (levelIndex + 1) % levels.Length : levelIndex);
+            if (won && levelIndex == levels.Length - 1) MainMenu.OpenLevels();
+            else LoadLevel(won ? levelIndex + 1 : levelIndex);
             return;
         }
 
@@ -585,8 +607,9 @@ public sealed class GardenController : MonoBehaviour
         string title = outcome == LevelOutcome.Lost ? "Hamleler bitti"
             : last ? "Bahçe tamam!" : "Kazandın!";
         string hint = outcome == LevelOutcome.Lost ? "Tekrar denemek için dokun"
-            : last ? "Baştan başlamak için dokun" : "Sonraki bölüm için dokun";
+            : last ? "Bölüm seçimi için dokun" : "Sonraki bölüm için dokun";
         int stars = session.Stars(tuning.twoStarMoves, tuning.threeStarMoves);
+        if (outcome == LevelOutcome.Won) SavedProgress.RecordWin(levelIndex, stars);
         string starLine = outcome == LevelOutcome.Won ? new string('★', stars) + new string('☆', 3 - stars) : "";
         string header = $"Bölüm {levelIndex + 1} · Puan {session.Score}";
         if (outcome == LevelOutcome.Won)
@@ -949,6 +972,20 @@ public sealed class GardenController : MonoBehaviour
     }
 
     // Bahçe kartları ile tahta arasındaki şerit (dünya y ≈ 8,13). Düğme: koyu zemin, dolum barı, yazı.
+    // Sol üst köşe, başlığın üstü.
+    private void CreateMenuButton()
+    {
+        var canvas = turn.canvas.transform;
+        var go = new GameObject("Menu", typeof(RectTransform), typeof(Image));
+        menuButton = (RectTransform)go.transform;
+        menuButton.SetParent(canvas, false);
+        menuButton.sizeDelta = new Vector2(150, 60);
+        var center = canvas.InverseTransformPoint(new Vector3(-0.15f, 13.1f, canvas.position.z));
+        menuButton.localPosition = new Vector3(center.x, center.y, 0);
+        go.GetComponent<Image>().color = ToolBack;
+        AddText(menuButton, "Menü", 30, Vector2.zero, 60, Color.white);
+    }
+
     private void CreateToolButton(ToolBar bar, int index, int count)
     {
         var canvas = turn.canvas.transform;
