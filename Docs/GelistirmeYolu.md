@@ -51,7 +51,9 @@ Kartların nasıl sunulacağı game designer ile denenecek. **Assets/Settings/Ga
 - **Geri dönüşüm** (15 taş, çöp hariç her renk): Basılmaz. Doluyken eşleşen çöp olan ilk dalgada o dalganın bütün çöpünü yutar, bar sıfırlanır.
 - **Makas** (12 su veya tohum): Dokununca "parsel seç" moduna geçer; seçilen parselin yabani otu sıfırlanır.
 
-Kapasiteler **GameTuning** içinde. Bölümlerdeki varsayılan aletler hâlâ kürek ve hortum; oyuncunun alet seçim ekranı sonraki adım.
+Kapasiteler **GameTuning** içinde.
+
+**Alet seçimi:** Bölüm varlığında **Choose Tools** açıksa (3.–5. bölüm) bölüm "2 alet seç" paneliyle başlar; tahta seçim bitene kadar kilitli. Altı kartta aletin adı, neyle dolduğu ve ne yaptığı yazar; dokunmak seçer veya bırakır, üçüncü seçim en eskisinin yerini alır. İki alet seçiliyken **Başla** bölümü açar. İlk açılışta bölümün **Tools** listesi, sonra oyuncunun son seçimi seçili gelir. Test panelinden alet uygulanınca seçim ekranı atlanır.
 
 ## Çöp
 

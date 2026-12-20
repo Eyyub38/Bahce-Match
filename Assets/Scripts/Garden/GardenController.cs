@@ -46,6 +46,16 @@ public sealed class GardenController : MonoBehaviour
     private readonly HashSet<int> sownPlots = new HashSet<int>();
     // Test panelinden seçilen aletler; aynı bölüm yeniden yüklenince korunur.
     private static ToolKind[] testTools;
+    // Oyuncunun son alet seçimi; tekrar denemede ve sonraki bölümde seçili gelir.
+    private static ToolKind[] lastTools;
+    // Bölüm başındaki alet seçim paneli.
+    private GameObject toolPanel;
+    private ToolPicks picks;
+    private readonly List<(RectTransform rect, ToolKind kind, Image back)> toolCards = new List<(RectTransform, ToolKind, Image)>();
+    private RectTransform startButton;
+    private Image startBack;
+    private static readonly Color PickedCard = new Color(1f, 0.78f, 0.42f);
+    private static readonly Color StartOff = new Color(0.45f, 0.45f, 0.42f, 0.95f);
     // Yabani ot açık bölümde her parsel kartının köşesindeki gösterge.
     private readonly List<(GameObject badge, Image back, Text label)> weedBadges = new List<(GameObject, Image, Text)>();
     private static readonly Color ToolBack = new Color(0.11f, 0.37f, 0.27f, 0.92f);
@@ -71,6 +81,7 @@ public sealed class GardenController : MonoBehaviour
     {
         levelIndex = 0;
         testTools = null;
+        lastTools = null;
     }
 
     private void Awake()
@@ -93,9 +104,9 @@ public sealed class GardenController : MonoBehaviour
         bool choose = SeedCards.Offer(level.plants, tuning.cardMode).Length > 0;
         garden = new Garden(tuning.seedsToPlant, choose ? null : level.plants[0]);
         session = new LevelSession(level.moves > 0 ? level.moves : tuning.movesPerLevel, level.goals, level.targetScore);
-        var kinds = testTools ?? level.tools ?? new ToolKind[0];
-        for (int i = 0; i < kinds.Length; i++)
-            CreateToolButton(new ToolBar(kinds[i], Capacity(kinds[i])), i, kinds.Length);
+        // Seçim açık bölümde aletler Başla'ya basınca kurulur; test panelinin seçimi ekranı atlar.
+        if (testTools == null && level.chooseTools) picks = new ToolPicks(lastTools ?? level.tools);
+        else CreateTools(testTools ?? level.tools ?? new ToolKind[0]);
         if (level.weeds)
             foreach (var plot in plots) CreateWeedBadge(plot.rectTransform);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -109,7 +120,111 @@ public sealed class GardenController : MonoBehaviour
         board.BoardSettled += Finish;
     }
 
-    private void Start() => Refresh();
+    private void Start()
+    {
+        Refresh();
+        if (picks != null) ShowToolChoice();
+    }
+
+    private void CreateTools(IReadOnlyList<ToolKind> kinds)
+    {
+        for (int i = 0; i < kinds.Count; i++)
+            CreateToolButton(new ToolBar(kinds[i], Capacity(kinds[i])), i, kinds.Count);
+    }
+
+    private static string ToolFillText(ToolKind kind, GameTuning tuning) => kind switch
+    {
+        ToolKind.Shovel => $"{tuning.shovelCapacity} gübre",
+        ToolKind.Hose => $"{tuning.hoseCapacity} su",
+        ToolKind.Seeds => $"{tuning.seedsCapacity} tohum",
+        ToolKind.Solar => $"{tuning.solarCapacity} ışık",
+        ToolKind.Recycler => $"{tuning.recyclerCapacity} taş (çöp hariç)",
+        _ => $"{tuning.shearsCapacity} su veya tohum"
+    };
+
+    private static string ToolEffect(ToolKind kind) => kind switch
+    {
+        ToolKind.Shovel => "Seçilen taşı kırar, kaynağı parsele gider",
+        ToolKind.Hose => "Dört parsele 1 su verir",
+        ToolKind.Seeds => "Boş parsele anında tohum eker",
+        ToolKind.Solar => "Sonraki eşleşme parsele 2 kat gider",
+        ToolKind.Recycler => "Doluyken ilk çöp eşleşmesini yutar",
+        _ => "Seçilen parselin yabani otunu temizler"
+    };
+
+    // 6 kart iki sıra; altta Başla. Tahta panel kapanana kadar kilitli.
+    private void ShowToolChoice()
+    {
+        var panel = CreatePanel("Tools", new Vector2(820, 760));
+        toolPanel = panel.gameObject;
+        AddText(panel, "2 alet seç", 40, new Vector2(0, 330), 70, Color.white);
+        var all = (ToolKind[])System.Enum.GetValues(typeof(ToolKind));
+        const float gap = 20, height = 250;
+        float width = (panel.sizeDelta.x - gap * 4) / 3;
+        for (int i = 0; i < all.Length; i++)
+        {
+            int column = i % 3, row = i / 3;
+            var go = new GameObject("ToolCard", typeof(RectTransform), typeof(Image));
+            var card = (RectTransform)go.transform;
+            card.SetParent(panel, false);
+            card.sizeDelta = new Vector2(width, height);
+            card.anchoredPosition = new Vector2(-panel.sizeDelta.x / 2 + gap + width / 2 + column * (width + gap), 150 - row * (height + gap));
+            AddText(card, ToolName(all[i]), 30, new Vector2(0, 80), 50, CardText);
+            var fill = AddText(card, ToolFillText(all[i], tuning), 22, new Vector2(0, 35), 40, CardText);
+            fill.fontStyle = FontStyle.Normal;
+            var effect = AddText(card, ToolEffect(all[i]), 22, new Vector2(0, -55), 120, CardText);
+            effect.fontStyle = FontStyle.Normal;
+            toolCards.Add((card, all[i], go.GetComponent<Image>()));
+        }
+
+        var startGo = new GameObject("Start", typeof(RectTransform), typeof(Image));
+        startButton = (RectTransform)startGo.transform;
+        startButton.SetParent(panel, false);
+        startButton.sizeDelta = new Vector2(320, 80);
+        startButton.anchoredPosition = new Vector2(0, -320);
+        startBack = startGo.GetComponent<Image>();
+        AddText(startButton, "Başla", 36, Vector2.zero, 80, Color.white);
+        RefreshToolChoice();
+        ApplyInputLock();
+    }
+
+    private void RefreshToolChoice()
+    {
+        foreach (var (_, kind, back) in toolCards) back.color = picks.Contains(kind) ? PickedCard : CardColor;
+        startBack.color = picks.Ready ? ToolReadyBack : StartOff;
+    }
+
+    private bool ToolChoiceTap(Vector2 screen)
+    {
+        var cam = turn.canvas.worldCamera;
+        foreach (var (rect, kind, _) in toolCards)
+        {
+            if (!RectTransformUtility.RectangleContainsScreenPoint(rect, screen, cam)) continue;
+            picks.Toggle(kind);
+            RefreshToolChoice();
+            return true;
+        }
+        if (!picks.Ready || !RectTransformUtility.RectangleContainsScreenPoint(startButton, screen, cam)) return false;
+        StartWithTools();
+        return true;
+    }
+
+    private void StartWithTools()
+    {
+        lastTools = new List<ToolKind>(picks.Picked).ToArray();
+        CloseToolChoice();
+        CreateTools(lastTools);
+        AddLog($"Aletler: {ToolName(lastTools[0])} + {ToolName(lastTools[1])}");
+        Refresh();
+        ApplyInputLock();
+    }
+
+    private void CloseToolChoice()
+    {
+        if (toolPanel) Destroy(toolPanel);
+        toolPanel = null;
+        toolCards.Clear();
+    }
 
     private void OnDisable()
     {
@@ -133,6 +248,11 @@ public sealed class GardenController : MonoBehaviour
         }
 
         Vector2 screen = pointer.position.ReadValue();
+        if (toolPanel)
+        {
+            ToolChoiceTap(screen);
+            return;
+        }
         if (choicePanel)
         {
             foreach (var (rect, plant) in cards)
@@ -360,7 +480,7 @@ public sealed class GardenController : MonoBehaviour
         else SetInput(false);
     }
 
-    private bool Playable => session.Outcome == LevelOutcome.Playing && !choicePanel && !panelOpen && targeting == null;
+    private bool Playable => session.Outcome == LevelOutcome.Playing && !choicePanel && !toolPanel && !panelOpen && targeting == null;
 
     private void LateUpdate()
     {
@@ -437,6 +557,7 @@ public sealed class GardenController : MonoBehaviour
         }
         if (result) return;
 
+        CloseToolChoice();
         targeting = null;
         Refresh();
         CloseChoices();
