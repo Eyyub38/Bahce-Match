@@ -12,13 +12,15 @@ public enum Piece
     Bomb,
     // Eşleşince parseldeki son dolan ikonları siler. Kaynak göndermez.
     Trash,
-    // Hasat ödülü: takas edilen komşunun rengindeki bütün taşları siler.
-    ColorBlast
+    // Hasat ödülü ve 5'li eşleşme: takas edilen komşunun rengindeki bütün taşları siler.
+    ColorBlast,
+    // Dikey 4'lü eşleşmenin bıraktığı çizgi taşı: bulunduğu sütunu kırar.
+    ColumnBlast
 }
 
 public static class PieceKinds
 {
-    public static bool IsReward(this Piece kind) => kind == Piece.RowBlast || kind == Piece.Bomb || kind == Piece.ColorBlast;
+    public static bool IsReward(this Piece kind) => kind == Piece.RowBlast || kind == Piece.Bomb || kind == Piece.ColorBlast || kind == Piece.ColumnBlast;
 }
 
 // Düşüş başlamadan önce kırılan taşın konumunu sakla.

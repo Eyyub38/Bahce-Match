@@ -65,6 +65,13 @@ public static class Blast
             yield break;
         }
 
+        if (kind == Piece.ColumnBlast)
+        {
+            for (int y = 0; y < BoardState.Size; y++)
+                yield return new Vector2Int(center.x, y);
+            yield break;
+        }
+
         if (kind == Piece.RowBlast)
         {
             for (int x = 0; x < BoardState.Size; x++)

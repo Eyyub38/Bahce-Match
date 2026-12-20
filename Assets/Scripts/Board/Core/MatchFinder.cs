@@ -36,6 +36,49 @@ public static class MatchFinder
         return result;
     }
 
+    // GDD 19: düz 4'lü çizgi taşı (yatayda satır, dikeyde sütun), düz 5'li ve uzunu renk taşı bırakır.
+    // Çöp ve T/L şekilleri bırakmaz. Yer: tercih edilen hücre (takasta oynatılan) dizideyse o, yoksa
+    // dizinin en alt/en sol boş kalmış hücresi. Renk taşı önce seçer; iki özel taş aynı hücreye düşmez.
+    public static List<(Vector2Int cell, Piece kind)> FindSpecials(BoardState board, IReadOnlyCollection<Vector2Int> preferred)
+    {
+        var runs = new List<(List<Vector2Int> cells, Piece special)>();
+        foreach (var direction in new[] { Vector2Int.right, Vector2Int.up })
+        for (int y = 0; y < BoardState.Size; y++)
+        for (int x = 0; x < BoardState.Size; x++)
+        {
+            var start = new Vector2Int(x, y);
+            var kind = board[start];
+            if (kind < Piece.Water || kind > Piece.Seed) continue;
+            // Yalnız dizinin ilk hücresinden say.
+            var before = start - direction;
+            if (BoardState.Contains(before) && board[before] == kind) continue;
+            var cells = new List<Vector2Int>();
+            for (var p = start; BoardState.Contains(p) && board[p] == kind; p += direction) cells.Add(p);
+            if (cells.Count < 4) continue;
+            var special = cells.Count >= 5 ? Piece.ColorBlast : direction == Vector2Int.right ? Piece.RowBlast : Piece.ColumnBlast;
+            runs.Add((cells, special));
+        }
+
+        // Renk taşı önce yer seçer.
+        runs.Sort((a, b) => (b.special == Piece.ColorBlast).CompareTo(a.special == Piece.ColorBlast));
+        var result = new List<(Vector2Int, Piece)>();
+        var taken = new HashSet<Vector2Int>();
+        foreach (var (cells, special) in runs)
+        {
+            Vector2Int? spot = null;
+            if (preferred != null)
+                foreach (var cell in preferred)
+                    if (cells.Contains(cell) && !taken.Contains(cell)) { spot = cell; break; }
+            if (spot == null)
+                foreach (var cell in cells)
+                    if (!taken.Contains(cell)) { spot = cell; break; }
+            if (spot == null) continue;
+            taken.Add(spot.Value);
+            result.Add((spot.Value, special));
+        }
+        return result;
+    }
+
     public static bool WouldMatch(BoardState board, Vector2Int a, Vector2Int b)
     {
         if (!board.CanSwap(a, b)) return false;
