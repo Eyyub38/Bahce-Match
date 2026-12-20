@@ -26,6 +26,8 @@ public sealed class GardenController : MonoBehaviour
     private static int levelIndex;
 
     private Board board;
+    private FlightDirector flights;
+    private readonly PlotLag plotLag = new PlotLag(Garden.PlotCount);
     private LevelDefinition level;
     private Garden garden;
     private LevelSession session;
@@ -153,6 +155,8 @@ public sealed class GardenController : MonoBehaviour
     private void Start()
     {
         if (audioLibrary) gameObject.AddComponent<AudioDirector>().Init(this, audioLibrary, level.plants);
+        flights = gameObject.AddComponent<FlightDirector>();
+        flights.Init(this, board.transform, plots);
         CreateMenuButton();
         Refresh();
         if (picks != null) ShowToolChoice();
@@ -592,6 +596,13 @@ public sealed class GardenController : MonoBehaviour
         }
         foreach (var moment in SoundMoments.FromWave(pieces)) Emit(moment);
         var changes = garden.ApplyWave(pieces, multiplier, absorb);
+        // Kural hemen işledi; parsel yazısı damlalar inene kadar eski hâlinde bekler.
+        if (flights)
+        {
+            var route = Flights.Route(pieces, absorb);
+            foreach (var flight in route) plotLag.Launch(flight.plot);
+            flights.Launch(route);
+        }
         bool becameReady = false;
         foreach (var tool in tools)
         {
@@ -636,8 +647,18 @@ public sealed class GardenController : MonoBehaviour
         Conclude(session.EndMove(spentMove));
     }
 
+    // Parsele giden son damla indi: yazıyı güncelle, kartı zıplat.
+    internal void Landed(int plot)
+    {
+        if (!plotLag.Land(plot)) return;
+        plots[plot].text = Describe(garden[plot]);
+        flights.Pop(plot);
+    }
+
     private void Conclude(LevelOutcome outcome)
     {
+        // Bölüm bitince bekleyen parsel yazıları hemen gerçeği göstersin.
+        if (outcome != LevelOutcome.Playing) plotLag.Clear();
         Refresh();
         if (outcome == LevelOutcome.Playing)
         {
@@ -948,7 +969,7 @@ public sealed class GardenController : MonoBehaviour
                     $"<size={goalSize}>{string.Join("  ", goals)}</size>";
 
         for (int i = 0; i < plots.Length; i++)
-            plots[i].text = Describe(garden[i]);
+            if (!plotLag.Holding(i)) plots[i].text = Describe(garden[i]);
 
         for (int i = 0; i < weedBadges.Count; i++)
         {
