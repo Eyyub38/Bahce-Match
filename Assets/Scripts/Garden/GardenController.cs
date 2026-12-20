@@ -12,6 +12,7 @@ public sealed class GardenController : MonoBehaviour
 {
     [SerializeField] private GameTuning tuning;
     [SerializeField] private AudioLibrary audioLibrary;
+    [SerializeField] private GardenVisuals visuals;
     [SerializeField] private LevelDefinition[] levels;
     [SerializeField] private Text[] plots;
     [SerializeField] private Text turn;
@@ -28,6 +29,12 @@ public sealed class GardenController : MonoBehaviour
     private Board board;
     private FlightDirector flights;
     private readonly PlotLag plotLag = new PlotLag(Garden.PlotCount);
+    // Görsel yuvaları: parsel kartı üstündeki bitki çizimi, ot rozeti yanındaki ot çizimi, alet simgesi.
+    private readonly Image[] plotArt = new Image[Garden.PlotCount];
+    private readonly Image[] weedArt = new Image[Garden.PlotCount];
+    private readonly List<Image> toolArt = new List<Image>();
+    private readonly float[] witheredUntil = new float[Garden.PlotCount];
+    private readonly PlantDefinition[] withered = new PlantDefinition[Garden.PlotCount];
     private LevelDefinition level;
     private Garden garden;
     private LevelSession session;
@@ -139,6 +146,9 @@ public sealed class GardenController : MonoBehaviour
         // Seçim açık bölümde aletler Başla'ya basınca kurulur; test panelinin seçimi ekranı atlar.
         if (testTools == null && level.chooseTools) picks = new ToolPicks(lastTools ?? level.tools);
         else CreateTools(testTools ?? level.tools ?? new ToolKind[0]);
+        // Kartın üstündeki saksı filizinin yerinde bitki çizimi; ot rozeti onun üstünde çizilsin diye önce.
+        for (int i = 0; i < plots.Length && i < plotArt.Length; i++)
+            plotArt[i] = AddArt(plots[i].rectTransform, new Vector2(0, 150), 120);
         if (level.weeds)
             foreach (var plot in plots) CreateWeedBadge(plot.rectTransform);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -495,6 +505,7 @@ public sealed class GardenController : MonoBehaviour
         if (garden[plot].GrowWeed(tuning.weedLimit))
         {
             AddLog($"Test  P{plot + 1} {plant.displayName} kurudu (yabani ot)");
+            MarkWithered(plot, plant);
             Emit(GameMoment.Wither);
         }
         else if (plant)
@@ -639,7 +650,10 @@ public sealed class GardenController : MonoBehaviour
             for (int i = 0; i < weeds.Length; i++) weeds[i] = garden[i].Weed;
             var died = garden.EndMove(spentMove, tuning.weedLimit);
             foreach (int plot in died)
+            {
                 AddLog($"H{moveId}  P{plot + 1} {before[plot].plant.displayName} kurudu (yabani ot)");
+                MarkWithered(plot, before[plot].plant);
+            }
             if (died.Count > 0) Emit(GameMoment.Wither);
             for (int i = 0; i < weeds.Length; i++)
                 if (WarnWeed(weeds[i], garden[i].Weed)) break;
@@ -651,7 +665,7 @@ public sealed class GardenController : MonoBehaviour
     internal void Landed(int plot)
     {
         if (!plotLag.Land(plot)) return;
-        plots[plot].text = Describe(garden[plot]);
+        ShowPlot(plot);
         flights.Pop(plot);
     }
 
@@ -969,17 +983,20 @@ public sealed class GardenController : MonoBehaviour
                     $"<size={goalSize}>{string.Join("  ", goals)}</size>";
 
         for (int i = 0; i < plots.Length; i++)
-            if (!plotLag.Holding(i)) plots[i].text = Describe(garden[i]);
+            if (!plotLag.Holding(i)) ShowPlot(i);
 
         for (int i = 0; i < weedBadges.Count; i++)
         {
             var (badge, back, label) = weedBadges[i];
             int weed = garden[i].Weed;
             badge.SetActive(garden[i].Plant && weed > 0);
+            SetArt(weedArt[i], visuals ? visuals.Weed(weed) : null);
             back.color = weed >= WeedDanger ? new Color(0.72f, 0.16f, 0.1f, 0.95f) : new Color(0.27f, 0.42f, 0.16f, 0.95f);
             label.text = $"Ot {weed}/{tuning.weedLimit}";
         }
 
+        for (int i = 0; i < tools.Count && i < toolArt.Count; i++)
+            SetArt(toolArt[i], visuals ? visuals.Tool(tools[i].bar.Kind) : null);
         foreach (var (bar, _, fill, back, label) in tools)
         {
             string name = ToolName(bar.Kind);
@@ -990,6 +1007,53 @@ public sealed class GardenController : MonoBehaviour
                 : armed ? "Güneş · 2× bekliyor"
                 : bar.Ready ? $"{name} · hazır" : $"{name}  {bar.Fill}/{bar.Capacity}";
         }
+    }
+
+    private void ShowPlot(int plot)
+    {
+        plots[plot].text = Describe(garden[plot]);
+        var p = garden[plot];
+        var sprite = Time.time < witheredUntil[plot] && withered[plot] ? withered[plot].witheredSprite
+            : p.AwaitingChoice ? null : GardenVisuals.Stage(p.Plant, p.StageIndex);
+        SetArt(plotArt[plot], sprite);
+    }
+
+    // Yabani ottan kuruyan bitkinin çizimi parselde kısa süre kalır.
+    private const float WitheredTime = 1.2f;
+
+    private void MarkWithered(int plot, PlantDefinition plant)
+    {
+        if (!plant || !plant.witheredSprite) return;
+        withered[plot] = plant;
+        witheredUntil[plot] = Time.time + WitheredTime;
+        StartCoroutine(ClearWithered(plot));
+    }
+
+    private IEnumerator ClearWithered(int plot)
+    {
+        yield return new WaitForSeconds(WitheredTime);
+        if (!plotLag.Holding(plot)) ShowPlot(plot);
+    }
+
+    private static void SetArt(Image image, Sprite sprite)
+    {
+        if (!image) return;
+        image.sprite = sprite;
+        image.gameObject.SetActive(sprite);
+    }
+
+    private static Image AddArt(RectTransform parent, Vector2 position, float size)
+    {
+        var go = new GameObject("Art", typeof(RectTransform), typeof(Image));
+        var rect = (RectTransform)go.transform;
+        rect.SetParent(parent, false);
+        rect.sizeDelta = new Vector2(size, size);
+        rect.anchoredPosition = position;
+        var image = go.GetComponent<Image>();
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        go.SetActive(false);
+        return image;
     }
 
     private string Describe(Plot plot)
@@ -1039,6 +1103,7 @@ public sealed class GardenController : MonoBehaviour
         var label = AddText(badge, "", 20, Vector2.zero, 30, Color.white);
         label.horizontalOverflow = HorizontalWrapMode.Overflow;
         go.SetActive(false);
+        weedArt[weedBadges.Count] = AddArt(badge, new Vector2(-62, 0), 40);
         weedBadges.Add((go, go.GetComponent<Image>(), label));
     }
 
@@ -1086,6 +1151,7 @@ public sealed class GardenController : MonoBehaviour
         fillGo.GetComponent<Image>().color = ToolFill;
 
         var label = AddText(button, "", 26, Vector2.zero, 58, Color.white);
+        toolArt.Add(AddArt(button, new Vector2(-134, 0), 48));
         tools.Add((bar, button, fill, go.GetComponent<Image>(), label));
     }
 

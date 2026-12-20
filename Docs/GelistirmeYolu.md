@@ -63,6 +63,15 @@ Kapasiteler **GameTuning** içinde.
 
 Ayçiçeği hasadı **satır taşı**, domates hasadı **bomba**, kabak hasadı **renk taşı** bırakır; marulun ödülü yok. Ödül, hasat edilen parselin o dalgada taş kırılan sütununun en üstünden iner (ikisinde de kırıldıysa rastgele biri). Ödül taşının rengi yoktur, eşleşmeye girmez ve karıştırmada yerinde kalır. Herhangi bir komşusuyla takas edilince gittiği hücrede patlar ve bir hamle harcanır. Satır taşı (renkli; bkz. Özel taşlar) eşleşince bulunduğu satırı, bomba çevresindeki 3×3 alanı kırar. Renk taşı takas edildiği komşunun rengindeki bütün taşları kırar; çöple takas edilirse bütün çöpler yok olur. Başka bir patlamayla ya da başka bir ödül taşıyla tetiklenirse tahtada en bol kaynak rengini siler. Patlamaya giren ödül taşları da patlar. Kırılan her renkli taş kendi sütununun parseline kaynak gönderir. 3D modeller gelene kadar ödül taşları kodla çizilir ([RewardMesh](../Assets/Scripts/Board/Presentation/RewardMesh.cs)). Bitkinin ödülü **PlantDefinition → Harvest Reward** alanında.
 
+## Kaynak uçuşu ve görsel yuvaları
+
+Eşleşen taşlar kırılınca parsele giden her taştan, kaynağın renginde bir damla o sütunun parseline uçar (çöp gri). Bahçe kuralı kaynağı hemen ekler; hasat, puan ve hamle sonu gecikmez. Parsel yazısı son damla inene kadar eski hâlinde bekler, inince güncellenir ve yazı küçük bir zıplama yapar. Hortum, ata tohumu ve test paneli uçmaz. Bölüm bitince bekleyen yazılar hemen güncellenir ([FlightDirector](../Assets/Scripts/Garden/FlightDirector.cs)).
+
+Çizimler geldiğinde kod değişmeden yerine oturur; yuva boşken bugünkü yazılı görünüm kalır:
+
+- Bitki varlığında her aşamanın **Sprite** alanı: parsel kartının üstünde, saksı filizinin yerinde görünür. **Withered Sprite**: bitki yabani ottan kuruyunca parselde 1,2 saniye görünür.
+- **Assets/Garden/Visuals.asset**: 3 ot kademesi (1, 2, 3+; ot rozetinin solunda) ve 6 alet simgesi (Kürek, Hortum, Ata tohumu, Güneş paneli, Geri dönüşüm, Makas sırasıyla; alet düğmesinin solunda).
+
 ## Ses
 
 Bütün sesler tek varlıkta: **Assets/Garden/Audio.asset** (Ses Kütüphanesi). Her oyun anına bir veya birkaç klip sürüklenir; birden çoksa her seferinde rastgele biri çalar, boş alan sessiz kalır. Anlar: eşleşme, çöp eşleşmesi, patlama (ödül/özel taş), ekim, aşama atlama, hasat, kuruma, ot uyarısı (rozet kırmızıya dönünce), alet doldu, alet kullanıldı, kazanma, kaybetme, dokunuş (düğmeler, kartlar, menü). Aynı an **Repeat Gap** süresinden kısa aralıkla tekrar ederse çalmaz (kaskad gürültüsü). Ana, müzik ve efekt ses seviyeleri de burada.

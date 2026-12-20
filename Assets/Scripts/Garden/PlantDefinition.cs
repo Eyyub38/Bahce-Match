@@ -13,6 +13,8 @@ public sealed class PlantStage
 {
     public string name;
     public ResourceNeed[] needs;
+    [Tooltip("Bu aşamada parsel kartının üstünde görünen çizim. Boş: yazılı görünüm.")]
+    public Sprite sprite;
 
     public int Need(Piece kind)
     {
@@ -36,4 +38,6 @@ public sealed class PlantDefinition : ScriptableObject
     [Min(0)] public int score;
     [Tooltip("Bu bitki bahçedeyken müziğe eklenen döngü katmanı; temel döngüyle aynı uzunlukta olmalı. Boş: katman yok.")]
     public AudioClip musicLayer;
+    [Tooltip("Yabani ottan kuruyunca parselde kısa süre görünen çizim.")]
+    public Sprite witheredSprite;
 }
