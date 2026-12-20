@@ -216,6 +216,7 @@ public sealed class GardenController : MonoBehaviour
         CreateTools(lastTools);
         AddLog($"Aletler: {ToolName(lastTools[0])} + {ToolName(lastTools[1])}");
         Refresh();
+        QueueChoices();
         ApplyInputLock();
     }
 
@@ -578,7 +579,8 @@ public sealed class GardenController : MonoBehaviour
         for (int i = 0; i < Garden.PlotCount; i++)
             if (garden[i].AwaitingChoice && !choices.Contains(i))
                 choices.Enqueue(i);
-        if (!choicePanel) ShowNextChoice();
+        // Alet seçimi sürerken bitki kartları bekler; Başla'dan sonra açılır.
+        if (!choicePanel && !toolPanel) ShowNextChoice();
     }
 
     private void ShowNextChoice()

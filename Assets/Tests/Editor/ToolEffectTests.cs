@@ -124,6 +124,13 @@ public class ToolPicksTests
     }
 
     [Test]
+    public void ToolPicksIgnoreDuplicateDefaults()
+    {
+        var picks = new ToolPicks(new[] { ToolKind.Shovel, ToolKind.Shovel });
+        CollectionAssert.AreEqual(new[] { ToolKind.Shovel }, picks.Picked);
+    }
+
+    [Test]
     public void ToolPicksToggleOff()
     {
         var picks = new ToolPicks(null);

@@ -162,7 +162,9 @@ public sealed class GardenTestPanel : MonoBehaviour
     // Altı aletten ikisini seçip bölümü onlarla yeniden başlat. Üçüncü seçim en eskisinin yerini alır.
     private void DrawToolPicker()
     {
-        if (toolPick == null) toolPick = new List<ToolKind>(garden.ToolKinds);
+        // Panel alet seçimi sürerken açıldıysa seçici boş kalmasın: aletler kurulunca onları göster.
+        if (toolPick == null || (toolPick.Count == 0 && garden.ToolKinds.Count > 0))
+            toolPick = new List<ToolKind>(garden.ToolKinds);
         GUILayout.Label("Alet seçimi (2 alet seç, sonra Uygula)", small);
         var all = (ToolKind[])System.Enum.GetValues(typeof(ToolKind));
         for (int row = 0; row < all.Length; row += 3)

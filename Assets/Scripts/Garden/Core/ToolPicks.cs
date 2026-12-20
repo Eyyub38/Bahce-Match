@@ -9,7 +9,8 @@ public sealed class ToolPicks
     public ToolPicks(IReadOnlyList<ToolKind> initial)
     {
         if (initial == null) return;
-        foreach (var kind in initial) Toggle(kind);
+        foreach (var kind in initial)
+            if (!Contains(kind)) Toggle(kind);
     }
 
     public IReadOnlyList<ToolKind> Picked => picked;
