@@ -32,7 +32,8 @@ public sealed class LevelSession
     public void RecordHarvest(PlantDefinition plant)
     {
         harvested[plant] = Harvested(plant) + 1;
-        Score += plant.score;
+        // Sonuç paneli açıldıktan sonra düşen ödülün kaskadı puanı değiştirmesin.
+        if (Outcome == LevelOutcome.Playing) Score += plant.score;
     }
 
     // Test paneli için.

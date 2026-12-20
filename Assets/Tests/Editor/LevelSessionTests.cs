@@ -136,6 +136,18 @@ public class LevelSessionTests
     }
 
     [Test]
+    public void ScoreFreezesAfterLevelEnds()
+    {
+        lettuce.score = 40;
+        var session = new LevelSession(25, goals);
+        HarvestThree(session);
+        Assert.AreEqual(LevelOutcome.Won, session.EndMove(true));
+        session.RecordHarvest(lettuce);
+        session.AddScore(100);
+        Assert.AreEqual(120, session.Score);
+    }
+
+    [Test]
     public void AddScoreCanWinWithoutMove()
     {
         var session = new LevelSession(30, NoGoals, 600);

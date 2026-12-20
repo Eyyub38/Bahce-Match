@@ -66,9 +66,10 @@ public sealed class GardenController : MonoBehaviour
         board = GetComponent<Board>();
         level = levels != null && levels.Length > 0 ? levels[Mathf.Clamp(levelIndex, 0, levels.Length - 1)] : null;
         // Eksik bağlantı, tahtanın coroutine'inde hata verip girdiyi kalıcı kilitlemesin.
-        if (!tuning || !level || level.plants == null || level.plants.Length == 0 || level.goals == null)
+        if (!tuning || !level || level.plants == null || level.plants.Length == 0 || level.goals == null
+            || (level.goals.Length == 0 && level.targetScore == 0))
         {
-            Debug.LogError("GardenController: tuning, levels ve her bölümün plants listesi atanmalı.", this);
+            Debug.LogError("GardenController: tuning, levels, her bölümün plants listesi ve bir hedefi (hasat veya puan) atanmalı.", this);
             enabled = false;
             return;
         }
@@ -439,6 +440,7 @@ public sealed class GardenController : MonoBehaviour
     // Test paneli: hamle harcamadan puan ekle; puan hedefi tamamlanırsa bölüm biter.
     internal void AddScore(int points)
     {
+        if (session.Outcome != LevelOutcome.Playing) return;
         session.AddScore(points);
         AddLog($"Test  +{points} puan → {session.Score}");
         if (!board.IsBusy) Conclude(session.EndMove(false));
