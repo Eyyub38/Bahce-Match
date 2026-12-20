@@ -15,7 +15,10 @@ public sealed class MainMenu : MonoBehaviour
     // Oyundan dönülünce doğrudan bölüm seçimi açılır.
     private static bool openLevels;
 
-    private static readonly Color PanelColor = new Color(0.08f, 0.2f, 0.14f, 0.92f);
+    // Opak: arkadaki boş tahta karoları görünmesin.
+    private static readonly Color PanelColor = new Color(0.09f, 0.22f, 0.15f, 1f);
+    // Referans düzen 1080×1920 birim = kameranın 8.1 yarı yüksekliğindeki görüntü (16.2 dünya birimi).
+    private const float UnitsToWorld = 16.2f / 1920f;
     private static readonly Color ButtonColor = new Color(0.93f, 0.55f, 0.16f);
     private static readonly Color CardColor = new Color(1f, 0.96f, 0.86f);
     private static readonly Color LockedColor = new Color(0.55f, 0.55f, 0.52f);
@@ -38,16 +41,16 @@ public sealed class MainMenu : MonoBehaviour
     {
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         circle = CreateCircle();
-        var go = new GameObject("Menu", typeof(Canvas), typeof(CanvasScaler));
+        // Kanvas dünyaya sabit: panel her pencere oranında arka plandaki tahta çerçevesine oturur.
+        var go = new GameObject("Menu", typeof(Canvas));
         canvas = go.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+        canvas.renderMode = RenderMode.WorldSpace;
         canvas.worldCamera = Camera.main;
-        canvas.planeDistance = 1;
-        // Bahçe kamerası yüksekliğe göre çerçevelenir; arayüz de yüksekliğe uyar.
-        var scaler = go.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1080, 1920);
-        scaler.matchWidthOrHeight = 1;
+        var root = (RectTransform)go.transform;
+        root.sizeDelta = new Vector2(1080, 1920);
+        root.localScale = Vector3.one * UnitsToWorld;
+        root.position = new Vector3(3.5f, 5.49f, 0);
+        FitCamera();
         if (openLevels) ShowLevels();
         else ShowMain();
         openLevels = false;
@@ -59,6 +62,15 @@ public sealed class MainMenu : MonoBehaviour
         if (!circle) return;
         Destroy(circle.texture);
         Destroy(circle);
+    }
+
+    private void LateUpdate() => FitCamera();
+
+    // Oyun ekranıyla aynı kadraj (BoardView): dikey ve yatay pencerede bütün tahta görünür.
+    private static void FitCamera()
+    {
+        var cam = Camera.main;
+        if (cam) cam.orthographicSize = Mathf.Max(6.85f, 4.55f / cam.aspect);
     }
 
     private void Update()
