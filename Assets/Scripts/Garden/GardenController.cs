@@ -649,7 +649,12 @@ public sealed class GardenController : MonoBehaviour
     {
         if (celebration != null) StopCoroutine(celebration);
         celebration = null;
-        foreach (var plot in plots) plot.rectTransform.localScale = Vector3.one;
+        // Atlanınca da son hâl aynı: hasat yapılan parsel turuncu kalır.
+        for (int i = 0; i < plots.Length; i++)
+        {
+            plots[i].rectTransform.localScale = Vector3.one;
+            if (i < harvests.Length && harvests[i] > 0) plots[i].color = HarvestGlow;
+        }
         foreach (var label in celebrationLabels) if (label) Destroy(label);
         celebrationLabels.Clear();
         var show = afterCelebration;
