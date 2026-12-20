@@ -13,6 +13,7 @@ public sealed class GardenTestPanel : MonoBehaviour
     private GardenController garden;
     private bool open;
     private int plantIndex;
+    private ToolKind[] toolPick;
     private string status = "";
     private Vector2 scroll;
     private GUIStyle button, label, small, recent, header;
@@ -154,6 +155,24 @@ public sealed class GardenTestPanel : MonoBehaviour
         if (Button("Yeniden başlat")) garden.Restart();
         GUILayout.EndHorizontal();
         if (Button("Aletleri doldur")) garden.FillTools();
+        DrawToolPicker();
+    }
+
+    // İki alet seçip bölümü onlarla yeniden başlat.
+    private void DrawToolPicker()
+    {
+        if (toolPick == null)
+        {
+            var current = garden.ToolKinds;
+            toolPick = new[] { current.Count > 0 ? current[0] : ToolKind.Shovel, current.Count > 1 ? current[1] : ToolKind.Hose };
+        }
+        GUILayout.Label("Aletler (dokununca sıradaki alet)", small);
+        GUILayout.BeginHorizontal();
+        for (int i = 0; i < 2; i++)
+            if (Button(GardenController.ToolName(toolPick[i])))
+                toolPick[i] = (ToolKind)(((int)toolPick[i] + 1) % System.Enum.GetValues(typeof(ToolKind)).Length);
+        if (Button("Uygula")) garden.SetTestTools(toolPick[0], toolPick[1]);
+        GUILayout.EndHorizontal();
     }
 
     private void DrawLog()

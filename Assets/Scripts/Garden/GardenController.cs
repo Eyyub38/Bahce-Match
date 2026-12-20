@@ -36,8 +36,16 @@ public sealed class GardenController : MonoBehaviour
     // Bölümün aletleri ve şeritteki düğmeleri.
     private readonly List<(ToolBar bar, RectTransform button, RectTransform fill, Image back, Text label)> tools =
         new List<(ToolBar, RectTransform, RectTransform, Image, Text)>();
-    // Kürek hedef modunda: sıradaki dokunuş tahtadan bir taş seçer.
+    // Hedef modu: kürekte sıradaki dokunuş bir taş, ata tohumu ve makasta bir parsel seçer.
     private ToolBar targeting;
+    // Güneş paneli kullanıldı: sıradaki takasın ilk dalgası parsele iki kat gider.
+    private bool solarArmed;
+    // Kürek kazısı sürüyor: güneş paneli onu eşleşme saymaz.
+    private bool digging;
+    // Ata tohumuyla seçime geçen parseller açık bitkilerin hepsini (en çok 4) kart olarak görür.
+    private readonly HashSet<int> sownPlots = new HashSet<int>();
+    // Test panelinden seçilen aletler; aynı bölüm yeniden yüklenince korunur.
+    private static ToolKind[] testTools;
     // Yabani ot açık bölümde her parsel kartının köşesindeki gösterge.
     private readonly List<(GameObject badge, Image back, Text label)> weedBadges = new List<(GameObject, Image, Text)>();
     private static readonly Color ToolBack = new Color(0.11f, 0.37f, 0.27f, 0.92f);
@@ -81,12 +89,9 @@ public sealed class GardenController : MonoBehaviour
         bool choose = SeedCards.Offer(level.plants, tuning.cardMode).Length > 0;
         garden = new Garden(tuning.seedsToPlant, choose ? null : level.plants[0]);
         session = new LevelSession(level.moves > 0 ? level.moves : tuning.movesPerLevel, level.goals, level.targetScore);
-        var kinds = level.tools ?? new ToolKind[0];
+        var kinds = testTools ?? level.tools ?? new ToolKind[0];
         for (int i = 0; i < kinds.Length; i++)
-        {
-            int capacity = kinds[i] == ToolKind.Shovel ? tuning.shovelCapacity : tuning.hoseCapacity;
-            CreateToolButton(new ToolBar(kinds[i], capacity), i, kinds.Length);
-        }
+            CreateToolButton(new ToolBar(kinds[i], Capacity(kinds[i])), i, kinds.Length);
         if (level.weeds)
             foreach (var plot in plots) CreateWeedBadge(plot.rectTransform);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -138,8 +143,11 @@ public sealed class GardenController : MonoBehaviour
         var hit = ToolAt(screen);
         if (targeting != null)
         {
-            // Hedef modunda tahtadaki taş kazılır; başka her dokunuş modu iptal eder.
-            if (hit == null && TryDig(screen)) return;
+            // Hedef modunda kürek tahtadaki taşı, ata tohumu ve makas parseli seçer; başka her dokunuş modu iptal eder.
+            if (hit == null)
+            {
+                if (targeting.Kind == ToolKind.Shovel ? TryDig(screen) : TryPlotTool(PlotAt(screen))) return;
+            }
             EndTargeting();
             return;
         }
@@ -154,9 +162,65 @@ public sealed class GardenController : MonoBehaviour
         return null;
     }
 
+    private int Capacity(ToolKind kind) => kind switch
+    {
+        ToolKind.Shovel => tuning.shovelCapacity,
+        ToolKind.Hose => tuning.hoseCapacity,
+        ToolKind.Seeds => tuning.seedsCapacity,
+        ToolKind.Solar => tuning.solarCapacity,
+        ToolKind.Recycler => tuning.recyclerCapacity,
+        _ => tuning.shearsCapacity
+    };
+
+    internal static string ToolName(ToolKind kind) => kind switch
+    {
+        ToolKind.Shovel => "Kürek",
+        ToolKind.Hose => "Hortum",
+        ToolKind.Seeds => "Ata tohumu",
+        ToolKind.Solar => "Güneş paneli",
+        ToolKind.Recycler => "Geri dönüşüm",
+        _ => "Makas"
+    };
+
+    // Parsel kartının metin alanı; kart görseli yukarı ve aşağı biraz taştığı için dikeyde pay bırakılır.
+    private int PlotAt(Vector2 screen)
+    {
+        for (int i = 0; i < plots.Length; i++)
+        {
+            var rect = plots[i].rectTransform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, screen, turn.canvas.worldCamera, out var local)) continue;
+            if (Mathf.Abs(local.x) <= rect.rect.width / 2 && Mathf.Abs(local.y) <= rect.rect.height / 2 + 40) return i;
+        }
+        return -1;
+    }
+
+    private bool CanUseOn(ToolKind kind, int plot) =>
+        kind == ToolKind.Seeds ? garden[plot].Plant == null && !garden[plot].AwaitingChoice
+            : garden[plot].Plant != null && garden[plot].Weed > 0;
+
     private void UseTool(ToolBar bar)
     {
-        if (bar.Kind == ToolKind.Shovel)
+        if (bar.Kind == ToolKind.Recycler || (bar.Kind == ToolKind.Solar && solarArmed)) return;
+        if (bar.Kind == ToolKind.Solar)
+        {
+            bar.Reset();
+            solarArmed = true;
+            AddLog("Güneş paneli: sıradaki eşleşme parsele iki kat gidecek");
+            Refresh();
+            return;
+        }
+        if (bar.Kind == ToolKind.Seeds || bar.Kind == ToolKind.Shears)
+        {
+            bool any = false;
+            for (int plot = 0; plot < Garden.PlotCount; plot++) any |= CanUseOn(bar.Kind, plot);
+            if (!any)
+            {
+                AddLog(bar.Kind == ToolKind.Seeds ? "Ata tohumu: boş parsel yok" : "Makas: otu olan parsel yok");
+                Refresh();
+                return;
+            }
+        }
+        if (bar.Kind != ToolKind.Hose)
         {
             // Önceden seçilmiş taş kazıdan sonra yanlış takasa yol açmasın.
             if (TryGetComponent(out BoardInput input)) input.ClearSelection();
@@ -194,8 +258,33 @@ public sealed class GardenController : MonoBehaviour
             : $"Kürek: {cell.x + 1}. sütun, {cell.y + 1}. satır · {Names[(int)kind]} parsele gidiyor");
         // Bar kazıdan önce sıfırlanır; kazılan gübre küreğin barına sayılır.
         targeting.Reset();
+        digging = true;
         board.Dig(cell);
         EndTargeting();
+        return true;
+    }
+
+    // Ata tohumu boş parseli seçime geçirir, makas otu sıfırlar. Uygun değilse mod iptal olur.
+    private bool TryPlotTool(int plot)
+    {
+        if (plot < 0 || !CanUseOn(targeting.Kind, plot)) return false;
+        var bar = targeting;
+        bar.Reset();
+        EndTargeting();
+        if (bar.Kind == ToolKind.Shears)
+        {
+            AddLog($"Makas: P{plot + 1} yabani ot temizlendi");
+            garden[plot].ClearWeed();
+            Refresh();
+            return true;
+        }
+
+        var before = Snapshot()[plot];
+        var change = garden.Sow(plot);
+        if (change == PlotChange.AwaitingChoice) sownPlots.Add(plot);
+        AddLog($"Ata tohumu: P{plot + 1} tohumlandı");
+        Report("Ata tohumu", plot, before, change);
+        Conclude(session.EndMove(false));
         return true;
     }
 
@@ -226,11 +315,31 @@ public sealed class GardenController : MonoBehaviour
 
     internal void LoadLevel(int index)
     {
-        levelIndex = Mathf.Clamp(index, 0, levels.Length - 1);
+        index = Mathf.Clamp(index, 0, levels.Length - 1);
+        // Test panelinin alet seçimi yalnız aynı bölüm yeniden yüklenirken korunur.
+        if (index != levelIndex) testTools = null;
+        levelIndex = index;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     internal void Restart() => LoadLevel(levelIndex);
+
+    // Test paneli: bölümü seçilen iki aletle yeniden başlat.
+    internal void SetTestTools(ToolKind first, ToolKind second)
+    {
+        testTools = new[] { first, second };
+        Restart();
+    }
+
+    internal IReadOnlyList<ToolKind> ToolKinds
+    {
+        get
+        {
+            var kinds = new List<ToolKind>();
+            foreach (var tool in tools) kinds.Add(tool.bar.Kind);
+            return kinds;
+        }
+    }
 
     // Test paneli açıkken, kart seçilirken veya bölüm bitince tahta ve ipucu kapalı.
     internal void SetPanelOpen(bool open)
@@ -267,7 +376,22 @@ public sealed class GardenController : MonoBehaviour
         string prefix = $"H{moveId} D{wave}";
         LogBlast(prefix, pieces);
         var before = Snapshot();
-        var changes = garden.ApplyWave(pieces);
+        int multiplier = 1;
+        if (solarArmed && wave == 0 && !digging)
+        {
+            solarArmed = false;
+            multiplier = 2;
+            AddLog($"{prefix}  Güneş paneli: bu dalga parsele iki kat");
+        }
+        bool absorb = false;
+        foreach (var tool in tools)
+        {
+            if (tool.bar.Kind != ToolKind.Recycler || !tool.bar.Ready || !Garden.HasTrashMatch(pieces)) continue;
+            tool.bar.Reset();
+            absorb = true;
+            AddLog($"{prefix}  Geri dönüşüm: eşleşen çöp yutuldu");
+        }
+        var changes = garden.ApplyWave(pieces, multiplier, absorb);
         foreach (var tool in tools) tool.bar.Add(pieces);
         for (int i = 0; i < changes.Length; i++)
         {
@@ -289,6 +413,7 @@ public sealed class GardenController : MonoBehaviour
 
     private void Finish(int moveId, bool spentMove)
     {
+        digging = false;
         if (level.weeds)
         {
             var before = Snapshot();
@@ -340,6 +465,12 @@ public sealed class GardenController : MonoBehaviour
             Refresh();
             int plot = choices.Peek();
             var offer = SeedCards.Offer(level.plants, tuning.cardMode);
+            if (sownPlots.Contains(plot))
+            {
+                // GDD: ata tohumu 4 kart gösterir; açık bitki azsa hepsi.
+                var all = new List<PlantDefinition>(level.plants);
+                offer = all.GetRange(0, Mathf.Min(4, all.Count)).ToArray();
+            }
             ShowChoice(plot, offer.Length > 0 ? offer : level.plants);
         }
         ApplyInputLock();
@@ -348,6 +479,7 @@ public sealed class GardenController : MonoBehaviour
     private void Choose(PlantDefinition plant)
     {
         int plot = choices.Dequeue();
+        sownPlots.Remove(plot);
         garden.Plant(plot, plant);
         AddLog($"Seçim  P{plot + 1} → {plant.displayName} ekildi");
         Refresh();
@@ -535,10 +667,12 @@ public sealed class GardenController : MonoBehaviour
 
         foreach (var (bar, _, fill, back, label) in tools)
         {
-            string name = bar.Kind == ToolKind.Shovel ? "Kürek" : "Hortum";
+            string name = ToolName(bar.Kind);
             fill.anchorMax = new Vector2((float)bar.Fill / bar.Capacity, 1);
-            back.color = bar.Ready ? ToolReadyBack : ToolBack;
-            label.text = bar == targeting ? "Kürek · taş seç"
+            bool armed = bar.Kind == ToolKind.Solar && solarArmed;
+            back.color = bar.Ready || armed ? ToolReadyBack : ToolBack;
+            label.text = bar == targeting ? (bar.Kind == ToolKind.Shovel ? $"{name} · taş seç" : $"{name} · parsel seç")
+                : armed ? "Güneş · 2× bekliyor"
                 : bar.Ready ? $"{name} · hazır" : $"{name}  {bar.Fill}/{bar.Capacity}";
         }
     }

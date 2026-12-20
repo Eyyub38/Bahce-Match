@@ -17,7 +17,7 @@ Editörde ve development build'de sol üstteki **Test** düğmesi paneli açar. 
 - **Hazır tahtalar:** Öğretici açılış, dikey 3 su (P2), yatay 3 su (P1 + P2), T kesişimi, dikey 4 su, satır taşı + bomba zinciri, dikey 3 çöp (P2) ve renk taşı (ışık). Yüklenince oynanacak hamle panelde yazar.
 - **Bölümler:** 1–5. bölümü doğrudan yükleme.
 - **Parseller:** Her parseli boşaltma, bölümde açık bitkilerden birini seçip bir aşamaya koyma, tek tıkla +1 kaynak veya +1 çöp verme, yabani otu bir kademe büyütme ve parselin sütununa satır taşı, bomba veya renk taşı koyma.
-- **Bölüm:** ±5 hamle, +100 puan, karıştırma, yeniden başlatma ve aletleri doldurma.
+- **Bölüm:** ±5 hamle, +100 puan, karıştırma, yeniden başlatma, aletleri doldurma ve iki alet seçip bölümü onlarla yeniden başlatma (aynı bölüm yeniden yüklenince korunur).
 - **Dalga dökümü:** Her dalgada her parsele ne geldiği ve neyin neden boşa gittiği. Panel kapalıyken son üç satır ekranın altında görünür.
 
 Dökümdeki boşa gitme nedenleri: *parsel boş* (tohumdan başka kaynak ekilmemiş parsele gelir), *seçim bekliyor* (tohumu dolmuş, bitkisi seçilmemiş parsel), *ekim için fazla*, *bu aşama istemiyor*, *ihtiyaç zaten dolu* ve *ihtiyaçtan fazla*. Bir aşama dolunca aynı dalgadaki fazlalık yeni aşamaya taşınmaz; sayaç yeni aşamada 0'dan başlar.
@@ -46,6 +46,12 @@ Kartların nasıl sunulacağı game designer ile denenecek. **Assets/Settings/Ga
 
 - **Kürek:** Dokununca "taş seç" moduna geçer; tahtada dokunulan taş kırılır ve kendi parseline kaynak gönderir. Çöp seçilirse yok olur, ödül taşı seçilemez. Düğmeye veya tahta dışına dokunmak modu iptal eder.
 - **Hortum:** Dokununca dört parsele birer su verir.
+- **Ata tohumu** (9 tohum): Dokununca "parsel seç" moduna geçer; seçilen boş parsel hemen bitki seçimine geçer ve açık bitkilerin hepsi (en çok 4) kart olur.
+- **Güneş paneli** (12 ışık): Dokununca "2× bekliyor" olur; sıradaki takasın ilk dalgası (ödül patlaması dahil) parsele iki kat gider, çöp de iki kat siler. Kaskad ve kürek kazısı etkilenmez.
+- **Geri dönüşüm** (15 taş, çöp hariç her renk): Basılmaz. Doluyken eşleşen çöp olan ilk dalgada o dalganın bütün çöpünü yutar, bar sıfırlanır.
+- **Makas** (12 su veya tohum): Dokununca "parsel seç" moduna geçer; seçilen parselin yabani otu sıfırlanır.
+
+Kapasiteler **GameTuning** içinde. Bölümlerdeki varsayılan aletler hâlâ kürek ve hortum; oyuncunun alet seçim ekranı sonraki adım.
 
 ## Çöp
 
