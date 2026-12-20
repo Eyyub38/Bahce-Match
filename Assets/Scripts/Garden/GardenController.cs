@@ -275,7 +275,7 @@ public sealed class GardenController : MonoBehaviour
 
         if (menuButton && RectTransformUtility.RectangleContainsScreenPoint(menuButton, pointer.position.ReadValue(), turn.canvas.worldCamera))
         {
-            Emit(GameMoment.Tap);
+            AudioDirector.PlayDetached(audioLibrary, GameMoment.Tap);
             MainMenu.OpenLevels();
             return;
         }
@@ -290,7 +290,7 @@ public sealed class GardenController : MonoBehaviour
         if (result)
         {
             if (Time.unscaledTime - resultShownAt < ResultTapDelay) return;
-            Emit(GameMoment.Tap);
+            AudioDirector.PlayDetached(audioLibrary, GameMoment.Tap);
             // Kazanınca sonraki bölüm (sonuncudan sonra bölüm seçimi), kaybedince aynı bölüm.
             bool won = session.Outcome == LevelOutcome.Won;
             if (won && levelIndex == levels.Length - 1) MainMenu.OpenLevels();

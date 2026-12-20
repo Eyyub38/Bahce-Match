@@ -73,21 +73,6 @@ public sealed class MainMenu : MonoBehaviour
         if (cam) cam.orthographicSize = Mathf.Max(6.85f, 4.55f / cam.aspect);
     }
 
-    private AudioSource tapSource;
-
-    // Bölüme geçerken sahne değişse de dokunuş sesi kesilmesin diye kaynak sahneler arası yaşar.
-    private AudioSource TapSource()
-    {
-        if (tapSource) return tapSource;
-        AudioDirector.EnsureListener();
-        var go = new GameObject("MenuTap", typeof(AudioSource));
-        DontDestroyOnLoad(go);
-        Destroy(go, 2f);
-        tapSource = go.GetComponent<AudioSource>();
-        tapSource.playOnAwake = false;
-        return tapSource;
-    }
-
     private void Update()
     {
         var pointer = Pointer.current;
@@ -96,7 +81,7 @@ public sealed class MainMenu : MonoBehaviour
         foreach (var (rect, action) in buttons)
         {
             if (!RectTransformUtility.RectangleContainsScreenPoint(rect, position, canvas.worldCamera)) continue;
-            AudioDirector.PlayOnce(game ? game.Audio : null, TapSource(), GameMoment.Tap);
+            AudioDirector.PlayDetached(game ? game.Audio : null, GameMoment.Tap);
             action();
             return;
         }

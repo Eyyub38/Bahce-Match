@@ -76,12 +76,20 @@ public sealed class AudioDirector : MonoBehaviour
         next = (next + 1) % pool.Length;
     }
 
-    // Menü gibi yöneticisi olmayan yerler için tek seferlik çalma.
-    internal static void PlayOnce(AudioLibrary library, AudioSource source, GameMoment moment)
+    // Sahne değiştiren dokunuşlar (menü, sonraki bölüm) için: kaynak sahneler arası yaşar,
+    // klip bitince kendini siler; sahne aynı karede kapansa da ses kesilmez.
+    internal static void PlayDetached(AudioLibrary library, GameMoment moment)
     {
-        if (!library || !source) return;
+        if (!library) return;
         var clip = library.Pick(moment);
-        if (clip) source.PlayOneShot(clip, library.master * library.effects);
+        if (!clip) return;
+        EnsureListener();
+        var go = new GameObject("Sound " + moment, typeof(AudioSource));
+        DontDestroyOnLoad(go);
+        var source = go.GetComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.PlayOneShot(clip, library.master * library.effects);
+        Destroy(go, clip.length + 0.1f);
     }
 
     // Kamerada dinleyici yoksa ekle; yoksa hiçbir ses duyulmaz.
