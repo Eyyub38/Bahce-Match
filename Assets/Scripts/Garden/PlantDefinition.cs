@@ -32,4 +32,6 @@ public sealed class PlantDefinition : ScriptableObject
     public PlantStage[] stages;
     [Tooltip("Hasatta tahtaya düşen ödül taşı. Empty: ödül yok.")]
     public Piece harvestReward;
+    [Tooltip("Hasatta kazanılan puan.")]
+    [Min(0)] public int score;
 }
