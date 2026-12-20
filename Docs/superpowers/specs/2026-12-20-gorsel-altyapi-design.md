@@ -8,7 +8,7 @@
 
 | Konu | Karar |
 | --- | --- |
-| Uçuş | Bir dalgada parsele giden her taşın hücresinden, o sütunun parseline kaynak renginde küçük bir damla uçar (~0.4 sn, kavisli, hafif sıralı). Renkli çizgi kendi renginde; parsele giden (patlamayla kırılmamış, yutulmamış) çöp gri uçar. |
+| Uçuş | Bir dalgada parselin kullandığı her taşın hücresinden (işe yaramayan taş uçmaz, yerinde yok olur), o sütunun parseline kaynak renginde küçük bir damla uçar (~0.4 sn, kavisli, hafif sıralı). Renkli çizgi kendi renginde; parsele giden (patlamayla kırılmamış, yutulmamış) çöp gri uçar. |
 | Kural hemen | Bahçe kuralı kaynağı hemen ekler: hasat, puan, hedef, hamle sonu gecikmez. |
 | Parsel yazısı | Parsele uçuş varken yazısı eski hâlinde bekler; son damla varınca güncellenir ve kart küçük bir pop yapar. Hortum, ata tohumu, test paneli uçmaz, hemen yazar. Bölüm bitince bekleyen yazılar hemen güncellenir. |
 | Dinleme | Uçuş bileşeni GardenController'ın dalga olayını dinler; kurallar görselden habersiz. |

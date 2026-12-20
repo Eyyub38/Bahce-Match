@@ -610,7 +610,14 @@ public sealed class GardenController : MonoBehaviour
         // Kural hemen işledi; parsel yazısı damlalar inene kadar eski hâlinde bekler.
         if (flights)
         {
-            var route = Flights.Route(pieces, absorb);
+            // Yalnız parselin kullandığı taşlar uçar; gerisi kırıldığı yerde yok olur.
+            var wanted = new int[Garden.PlotCount, 5];
+            for (int i = 0; i < Garden.PlotCount; i++)
+            {
+                wanted[i, 0] = garden[i].Removed.Count;
+                for (int kind = 1; kind < 5; kind++) wanted[i, kind] = garden[i].Used((Piece)kind);
+            }
+            var route = Flights.Route(pieces, absorb, wanted, multiplier);
             foreach (var flight in route) plotLag.Launch(flight.plot);
             flights.Launch(route);
         }

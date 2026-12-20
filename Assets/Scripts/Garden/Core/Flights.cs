@@ -5,8 +5,14 @@ using UnityEngine;
 // kendi renginde; çöp yalnız patlamayla kırılmadıysa ve yutulmadıysa).
 public static class Flights
 {
-    public static List<(Vector2Int cell, int plot, Piece color)> Route(IReadOnlyList<ClearedPiece> pieces, bool absorbTrash)
+    public static List<(Vector2Int cell, int plot, Piece color)> Route(IReadOnlyList<ClearedPiece> pieces, bool absorbTrash) =>
+        Route(pieces, absorbTrash, null, 1);
+
+    // wanted [parsel, tür]: parselin gerçekten kullandığı miktar (tür 0: çöpün sildiği ikon sayısı).
+    // Parselin işine yaramayan taş uçmaz, kırıldığı yerde yok olur. Her taş multiplier birim götürür.
+    public static List<(Vector2Int cell, int plot, Piece color)> Route(IReadOnlyList<ClearedPiece> pieces, bool absorbTrash, int[,] wanted, int multiplier)
     {
+        var left = wanted == null ? null : (int[,])wanted.Clone();
         var route = new List<(Vector2Int, int, Piece)>();
         foreach (var piece in pieces)
         {
@@ -21,7 +27,14 @@ public static class Flights
                 color = piece.Kind.MatchColor();
                 if (color < Piece.Water) continue;
             }
-            route.Add((piece.Cell, Garden.PlotOf(piece.Cell), color));
+            int plot = Garden.PlotOf(piece.Cell);
+            if (left != null)
+            {
+                int kind = color == Piece.Trash ? 0 : (int)color;
+                if (left[plot, kind] <= 0) continue;
+                left[plot, kind] -= Mathf.Max(1, multiplier);
+            }
+            route.Add((piece.Cell, plot, color));
         }
         return route;
     }

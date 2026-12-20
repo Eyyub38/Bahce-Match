@@ -65,7 +65,7 @@ Ayçiçeği hasadı **satır taşı**, domates hasadı **bomba**, kabak hasadı 
 
 ## Kaynak uçuşu ve görsel yuvaları
 
-Eşleşen taşlar kırılınca parsele giden her taştan, kaynağın renginde bir damla o sütunun parseline uçar (çöp gri). Bahçe kuralı kaynağı hemen ekler; hasat, puan ve hamle sonu gecikmez. Parsel yazısı son damla inene kadar eski hâlinde bekler, inince güncellenir ve yazı küçük bir zıplama yapar. Hortum, ata tohumu ve test paneli uçmaz. Bölüm bitince bekleyen yazılar hemen güncellenir ([FlightDirector](../Assets/Scripts/Garden/FlightDirector.cs)).
+Eşleşen taşlar kırılınca parselin gerçekten kullandığı her taştan, kaynağın renginde bir damla o sütunun parseline uçar (bir ikon silen çöp gri). Parselin işine yaramayan taş (ihtiyacı dolmuş kaynak, boş parsele tohum dışı kaynak, seçim bekleyen parsele her şey) uçmaz, kırıldığı yerde yok olur. Bahçe kuralı kaynağı hemen ekler; hasat, puan ve hamle sonu gecikmez. Parsel yazısı son damla inene kadar eski hâlinde bekler, inince güncellenir ve yazı küçük bir zıplama yapar. Hortum, ata tohumu ve test paneli uçmaz. Bölüm bitince bekleyen yazılar hemen güncellenir ([FlightDirector](../Assets/Scripts/Garden/FlightDirector.cs)).
 
 Çizimler geldiğinde kod değişmeden yerine oturur; yuva boşken bugünkü yazılı görünüm kalır:
 
