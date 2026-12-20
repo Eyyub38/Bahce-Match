@@ -22,4 +22,8 @@ public sealed class LevelDefinition : ScriptableObject
     public ToolKind[] tools;
     [Tooltip("Beslenmeyen bitkinin yanında yabani ot büyür ve sınırda bitkiyi kurutur.")]
     public bool weeds;
+    [Tooltip("Ulaşılması gereken puan. 0: puan hedefi yok.")]
+    [Min(0)] public int targetScore;
+    [Tooltip("Bölümün hamlesi. 0: GameTuning'deki değer.")]
+    [Min(0)] public int moves;
 }

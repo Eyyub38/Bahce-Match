@@ -15,6 +15,9 @@ public sealed class GameTuning : ScriptableObject
     [Min(1)] public int hoseCapacity = 12;
     [Tooltip("Yabani ot bu kademeye ulaşınca bitki kurur.")]
     [Min(2)] public int weedLimit = 5;
+    [Header("Yıldızlar • kazanınca kalan hamle")]
+    [Min(0)] public int twoStarMoves = 5;
+    [Min(0)] public int threeStarMoves = 10;
 }
 
 public enum CardMode

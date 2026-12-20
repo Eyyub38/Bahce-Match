@@ -15,16 +15,18 @@ Unity'de [BoardDemo sahnesini](../Assets/Scenes/BoardDemo.unity) açıp Play'e b
 Editörde ve development build'de sol üstteki **Test** düğmesi paneli açar. Panel açıkken tahta girdisi kapalıdır; kapatınca oynamaya devam edilir. Normal build'de panel yoktur.
 
 - **Hazır tahtalar:** Öğretici açılış, dikey 3 su (P2), yatay 3 su (P1 + P2), T kesişimi, dikey 4 su, satır taşı + bomba zinciri, dikey 3 çöp (P2) ve renk taşı (ışık). Yüklenince oynanacak hamle panelde yazar.
-- **Bölümler:** 1–4. bölümü doğrudan yükleme.
+- **Bölümler:** 1–5. bölümü doğrudan yükleme.
 - **Parseller:** Her parseli boşaltma, bölümde açık bitkilerden birini seçip bir aşamaya koyma, tek tıkla +1 kaynak veya +1 çöp verme, yabani otu bir kademe büyütme ve parselin sütununa satır taşı, bomba veya renk taşı koyma.
-- **Bölüm:** ±5 hamle, karıştırma, yeniden başlatma ve aletleri doldurma.
+- **Bölüm:** ±5 hamle, +100 puan, karıştırma, yeniden başlatma ve aletleri doldurma.
 - **Dalga dökümü:** Her dalgada her parsele ne geldiği ve neyin neden boşa gittiği. Panel kapalıyken son üç satır ekranın altında görünür.
 
 Dökümdeki boşa gitme nedenleri: *parsel boş* (tohumdan başka kaynak ekilmemiş parsele gelir), *seçim bekliyor* (tohumu dolmuş, bitkisi seçilmemiş parsel), *ekim için fazla*, *bu aşama istemiyor*, *ihtiyaç zaten dolu* ve *ihtiyaçtan fazla*. Bir aşama dolunca aynı dalgadaki fazlalık yeni aşamaya taşınmaz; sayaç yeni aşamada 0'dan başlar.
 
 ## Bölümler ve tohum kartları
 
-Dört bölüm [Assets/Garden](../Assets/Garden) içindeki `Level01`–`Level04` varlıklarında tanımlı. Her bölüm açık bitkileri, hasat hedeflerini, taş dağılımını ve öğretici açılışı belirler. 1. bölüm yalnız marulla öğretici açılıştan başlar, hedefi 3 marul. 2. bölümde marul ve ayçiçeği açık, hedef 2 ayçiçeği; ışık daha sık düşer. 3. bölümde domates de açılır, hedef 2 domates ve 1 ayçiçeği. 4. bölümde kabak açılır, hedef 1 kabak; çöp %20, gübre daha sık. Kazanınca ekrana dokunmak sonraki bölümü, kaybedince aynı bölümü açar. 4. bölümden sonra oyun 1. bölüme döner.
+Beş bölüm [Assets/Garden](../Assets/Garden) içindeki `Level01`–`Level05` varlıklarında tanımlı. Her bölüm açık bitkileri, hasat hedeflerini, taş dağılımını ve öğretici açılışı belirler. 1. bölüm yalnız marulla öğretici açılıştan başlar, hedefi 3 marul. 2. bölümde marul ve ayçiçeği açık, hedef 2 ayçiçeği; ışık daha sık düşer. 3. bölümde domates de açılır, hedef 2 domates ve 1 ayçiçeği. 4. bölümde kabak açılır, hedef 1 kabak; çöp %20, gübre daha sık. 5. bölümde hepsi açık, hedef 600 puan, 30 hamle, çöp %25. Kazanınca ekrana dokunmak sonraki bölümü, kaybedince aynı bölümü açar. 5. bölümden sonra oyun 1. bölüme döner.
+
+**Puan ve yıldız:** Puanı yalnız hasat verir; değeri **PlantDefinition → Score** alanında (marul 40, ayçiçeği 100, domates 100, kabak 250). Bölümün **Target Score** alanı puan hedefi koyar (0: yok); **Moves** alanı hamleyi değiştirir (0: GameTuning'deki 25). Puan hedefli bölümde rozette "Puan 340/600" görünür; her bölümde sonuç panelinde ve dökümdeki hasat satırında yazar. Kazanınca 1 yıldız; kalan hamle 5 veya fazlaysa 2, 10 veya fazlaysa 3 yıldız (**GameTuning → Two/Three Star Moves**). Değerler deneme amaçlı; game designer ile netleşecek.
 
 Boş parsele 3 tohum gelince parsel bitki seçimini bekler. Hamle bitince tahtanın ortasında kartlar açılır; seçim hamle saymaz ve bitene kadar tahta kilitlidir. Aynı hamlede birden çok parsel dolarsa kartlar sırayla sorulur. Bölüm bu hamlede biterse kart açılmaz. Seçim beklerken parsele gelen kaynaklar boşa gider.
 
@@ -36,18 +38,18 @@ Kartların nasıl sunulacağı game designer ile denenecek. **Assets/Settings/Ga
 
 ## Yabani ot
 
-3. ve 4. bölümde (bölüm varlığındaki **Weeds** ayarı) bir hamlede bitkiye işe yarar kaynak gitmezse yanındaki ot bir kademe büyür ve kartın köşesinde "Ot 3/5" görünür; 3. kademeden itibaren kırmızıdır. 5. kademede (**GameTuning → Weed Limit**) bitki hangi aşamada olursa olsun kurur ve parsel boşalır. Bitkinin istemediği ya da ihtiyacı dolmuş kaynak, çöp ve aletler otu büyütmez; kürek veya hortumla gelen işe yarar kaynak otu sıfırlar. Bitki ekildiği hamlede ot büyümez.
+3.–5. bölümde (bölüm varlığındaki **Weeds** ayarı) bir hamlede bitkiye işe yarar kaynak gitmezse yanındaki ot bir kademe büyür ve kartın köşesinde "Ot 3/5" görünür; 3. kademeden itibaren kırmızıdır. 5. kademede (**GameTuning → Weed Limit**) bitki hangi aşamada olursa olsun kurur ve parsel boşalır. Bitkinin istemediği ya da ihtiyacı dolmuş kaynak, çöp ve aletler otu büyütmez; kürek veya hortumla gelen işe yarar kaynak otu sıfırlar. Bitki ekildiği hamlede ot büyümez.
 
 ## Aletler
 
-3. ve 4. bölümde bahçe kartları ile tahta arasındaki şeritte **Kürek** ve **Hortum** düğmeleri var. Hangi bölümde hangi aletin olduğu bölüm varlığındaki **Tools** listesinde; barların kapasitesi **GameTuning** içinde (kürek 9, hortum 12). Barlar tahtada kırılan taş sayısıyla dolar: kürek gübreyle, hortum suyla. Kaskad, patlama ve kürekle kırılan taşlar da sayılır; çöp saymaz. Dolu alet turuncuya döner. Aletler hamle harcamaz ve yalnız tahta durgunken kullanılır.
+3.–5. bölümde bahçe kartları ile tahta arasındaki şeritte **Kürek** ve **Hortum** düğmeleri var. Hangi bölümde hangi aletin olduğu bölüm varlığındaki **Tools** listesinde; barların kapasitesi **GameTuning** içinde (kürek 9, hortum 12). Barlar tahtada kırılan taş sayısıyla dolar: kürek gübreyle, hortum suyla. Kaskad, patlama ve kürekle kırılan taşlar da sayılır; çöp saymaz. Dolu alet turuncuya döner. Aletler hamle harcamaz ve yalnız tahta durgunken kullanılır.
 
 - **Kürek:** Dokununca "taş seç" moduna geçer; tahtada dokunulan taş kırılır ve kendi parseline kaynak gönderir. Çöp seçilirse yok olur, ödül taşı seçilemez. Düğmeye veya tahta dışına dokunmak modu iptal eder.
 - **Hortum:** Dokununca dört parsele birer su verir.
 
 ## Çöp
 
-Çöp beşinci taş türüdür ve diğerleri gibi eşleşir. Eşleşen her çöp, sütununun parselindeki bitkinin o aşamada en son dolan ihtiyaç ikonunu siler; bitki önceki aşamaya dönmez. Aynı dalgada önce kaynaklar, sonra çöp işlenir. Boş veya seçim bekleyen parselde çöp etkisizdir. Bombayla kırılan çöp parsele gitmez. İpucu, başka hamle varken çöp eşleşmesi göstermez. Çöp oranı bölümün taş dağılımındaki **Trash** ağırlığıdır: 1. bölüm %0, 2. bölüm %10, 3. bölüm %15, 4. bölüm %20. Dökümde "çöp +3 (1 kaynak silindi: ışık; 2 etkisiz)" gibi satırlar görünür.
+Çöp beşinci taş türüdür ve diğerleri gibi eşleşir. Eşleşen her çöp, sütununun parselindeki bitkinin o aşamada en son dolan ihtiyaç ikonunu siler; bitki önceki aşamaya dönmez. Aynı dalgada önce kaynaklar, sonra çöp işlenir. Boş veya seçim bekleyen parselde çöp etkisizdir. Bombayla kırılan çöp parsele gitmez. İpucu, başka hamle varken çöp eşleşmesi göstermez. Çöp oranı bölümün taş dağılımındaki **Trash** ağırlığıdır: 1. bölüm %0, 2. bölüm %10, 3. bölüm %15, 4. bölüm %20, 5. bölüm %25. Dökümde "çöp +3 (1 kaynak silindi: ışık; 2 etkisiz)" gibi satırlar görünür.
 
 ## Hasat taşları
 

@@ -79,7 +79,7 @@ public sealed class GardenController : MonoBehaviour
         // Kart çıkmayacaksa (A modunda tek bitki) tohum dolunca bitki doğrudan ekilir.
         bool choose = SeedCards.Offer(level.plants, tuning.cardMode).Length > 0;
         garden = new Garden(tuning.seedsToPlant, choose ? null : level.plants[0]);
-        session = new LevelSession(tuning.movesPerLevel, level.goals);
+        session = new LevelSession(level.moves > 0 ? level.moves : tuning.movesPerLevel, level.goals, level.targetScore);
         var kinds = level.tools ?? new ToolKind[0];
         for (int i = 0; i < kinds.Length; i++)
         {
@@ -316,7 +316,9 @@ public sealed class GardenController : MonoBehaviour
             : last ? "Bahçe tamam!" : "Kazandın!";
         string hint = outcome == LevelOutcome.Lost ? "Tekrar denemek için dokun"
             : last ? "Baştan başlamak için dokun" : "Sonraki bölüm için dokun";
-        ShowResult($"Bölüm {levelIndex + 1}", title, hint);
+        int stars = session.Stars(tuning.twoStarMoves, tuning.threeStarMoves);
+        string starLine = outcome == LevelOutcome.Won ? new string('★', stars) + new string('☆', 3 - stars) : "";
+        ShowResult($"Bölüm {levelIndex + 1} · Puan {session.Score}", title, starLine, hint);
     }
 
     // Hamle bitince tohumu dolan parseller sırayla kart ister.
@@ -434,6 +436,15 @@ public sealed class GardenController : MonoBehaviour
         Refresh();
     }
 
+    // Test paneli: hamle harcamadan puan ekle; puan hedefi tamamlanırsa bölüm biter.
+    internal void AddScore(int points)
+    {
+        session.AddScore(points);
+        AddLog($"Test  +{points} puan → {session.Score}");
+        if (!board.IsBusy) Conclude(session.EndMove(false));
+        else Refresh();
+    }
+
     private void Report(string prefix, int plot, (PlantDefinition plant, int stage, bool awaiting) before, PlotChange change)
     {
         var p = garden[plot];
@@ -456,7 +467,7 @@ public sealed class GardenController : MonoBehaviour
         {
             PlotChange.Planted => $" → {p.Plant.displayName} ekildi",
             PlotChange.Grew => $" → {p.Plant.stages[p.StageIndex].name} aşamasına geçti",
-            PlotChange.Harvested => " → hasat edildi",
+            PlotChange.Harvested => $" → hasat edildi (+{before.plant.score} puan)",
             PlotChange.AwaitingChoice => " → tohum doldu, bitki seçimi bekliyor",
             _ => ""
         };
@@ -501,7 +512,9 @@ public sealed class GardenController : MonoBehaviour
         var goals = new List<string>();
         foreach (var goal in level.goals)
             goals.Add($"{goal.plant.displayName} {session.Harvested(goal.plant)}/{goal.count}");
+        if (level.targetScore > 0) goals.Add($"Puan {session.Score}/{level.targetScore}");
         // Rozet dar (220 birim): bölüm ve hamle üstte, hedefler altta; iki hedefte yazı küçülür.
+        // Arka plandaki rozet iki satırlık; puan yalnız puan hedefi varsa burada, yoksa sonuç panelinde ve dökümde.
         int goalSize = goals.Count > 1 ? 15 : 18;
         turn.text = $"<size=22>Bölüm {levelIndex + 1} · Hamle {session.MovesLeft}</size>\n" +
                     $"<size={goalSize}>{string.Join("  ", goals)}</size>";
@@ -603,13 +616,14 @@ public sealed class GardenController : MonoBehaviour
         tools.Add((bar, button, fill, go.GetComponent<Image>(), label));
     }
 
-    private void ShowResult(string header, string title, string hint)
+    private void ShowResult(string header, string title, string stars, string hint)
     {
         var panel = CreatePanel("Result", new Vector2(760, 460));
         result = panel.gameObject;
         resultShownAt = Time.unscaledTime;
         AddText(panel, header, 32, new Vector2(0, 170), 60, Color.white);
-        AddText(panel, title, 64, new Vector2(0, 40), 200, Color.white);
+        AddText(panel, title, 64, new Vector2(0, 60), 120, Color.white);
+        AddText(panel, stars, 60, new Vector2(0, -50), 80, new Color(1f, 0.82f, 0.25f));
         AddText(panel, hint, 34, new Vector2(0, -160), 80, Color.white);
     }
 

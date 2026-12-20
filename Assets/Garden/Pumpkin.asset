@@ -35,3 +35,4 @@ MonoBehaviour:
     - kind: 3
       amount: 2
   harvestReward: 8
+  score: 250

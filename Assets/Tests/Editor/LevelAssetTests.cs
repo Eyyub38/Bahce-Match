@@ -7,7 +7,7 @@ public class LevelAssetTests
     private static T Load<T>(string path) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(path);
 
     private static void AssertLevel(string path, string[] plants, (string plant, int count)[] goals,
-        int[] weights, bool tutorial, ToolKind[] tools = null, bool weeds = false)
+        int[] weights, bool tutorial, ToolKind[] tools = null, bool weeds = false, int targetScore = 0, int moves = 0)
     {
         var level = Load<LevelDefinition>(path);
         Assert.IsNotNull(level, path);
@@ -18,6 +18,8 @@ public class LevelAssetTests
         Assert.AreEqual(tutorial, level.tutorialOpening, path);
         CollectionAssert.AreEqual(tools ?? new ToolKind[0], level.tools ?? new ToolKind[0], path);
         Assert.AreEqual(weeds, level.weeds, path);
+        Assert.AreEqual(targetScore, level.targetScore, path);
+        Assert.AreEqual(moves, level.moves, path);
     }
 
     [Test]
@@ -31,6 +33,18 @@ public class LevelAssetTests
             new[] { ("Domates", 2), ("Ayçiçeği", 1) }, new[] { 21, 26, 17, 21, 15 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true);
         AssertLevel("Assets/Garden/Level04.asset", new[] { "Marul", "Ayçiçeği", "Domates", "Kabak" },
             new[] { ("Kabak", 1) }, new[] { 20, 20, 22, 18, 20 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true);
+        AssertLevel("Assets/Garden/Level05.asset", new[] { "Marul", "Ayçiçeği", "Domates", "Kabak" },
+            new (string, int)[0], new[] { 19, 19, 19, 18, 25 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true, 600, 30);
+    }
+
+    [Test]
+    public void PlantScoresMatchTheDesign()
+    {
+        int Score(string name) => Load<PlantDefinition>($"Assets/Garden/{name}.asset").score;
+        Assert.AreEqual(40, Score("Lettuce"));
+        Assert.AreEqual(100, Score("Sunflower"));
+        Assert.AreEqual(100, Score("Tomato"));
+        Assert.AreEqual(250, Score("Pumpkin"));
     }
 
     [Test]
@@ -53,6 +67,6 @@ public class LevelAssetTests
         var levels = (LevelDefinition[])typeof(GardenController)
             .GetField("levels", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
             .GetValue(prefab.GetComponentInChildren<GardenController>(true));
-        CollectionAssert.AreEqual(new[] { "Level01", "Level02", "Level03", "Level04" }, levels.Select(l => l.name));
+        CollectionAssert.AreEqual(new[] { "Level01", "Level02", "Level03", "Level04", "Level05" }, levels.Select(l => l.name));
     }
 }

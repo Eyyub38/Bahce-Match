@@ -147,6 +147,7 @@ public sealed class GardenTestPanel : MonoBehaviour
         GUILayout.BeginHorizontal();
         if (Button("−5 hamle")) garden.AddMoves(-5);
         if (Button("+5 hamle")) garden.AddMoves(5);
+        if (Button("+100 puan")) garden.AddScore(100);
         GUILayout.EndHorizontal();
         GUILayout.BeginHorizontal();
         if (Button("Karıştır") && !board.Shuffle()) status = "Karıştırılamadı (tahta meşgul olabilir).";

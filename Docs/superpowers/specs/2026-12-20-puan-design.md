@@ -15,7 +15,7 @@
 | Konu | Karar |
 | --- | --- |
 | Bitki puanı | PlantDefinition → Score: marul 40, ayçiçeği 100, domates 100, kabak 250. |
-| Gösterim | Rozette her bölümde puan; puan hedefi varsa "Puan 340/600". |
+| Gösterim | Puan hedefli bölümde rozette "Puan 340/600"; her bölümde sonuç panelinde ve dökümdeki hasat satırında. (Rozet görseli iki satırlık; üçüncü satır sığmadı.) |
 | Puan hedefi | LevelDefinition → Target Score (0: yok). Hasat hedefleriyle birlikte gerekir. |
 | Hamle | LevelDefinition → Moves (0: GameTuning'deki 25). 5. bölüm 30. |
 | Yıldız | Kazanınca 1; kalan hamle ≥ 5 ise 2, ≥ 10 ise 3. Eşikler GameTuning'de. Sonuç panelinde görünür. |
