@@ -657,6 +657,7 @@ public sealed class GardenController : MonoBehaviour
     {
         Piece.RowBlast => "satır taşı",
         Piece.Bomb => "bomba",
+        Piece.ColumnBlast => "sütun taşı",
         _ => "renk taşı"
     };
 

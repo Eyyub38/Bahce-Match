@@ -20,8 +20,28 @@ public class ScenarioBoardTests
         new[] { C(2, 0), C(2, 1), C(2, 2) },
         // Renk taşı (3, 3)'e iner; takas ettiği ışık rengindeki bütün taşlar kırılır.
         Enumerable.Range(0, 64).Select(i => C(i % 8, i / 8))
-            .Where(c => (c.x + c.y) % 3 == 0 && c != C(3, 3)).Append(C(3, 4)).Append(C(3, 3)).ToArray()
+            .Where(c => (c.x + c.y) % 3 == 0 && c != C(3, 3)).Append(C(3, 4)).Append(C(3, 3)).ToArray(),
+        new[] { C(1, 1), C(2, 1), C(3, 1), C(4, 1) },
+        new[] { C(1, 5), C(2, 5), C(3, 5), C(4, 5), C(5, 5) }
     };
+
+    [Test]
+    public void LongMatchScenariosLeaveSpecialsWhereTheMoveLands()
+    {
+        (int index, Vector2Int cell, Piece kind)[] expected =
+        {
+            (4, C(6, 2), Piece.ColumnBlast),
+            (8, C(3, 1), Piece.RowBlast),
+            (9, C(3, 5), Piece.ColorBlast)
+        };
+        foreach (var (index, cell, kind) in expected)
+        {
+            var board = ScenarioBoards.Create(index);
+            var (from, to) = ScenarioBoards.Move(index);
+            board.Swap(from, to);
+            CollectionAssert.AreEqual(new[] { (cell, kind) }, MatchFinder.FindSpecials(board, new[] { from, to }), ScenarioBoards.Names[index]);
+        }
+    }
 
     [Test]
     public void EveryScenarioIsStableAndItsMoveClearsTheExpectedWater()

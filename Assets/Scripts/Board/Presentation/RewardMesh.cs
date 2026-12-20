@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Model gelene kadar ödül taşlarının ve çöpün geçici görünümü: renkli yuvarlak taban ve üstünde işaret.
-// Satır taşı: yatay çift ok. Bomba: sekiz köşeli yıldız. Çöp: gri taban, koyu çarpı. Renk taşı: mor taban, beyaz halka.
+// Satır taşı: yatay çift ok. Sütun taşı: dikey çift ok. Bomba: sekiz köşeli yıldız. Çöp: gri taban, koyu çarpı. Renk taşı: mor taban, beyaz halka.
 public static class RewardMesh
 {
     private static readonly Dictionary<Piece, Mesh> Cache = new Dictionary<Piece, Mesh>();
@@ -21,7 +21,8 @@ public static class RewardMesh
         var colors = new List<Color32>();
         var triangles = new List<int>();
 
-        bool row = kind == Piece.RowBlast;
+        bool column = kind == Piece.ColumnBlast;
+        bool row = kind == Piece.RowBlast || column;
         bool trash = kind == Piece.Trash;
         bool color = kind == Piece.ColorBlast;
         Color32 rim = color ? new Color32(0x3e, 0x1a, 0x5c, 255) : trash ? new Color32(0x5e, 0x5e, 0x5e, 255) : row ? new Color32(0x8a, 0x2c, 0x12, 255) : new Color32(0x1e, 0x1e, 0x2a, 255);
@@ -48,6 +49,7 @@ public static class RewardMesh
         }
         else if (row)
         {
+            int arrowStart = vertices.Count;
             const float z = -0.04f;
             Fan(vertices, colors, triangles, new[]
             {
@@ -59,6 +61,10 @@ public static class RewardMesh
                 {
                     new Vector3(side * 0.3f, 0, z), new Vector3(side * 0.15f, 0.14f, z), new Vector3(side * 0.15f, -0.14f, z)
                 }, mark);
+            // Sütun taşı: aynı ok dikey.
+            if (column)
+                for (int i = arrowStart; i < vertices.Count; i++)
+                    vertices[i] = new Vector3(-vertices[i].y, vertices[i].x, vertices[i].z);
         }
         else
         {

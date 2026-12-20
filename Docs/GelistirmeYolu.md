@@ -63,6 +63,10 @@ Kapasiteler **GameTuning** içinde.
 
 Ayçiçeği hasadı **satır taşı**, domates hasadı **bomba**, kabak hasadı **renk taşı** bırakır; marulun ödülü yok. Ödül, hasat edilen parselin o dalgada taş kırılan sütununun en üstünden iner (ikisinde de kırıldıysa rastgele biri). Ödül taşının rengi yoktur, eşleşmeye girmez ve karıştırmada yerinde kalır. Herhangi bir komşusuyla takas edilince gittiği hücrede patlar ve bir hamle harcanır. Satır taşı bulunduğu satırı, bomba çevresindeki 3×3 alanı kırar. Renk taşı takas edildiği komşunun rengindeki bütün taşları kırar; çöple takas edilirse bütün çöpler yok olur. Başka bir patlamayla ya da başka bir ödül taşıyla tetiklenirse tahtada en bol kaynak rengini siler. Patlamaya giren ödül taşları da patlar. Kırılan her renkli taş kendi sütununun parseline kaynak gönderir. 3D modeller gelene kadar ödül taşları kodla çizilir ([RewardMesh](../Assets/Scripts/Board/Presentation/RewardMesh.cs)). Bitkinin ödülü **PlantDefinition → Harvest Reward** alanında.
 
+## Özel taşlar
+
+Düz 4'lü eşleşme bir çizgi taşı bırakır: yatay 4'lü **satır taşı**, dikey 4'lü bulunduğu sütunu kıran **sütun taşı** (dikey ok). Düz 5'li ve daha uzun eşleşme **renk taşı** bırakır. T ve L şekilleri ile çöp eşleşmeleri özel taş bırakmaz. Özel taş takasta oyuncunun oynattığı hücreye, kaskadda dizinin en alt ya da en sol hücresine konur; dizinin bütün taşları kaynağını parsele gönderir. Özel taşlar hasat taşlarıyla aynı kurallarla patlar. Test panelinde **Dikey 4 su**, **Yatay 4 su** ve **Yatay 5 su** senaryoları var.
+
 ## Hareketli ipucu
 
 [İlk ipucunu izle](BoardHint.mp4). Açılışta üç su taşı birlikte parlar. Kaydırılacak su, okun gösterdiği yöne hafifçe yaklaşır. Ortadaki gübre bu eşleşmeye girmediği için yerinde kalır.

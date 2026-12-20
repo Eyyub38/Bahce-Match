@@ -171,20 +171,28 @@ public sealed class Board : MonoBehaviour
         if (state[from].IsReward()) triggers.Add((from, state[to]));
         if (state[to].IsReward()) triggers.Add((to, state[from]));
         matches = Blast.Merge(matches, Blast.Resolve(state, triggers));
-        yield return ResolveWaves(matches, true);
+        yield return ResolveWaves(matches, true, new[] { from, to });
     }
 
     // İlk dalgadan başlayıp kaskad bitene kadar kır, düşür, doldur; sonunda hamleyi bildir.
-    private IEnumerator ResolveWaves(List<ClearedPiece> matches, bool spentMove)
+    // preferred: takasın oynattığı hücreler; ilk dalgadaki özel taş oraya konur.
+    private IEnumerator ResolveWaves(List<ClearedPiece> matches, bool spentMove, Vector2Int[] preferred = null)
     {
         int wave = 0;
         while (matches.Count > 0 && wave < MaxWavesPerMove)
         {
+            // 4'lü ve 5'li diziler temizlenmeden okunur; özel taş temizlikten sonra yerine konur.
+            var specials = MatchFinder.FindSpecials(state, wave == 0 ? preferred : null);
             foreach (var piece in matches)
                 state[piece.Cell] = Piece.Empty;
 
             PiecesCleared?.Invoke(moveId, wave, matches.AsReadOnly());
             yield return view.Clear(matches);
+            foreach (var (cell, kind) in specials)
+            {
+                state[cell] = kind;
+                view.Place(cell, kind);
+            }
             var falls = resolver.CollapseAndFill(state, pendingRewards);
             yield return view.Fall(state, falls);
             matches = MatchFinder.Find(state);

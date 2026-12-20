@@ -41,7 +41,7 @@ public sealed class BoardView : MonoBehaviour
             Piece.Light => lightPiece,
             Piece.Fertilizer => fertilizer,
             Piece.Seed => seed,
-            Piece.RowBlast or Piece.Bomb or Piece.Trash or Piece.ColorBlast => null,
+            Piece.RowBlast or Piece.Bomb or Piece.Trash or Piece.ColorBlast or Piece.ColumnBlast => null,
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
         Transform tile = prefab ? Instantiate(prefab, transform) : CreateReward(kind);
@@ -81,6 +81,13 @@ public sealed class BoardView : MonoBehaviour
         });
         tiles[a.x, a.y] = second;
         tiles[b.x, b.y] = first;
+    }
+
+    // Temizlenen hücreye özel taşı koy (4'lü ve 5'li eşleşme).
+    public void Place(Vector2Int cell, Piece kind)
+    {
+        if (tiles[cell.x, cell.y]) Destroy(tiles[cell.x, cell.y].gameObject);
+        tiles[cell.x, cell.y] = Create(kind, cell);
     }
 
     public IEnumerator Clear(IReadOnlyList<ClearedPiece> pieces)
