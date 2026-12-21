@@ -998,7 +998,8 @@ public sealed class GardenController : MonoBehaviour
             var (badge, back, label) = weedBadges[i];
             int weed = garden[i].Weed;
             badge.SetActive(garden[i].Plant && weed > 0);
-            SetArt(weedArt[i], visuals ? visuals.Weed(weed) : null);
+            SetArt(weedArt[i], garden[i].Plant && visuals ? visuals.Weed(weed) : null);
+            plots[i].GetComponent<Outline>().enabled = weedArt[i].gameObject.activeSelf;
             back.color = weed >= WeedDanger ? new Color(0.72f, 0.16f, 0.1f, 0.95f) : new Color(0.27f, 0.42f, 0.16f, 0.95f);
             label.text = $"Ot {weed}/{tuning.weedLimit}";
         }
@@ -1103,9 +1104,19 @@ public sealed class GardenController : MonoBehaviour
         return panel;
     }
 
-    // Kartın sağ üst köşesi (parsel yazısının merkezine göre).
+    // Kartın sağ üst köşesi (parsel yazısının merkezine göre). Ot kademesinin ızgarası bütün kartı kaplar;
+    // yazının arkasında çizilir (kardeş olarak yazıdan önce), rozet ikisinin de üstünde kalır.
     private void CreateWeedBadge(RectTransform plot)
     {
+        var cover = AddArt((RectTransform)plot.parent, Vector2.zero, 190);
+        cover.rectTransform.localPosition = plot.localPosition;
+        cover.rectTransform.SetSiblingIndex(plot.GetSiblingIndex());
+        weedArt[weedBadges.Count] = cover;
+        // Koyu sarmaşıkların üstünde yazı açık bir çerçeveyle okunur; yalnız ızgara görünürken açılır.
+        var outline = plot.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(1f, 0.97f, 0.88f, 0.95f);
+        outline.effectDistance = new Vector2(2, -2);
+        outline.enabled = false;
         var go = new GameObject("Weed", typeof(RectTransform), typeof(Image));
         var badge = (RectTransform)go.transform;
         badge.SetParent(plot, false);
@@ -1114,7 +1125,6 @@ public sealed class GardenController : MonoBehaviour
         var label = AddText(badge, "", 20, Vector2.zero, 30, Color.white);
         label.horizontalOverflow = HorizontalWrapMode.Overflow;
         go.SetActive(false);
-        weedArt[weedBadges.Count] = AddArt(badge, new Vector2(-62, 0), 40);
         weedBadges.Add((go, go.GetComponent<Image>(), label));
     }
 

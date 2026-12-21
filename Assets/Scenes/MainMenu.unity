@@ -322,6 +322,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
   game: {fileID: 5531511944813749931, guid: 15cc7f89df94ce641b111412609229b2, type: 3}
+  background: {fileID: 21300000, guid: 8d9954df4788f2940b371c472e2b5886, type: 3}
+  playButton: {fileID: 21300000, guid: 90499331298b35f45ad5c5439049f32e, type: 3}
+  quitButton: {fileID: 21300000, guid: 91022b5f3515101419ddcae0b406d743, type: 3}
 --- !u!4 &2030992600
 Transform:
   m_ObjectHideFlags: 0

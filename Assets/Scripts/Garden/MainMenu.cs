@@ -12,6 +12,7 @@ public sealed partial class MainMenu : MonoBehaviour
     public const string SceneName = "MainMenu";
 
     [SerializeField] private GardenController game;
+    [SerializeField] private Sprite background, playButton, quitButton;
 
     // Oyundan dönülünce doğrudan bölüm seçimi açılır.
     private static bool openLevels;
@@ -51,6 +52,9 @@ public sealed partial class MainMenu : MonoBehaviour
         root.sizeDelta = new Vector2(1080, 1920);
         root.localScale = Vector3.one * UnitsToWorld;
         root.position = new Vector3(3.5f, 5.49f, 0);
+        // Manzara ekranın yüksekliğini doldurur; geniş pencerede yanlara taşar.
+        var back = Box(root, "Background", new Vector2(1920 * 1408f / 768f, 1920), Vector2.zero, Color.white);
+        back.GetComponent<Image>().sprite = background;
         FitCamera();
         if (openLevels) ShowLevels();
         else ShowMain();
@@ -89,31 +93,33 @@ public sealed partial class MainMenu : MonoBehaviour
     }
 
     // Panel, arka plandaki tahta çerçevesinin içine oturur; üstte parseller görünür kalır.
-    private RectTransform NewScreen()
+    private RectTransform NewScreen(Color color)
     {
         if (screen) Destroy(screen.gameObject);
         buttons.Clear();
-        screen = Box(canvas.transform, "Screen", new Vector2(960, 980), new Vector2(0, -238), PanelColor);
+        screen = Box(canvas.transform, "Screen", new Vector2(960, 980), new Vector2(0, -238), color);
         return screen;
     }
 
     private void ShowMain()
     {
-        var panel = NewScreen();
+        // Açılışta panel saydam: arka plandaki manzara görünür.
+        var panel = NewScreen(Color.clear);
         DrawSprout(panel, new Vector2(0, 330));
         var title = Label(panel, "Bahçe Match", 110, new Vector2(0, 130), new Vector2(940, 150), Color.white);
         title.gameObject.AddComponent<Outline>().effectColor = new Color(0.05f, 0.12f, 0.08f);
-        Label(panel, "Eşleştir, bahçeni büyüt", 36, new Vector2(0, 40), new Vector2(900, 60), Gold);
-        Button(panel, "Oyna", new Vector2(0, -110), ShowLevels);
-        Button(panel, "Kapat", new Vector2(0, -260), Quit);
-        // Sürüm, arka plandaki boş yeşil rozette (oyunda bölüm rozetinin yeri).
-        Label((RectTransform)canvas.transform, $"Sürüm {Application.version}", 34, new Vector2(346, 720), new Vector2(240, 60), Color.white)
-            .transform.SetParent(panel, true);
+        Outlined(Label(panel, "Eşleştir, bahçeni büyüt", 36, new Vector2(0, 40), new Vector2(900, 60), Gold));
+        // Ayçiçekli çerçeve: yazı gökyüzünün üstünde. Çiftçi simgesi: yazı altında.
+        var play = ImageButton(panel, playButton, new Vector2(660, 221), new Vector2(0, -130), ShowLevels);
+        Outlined(Label(play, "Oyna", 72, new Vector2(0, 22), new Vector2(600, 120), Color.white));
+        var quit = ImageButton(panel, quitButton, new Vector2(200, 198), new Vector2(0, -330), Quit);
+        Outlined(Label(quit, "Kapat", 40, new Vector2(0, -130), new Vector2(300, 60), Color.white));
+        Outlined(Label(panel, $"Sürüm {Application.version}", 30, new Vector2(360, -455), new Vector2(240, 50), Color.white));
     }
 
     private void ShowLevels()
     {
-        var panel = NewScreen();
+        var panel = NewScreen(PanelColor);
         Label(panel, "Bölüm seç", 64, new Vector2(0, 400), new Vector2(900, 100), Color.white);
         var progress = GardenController.SavedProgress;
         var levels = game.Levels;
@@ -162,6 +168,19 @@ public sealed partial class MainMenu : MonoBehaviour
         Label(back, text, 56, Vector2.zero, back.sizeDelta, Color.white);
         buttons.Add((back, action));
     }
+
+    private RectTransform ImageButton(RectTransform parent, Sprite sprite, Vector2 size, Vector2 position, System.Action action)
+    {
+        var rect = Box(parent, sprite ? sprite.name : "Button", size, position, Color.white);
+        var image = rect.GetComponent<Image>();
+        image.sprite = sprite;
+        image.preserveAspect = true;
+        buttons.Add((rect, action));
+        return rect;
+    }
+
+    private static void Outlined(Text text) =>
+        text.gameObject.AddComponent<Outline>().effectColor = new Color(0.05f, 0.12f, 0.08f);
 
     // Asıl logo gelene kadar: toprak tümseği, sap ve iki yaprak.
     private void DrawSprout(RectTransform parent, Vector2 position)

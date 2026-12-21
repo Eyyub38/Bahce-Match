@@ -12,21 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d223a44b9f4849c2aea384155e4ee0d9, type: 3}
   m_Name: Sunflower
   m_EditorClassIdentifier: Assembly-CSharp::PlantDefinition
-  displayName: "Ay\u00E7i\u00E7e\u011Fi"
+  displayName: "Ay\xE7i\xE7e\u011Fi"
   stages:
   - name: Filiz
     needs:
     - kind: 2
       amount: 2
+    sprite: {fileID: 21300000, guid: c5acce044d295e549a9b45c97b42d7a3, type: 3}
   - name: Fide
     needs:
     - kind: 2
       amount: 3
+    sprite: {fileID: 21300000, guid: 9311c1e849420c040aea935d28b5b29f, type: 3}
   - name: Olgun
     needs:
     - kind: 2
       amount: 3
     - kind: 1
       amount: 1
+    sprite: {fileID: 21300000, guid: 934f279ff3ea90942ac793621981e7b3, type: 3}
   harvestReward: 5
   score: 100
+  musicLayer: {fileID: 0}
+  witheredSprite: {fileID: 21300000, guid: f9c0670c12987b94d9f8a33941994d4f, type: 3}

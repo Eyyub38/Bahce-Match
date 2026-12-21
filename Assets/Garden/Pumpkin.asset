@@ -20,12 +20,14 @@ MonoBehaviour:
       amount: 2
     - kind: 1
       amount: 1
+    sprite: {fileID: 21300000, guid: c5acce044d295e549a9b45c97b42d7a3, type: 3}
   - name: Fide
     needs:
     - kind: 1
       amount: 2
     - kind: 3
       amount: 2
+    sprite: {fileID: 21300000, guid: b11faf84f0a3fea48a78982f8db2d9a3, type: 3}
   - name: Olgun
     needs:
     - kind: 1
@@ -34,5 +36,8 @@ MonoBehaviour:
       amount: 2
     - kind: 3
       amount: 2
+    sprite: {fileID: 21300000, guid: aee29a4d6dca094479617dcf634cb1f6, type: 3}
   harvestReward: 8
   score: 250
+  musicLayer: {fileID: 0}
+  witheredSprite: {fileID: 21300000, guid: f9c0670c12987b94d9f8a33941994d4f, type: 3}

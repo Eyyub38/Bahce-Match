@@ -34,7 +34,7 @@ public class LevelAssetTests
             new[] { ("Domates", 2), ("Ayçiçeği", 1) }, new[] { 21, 26, 17, 21, 15 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true, chooseTools: true);
         AssertLevel("Assets/Garden/Level04.asset", new[] { "Marul", "Ayçiçeği", "Domates", "Kabak" },
             new[] { ("Kabak", 1) }, new[] { 20, 20, 22, 18, 20 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true, chooseTools: true);
-        AssertLevel("Assets/Garden/Level05.asset", new[] { "Marul", "Ayçiçeği", "Domates", "Kabak" },
+        AssertLevel("Assets/Garden/Level05.asset", new[] { "Havuç", "Ayçiçeği", "Domates", "Kabak" },
             new (string, int)[0], new[] { 19, 19, 19, 18, 25 }, false, new[] { ToolKind.Shovel, ToolKind.Hose }, true, 600, 30, true);
     }
 
@@ -46,6 +46,7 @@ public class LevelAssetTests
         Assert.AreEqual(100, Score("Sunflower"));
         Assert.AreEqual(100, Score("Tomato"));
         Assert.AreEqual(250, Score("Pumpkin"));
+        Assert.AreEqual(250, Score("Carrot"));
     }
 
     [Test]
