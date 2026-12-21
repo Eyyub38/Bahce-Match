@@ -18,6 +18,8 @@ public sealed class GardenController : MonoBehaviour
     [SerializeField] private LevelDefinition[] levels;
     [SerializeField] private Text[] plots;
     [SerializeField] private Text turn;
+    // Ortak yuvarlak panel (UiSkin): paneller, kartlar, düğmeler, alet çubukları.
+    [SerializeField] private Sprite panel;
 
     private const int LogLimit = 60;
     internal static readonly string[] Names = { "", "su", "ışık", "gübre", "tohum" };
@@ -76,6 +78,7 @@ public sealed class GardenController : MonoBehaviour
     private static readonly Color ToolBack = new Color(0.11f, 0.37f, 0.27f, 0.92f);
     private static readonly Color ToolReadyBack = new Color(0.85f, 0.55f, 0.1f, 0.95f);
     private static readonly Color ToolFill = new Color(0.4f, 0.72f, 0.38f, 1f);
+    private static readonly Color MenuColor = new Color(0.93f, 0.55f, 0.16f);
     private bool unlockPending;
     private float resultShownAt;
     // Bölüm sonu sahnesi: parsel başına bu bölümdeki hasat sayısı, sürmekte olan sahne ve ardından açılacak panel.
@@ -223,6 +226,7 @@ public sealed class GardenController : MonoBehaviour
             fill.fontStyle = FontStyle.Normal;
             var effect = AddText(card, ToolEffect(all[i]), 22, new Vector2(0, -55), 120, CardText);
             effect.fontStyle = FontStyle.Normal;
+            UiSkin.Apply(go.GetComponent<Image>(), this.panel, CardColor);
             toolCards.Add((card, all[i], go.GetComponent<Image>()));
         }
 
@@ -232,6 +236,7 @@ public sealed class GardenController : MonoBehaviour
         startButton.sizeDelta = new Vector2(320, 80);
         startButton.anchoredPosition = new Vector2(0, -320);
         startBack = startGo.GetComponent<Image>();
+        UiSkin.Apply(startBack, this.panel, StartOff);
         AddText(startButton, "Başla", 36, Vector2.zero, 80, Color.white);
         RefreshToolChoice();
         ApplyInputLock();
@@ -250,6 +255,7 @@ public sealed class GardenController : MonoBehaviour
         {
             if (!RectTransformUtility.RectangleContainsScreenPoint(rect, screen, cam)) continue;
             Emit(GameMoment.Tap);
+            UiSkin.Bump(rect);
             picks.Toggle(kind);
             RefreshToolChoice();
             return true;
@@ -1101,7 +1107,7 @@ public sealed class GardenController : MonoBehaviour
         // Tahtanın merkezi (3.5, 3.5); kanvas taşların önünde durur.
         var center = canvas.InverseTransformPoint(new Vector3(3.5f, 3.5f, canvas.position.z));
         panel.localPosition = new Vector3(center.x, center.y, 0);
-        go.GetComponent<Image>().color = PanelColor;
+        UiSkin.Apply(go.GetComponent<Image>(), this.panel, PanelColor);
         return panel;
     }
 
@@ -1118,6 +1124,7 @@ public sealed class GardenController : MonoBehaviour
         badge.SetParent(plot, false);
         badge.sizeDelta = new Vector2(84, 30);
         badge.anchoredPosition = new Vector2(58, ArtOffset.y + 62);
+        UiSkin.Apply(go.GetComponent<Image>(), panel, Color.white, 4);
         var label = AddText(badge, "", 20, Vector2.zero, 30, Color.white);
         label.horizontalOverflow = HorizontalWrapMode.Overflow;
         go.SetActive(false);
@@ -1132,8 +1139,8 @@ public sealed class GardenController : MonoBehaviour
         menuButton = (RectTransform)go.transform;
         menuButton.SetParent(turn.canvas.transform, false);
         menuButton.sizeDelta = new Vector2(150, 60);
-        go.GetComponent<Image>().color = ToolBack;
-        AddText(menuButton, "Menü", 30, Vector2.zero, 60, Color.white);
+        UiSkin.Apply(go.GetComponent<Image>(), panel, MenuColor, 2);
+        AddText(menuButton, "Menü", 30, new Vector2(0, 3), 60, Color.white);
         PlaceMenuButton();
     }
 
@@ -1165,7 +1172,8 @@ public sealed class GardenController : MonoBehaviour
         fill.anchorMax = new Vector2(0, 1);
         fill.offsetMin = new Vector2(4, 4);
         fill.offsetMax = new Vector2(-4, -4);
-        fillGo.GetComponent<Image>().color = ToolFill;
+        UiSkin.Apply(fillGo.GetComponent<Image>(), panel, ToolFill, 3);
+        UiSkin.Apply(go.GetComponent<Image>(), panel, ToolBack, 2);
 
         var label = AddText(button, "", 26, Vector2.zero, 58, Color.white);
         toolArt.Add(AddArt(button, new Vector2(-134, 0), 48));
@@ -1198,7 +1206,7 @@ public sealed class GardenController : MonoBehaviour
             card.SetParent(panel, false);
             card.sizeDelta = new Vector2(width, height);
             card.anchoredPosition = new Vector2(-panel.sizeDelta.x / 2 + gap + width / 2 + i * (width + gap), top - height / 2 - 10);
-            go.GetComponent<Image>().color = CardColor;
+            UiSkin.Apply(go.GetComponent<Image>(), this.panel, CardColor);
 
             var plant = offer[i];
             var lines = new List<string>();
@@ -1224,6 +1232,8 @@ public sealed class GardenController : MonoBehaviour
         text.alignment = TextAnchor.MiddleCenter;
         text.color = color;
         text.text = value;
+        // Beyaz yazılar koyu panellerde ve sahnede kalın kenarlıyla okunur.
+        if (color == Color.white) UiSkin.Outlined(text, 2);
         return text;
     }
 }

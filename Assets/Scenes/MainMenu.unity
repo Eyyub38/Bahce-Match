@@ -325,6 +325,7 @@ MonoBehaviour:
   background: {fileID: 21300000, guid: 8d9954df4788f2940b371c472e2b5886, type: 3}
   playButton: {fileID: 21300000, guid: 90499331298b35f45ad5c5439049f32e, type: 3}
   quitButton: {fileID: 21300000, guid: 91022b5f3515101419ddcae0b406d743, type: 3}
+  panel: {fileID: 21300000, guid: 3d510f8506a9f6e44a28ac92248020b7, type: 3}
 --- !u!4 &2030992600
 Transform:
   m_ObjectHideFlags: 0

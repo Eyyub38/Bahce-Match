@@ -912,6 +912,7 @@ MonoBehaviour:
   - {fileID: 5410944474446410412}
   - {fileID: 8309130993126847731}
   turn: {fileID: 3945364281013734901}
+  panel: {fileID: 21300000, guid: 3d510f8506a9f6e44a28ac92248020b7, type: 3}
 --- !u!114 &8417639202382674525
 MonoBehaviour:
   m_ObjectHideFlags: 0

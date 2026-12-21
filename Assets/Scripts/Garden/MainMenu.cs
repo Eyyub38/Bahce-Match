@@ -13,17 +13,19 @@ public sealed partial class MainMenu : MonoBehaviour
 
     [SerializeField] private GardenController game;
     [SerializeField] private Sprite background, playButton, quitButton;
+    // Ortak yuvarlak panel (UiSkin): bölüm tabelası, bölüm kartları, Geri.
+    [SerializeField] private Sprite panel;
 
     // Oyundan dönülünce doğrudan bölüm seçimi açılır.
     private static bool openLevels;
 
-    // Opak: arkadaki boş tahta karoları görünmesin.
-    private static readonly Color PanelColor = new Color(0.09f, 0.22f, 0.15f, 1f);
+    // Bölüm seçiminin tahta tabelası.
+    private static readonly Color WoodColor = new Color(0.72f, 0.5f, 0.28f);
     // Referans düzen 1080×1920 birim = kameranın 8.1 yarı yüksekliğindeki görüntü (16.2 dünya birimi).
     private const float UnitsToWorld = 16.2f / 1920f;
     private static readonly Color ButtonColor = new Color(0.93f, 0.55f, 0.16f);
     private static readonly Color CardColor = new Color(1f, 0.96f, 0.86f);
-    private static readonly Color LockedColor = new Color(0.55f, 0.55f, 0.52f);
+    private static readonly Color LockedColor = new Color(0.66f, 0.6f, 0.52f);
     private static readonly Color CardText = new Color(0.25f, 0.18f, 0.1f);
     private static readonly Color Gold = new Color(1f, 0.82f, 0.25f);
 
@@ -31,6 +33,9 @@ public sealed partial class MainMenu : MonoBehaviour
     private Sprite circle;
     private Canvas canvas;
     private RectTransform screen;
+    // Ana ekranın başlığı hafifçe sallanır.
+    private RectTransform title;
+    private bool pressing;
     private readonly List<(RectTransform rect, System.Action action)> buttons = new List<(RectTransform, System.Action)>();
 
     internal static void OpenLevels()
@@ -69,7 +74,14 @@ public sealed partial class MainMenu : MonoBehaviour
         Destroy(circle);
     }
 
-    private void LateUpdate() => FitCamera();
+    private void LateUpdate()
+    {
+        FitCamera();
+        if (!title) return;
+        float t = Time.unscaledTime;
+        title.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 1.4f) * 2f);
+        title.localScale = Vector3.one * (1 + Mathf.Sin(t * 2.1f) * 0.025f);
+    }
 
     // Oyun ekranıyla aynı kadraj (BoardView): dikey ve yatay pencerede bütün tahta görünür.
     private static void FitCamera()
@@ -81,23 +93,35 @@ public sealed partial class MainMenu : MonoBehaviour
     private void Update()
     {
         var pointer = Pointer.current;
-        if (pointer == null || !pointer.press.wasPressedThisFrame) return;
+        if (pressing || pointer == null || !pointer.press.wasPressedThisFrame) return;
         Vector2 position = pointer.position.ReadValue();
         foreach (var (rect, action) in buttons)
         {
             if (!RectTransformUtility.RectangleContainsScreenPoint(rect, position, canvas.worldCamera)) continue;
             AudioDirector.PlayDetached(game ? game.Audio : null, GameMoment.Tap);
-            action();
+            StartCoroutine(Press(rect, action));
             return;
         }
     }
 
-    // Panel, arka plandaki tahta çerçevesinin içine oturur; üstte parseller görünür kalır.
+    // Düğme önce küçülüp büyür, ekran ondan sonra değişir.
+    private System.Collections.IEnumerator Press(RectTransform rect, System.Action action)
+    {
+        pressing = true;
+        UiSkin.Bump(rect);
+        yield return new WaitForSecondsRealtime(0.12f);
+        pressing = false;
+        action();
+    }
+
+    // Ekranın alt kısmında bir alan; saydam değilse yuvarlak tahta tabela olarak çizilir.
     private RectTransform NewScreen(Color color)
     {
         if (screen) Destroy(screen.gameObject);
         buttons.Clear();
+        title = null;
         screen = Box(canvas.transform, "Screen", new Vector2(960, 980), new Vector2(0, -238), color);
+        if (color.a > 0) UiSkin.Apply(screen.GetComponent<Image>(), panel, color);
         return screen;
     }
 
@@ -106,21 +130,24 @@ public sealed partial class MainMenu : MonoBehaviour
         // Açılışta panel saydam: arka plandaki manzara görünür.
         var panel = NewScreen(Color.clear);
         DrawSprout(panel, new Vector2(0, 330));
-        var title = Label(panel, "Bahçe Match", 110, new Vector2(0, 130), new Vector2(940, 150), Color.white);
-        title.gameObject.AddComponent<Outline>().effectColor = new Color(0.05f, 0.12f, 0.08f);
-        Outlined(Label(panel, "Eşleştir, bahçeni büyüt", 36, new Vector2(0, 40), new Vector2(900, 60), Gold));
-        // Ayçiçekli çerçeve: yazı gökyüzünün üstünde. Çiftçi simgesi: yazı altında.
-        var play = ImageButton(panel, playButton, new Vector2(660, 221), new Vector2(0, -130), ShowLevels);
-        Outlined(Label(play, "Oyna", 72, new Vector2(0, 22), new Vector2(600, 120), Color.white));
-        var quit = ImageButton(panel, quitButton, new Vector2(200, 198), new Vector2(0, -330), Quit);
-        Outlined(Label(quit, "Kapat", 40, new Vector2(0, -130), new Vector2(300, 60), Color.white));
-        Outlined(Label(panel, $"Sürüm {Application.version}", 30, new Vector2(360, -455), new Vector2(240, 50), Color.white));
+        var logo = Label(panel, "Bahçe Match", 124, new Vector2(0, 130), new Vector2(980, 170), Color.white);
+        UiSkin.Outlined(logo, 6);
+        logo.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0, -10);
+        title = logo.rectTransform;
+        UiSkin.Outlined(Label(panel, "Eşleştir, bahçeni büyüt", 40, new Vector2(0, 30), new Vector2(900, 60), Gold));
+        // Ayçiçekli çerçeve: yazı gökyüzünün üstünde.
+        var play = ImageButton(panel, playButton, new Vector2(720, 241), new Vector2(0, -150), ShowLevels);
+        UiSkin.Outlined(Label(play, "Oyna", 84, new Vector2(0, 24), new Vector2(600, 130), Color.white), 5);
+        // Çiftçi rozeti sol alt köşede küçük bir Kapat düğmesi.
+        var quit = ImageButton(panel, quitButton, new Vector2(130, 129), new Vector2(-385, -390), Quit);
+        UiSkin.Outlined(Label(quit, "Kapat", 32, new Vector2(0, -88), new Vector2(200, 50), Color.white));
+        UiSkin.Outlined(Label(panel, $"Sürüm {Application.version}", 28, new Vector2(370, -455), new Vector2(240, 50), Color.white));
     }
 
     private void ShowLevels()
     {
-        var panel = NewScreen(PanelColor);
-        Label(panel, "Bölüm seç", 64, new Vector2(0, 400), new Vector2(900, 100), Color.white);
+        var panel = NewScreen(WoodColor);
+        UiSkin.Outlined(Label(panel, "Bölüm seç", 68, new Vector2(0, 395), new Vector2(900, 100), Color.white), 5);
         var progress = GardenController.SavedProgress;
         var levels = game.Levels;
         const float width = 280, height = 300, gap = 30;
@@ -130,13 +157,15 @@ public sealed partial class MainMenu : MonoBehaviour
             float x = (column - (inRow - 1) / 2f) * (width + gap);
             float y = 170 - row * (height + gap);
             bool open = progress.Unlocked(i);
-            var card = Box(panel, "Level", new Vector2(width, height), new Vector2(x, y), open ? CardColor : LockedColor);
-            Label(card, $"Bölüm {i + 1}", 44, new Vector2(0, 90), new Vector2(width - 20, 70), CardText);
-            var goal = Label(card, GoalText(levels[i]), 28, new Vector2(0, 0), new Vector2(width - 24, 100), CardText);
+            var card = Box(panel, "Level", new Vector2(width, height), new Vector2(x, y), Color.white);
+            UiSkin.Apply(card.GetComponent<Image>(), this.panel, open ? CardColor : LockedColor);
+            Label(card, $"{i + 1}", 76, new Vector2(0, 80), new Vector2(width - 20, 100), open ? CardText : new Color(0.4f, 0.34f, 0.27f));
+            var goal = Label(card, GoalText(levels[i]), 26, new Vector2(0, -5), new Vector2(width - 30, 90), CardText);
             goal.fontStyle = FontStyle.Normal;
             int stars = progress.BestStars(i);
-            Label(card, open ? new string('★', stars) + new string('☆', 3 - stars) : "Kilitli", open ? 48 : 36,
-                new Vector2(0, -95), new Vector2(width - 20, 70), open ? new Color(0.85f, 0.55f, 0.05f) : Color.white);
+            var mark = Label(card, open ? new string('★', stars) + new string('☆', 3 - stars) : "Kilitli", open ? 52 : 34,
+                new Vector2(0, -92), new Vector2(width - 20, 70), open ? Gold : Color.white);
+            UiSkin.Outlined(mark, 2);
             int index = i;
             if (open) buttons.Add((card, () => GardenController.StartLevel(index)));
         }
@@ -164,8 +193,9 @@ public sealed partial class MainMenu : MonoBehaviour
 
     private void Button(RectTransform parent, string text, Vector2 position, System.Action action)
     {
-        var back = Box(parent, text, new Vector2(460, 120), position, ButtonColor);
-        Label(back, text, 56, Vector2.zero, back.sizeDelta, Color.white);
+        var back = Box(parent, text, new Vector2(420, 120), position, Color.white);
+        UiSkin.Apply(back.GetComponent<Image>(), panel, ButtonColor);
+        UiSkin.Outlined(Label(back, text, 56, new Vector2(0, 4), back.sizeDelta, Color.white), 4);
         buttons.Add((back, action));
     }
 
@@ -178,9 +208,6 @@ public sealed partial class MainMenu : MonoBehaviour
         buttons.Add((rect, action));
         return rect;
     }
-
-    private static void Outlined(Text text) =>
-        text.gameObject.AddComponent<Outline>().effectColor = new Color(0.05f, 0.12f, 0.08f);
 
     // Asıl logo gelene kadar: toprak tümseği, sap ve iki yaprak.
     private void DrawSprout(RectTransform parent, Vector2 position)
