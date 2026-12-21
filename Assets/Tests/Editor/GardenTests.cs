@@ -85,6 +85,109 @@ public class GardenTests
     }
 
     [Test]
+    public void ReportSplitsArrivedWaterIntoUsedAndWasted()
+    {
+        var plot = PlantedPlot();
+        plot.Receive(Amounts(water: 3), lettuce);
+        Assert.AreEqual(3, plot.Received(Piece.Water));
+        Assert.AreEqual(2, plot.Used(Piece.Water));
+    }
+
+    [Test]
+    public void ReportOnEmptyPlotUsesOnlySeedsUpToPlanting()
+    {
+        var plot = new Plot(3);
+        plot.Receive(Amounts(water: 2, seed: 4), lettuce);
+        Assert.AreEqual(2, plot.Received(Piece.Water));
+        Assert.AreEqual(0, plot.Used(Piece.Water));
+        Assert.AreEqual(4, plot.Received(Piece.Seed));
+        Assert.AreEqual(3, plot.Used(Piece.Seed));
+
+        plot = new Plot(3);
+        plot.Receive(Amounts(seed: 2), lettuce);
+        Assert.AreEqual(2, plot.Used(Piece.Seed));
+    }
+
+    [Test]
+    public void SetPutsPlotIntoChosenStageOrEmpty()
+    {
+        var plot = new Plot(3);
+        plot.Receive(Amounts(seed: 2), lettuce);
+        plot.Set(lettuce, 1);
+        Assert.AreSame(lettuce, plot.Plant);
+        Assert.AreEqual(1, plot.StageIndex);
+        Assert.AreEqual(0, plot.Seeds);
+        Assert.AreEqual(PlotChange.Harvested, plot.Receive(Amounts(water: 2), lettuce));
+
+        plot.Set(lettuce, 0);
+        plot.Receive(Amounts(water: 1), lettuce);
+        plot.Set(null, 0);
+        Assert.IsNull(plot.Plant);
+        Assert.AreEqual(0, plot.Filled(Piece.Water));
+    }
+
+    [Test]
+    public void GiveDeliversToOnePlotOnly()
+    {
+        var garden = new Garden(3, lettuce);
+        Assert.AreEqual(PlotChange.Planted, garden.Give(2, Piece.Seed, 3));
+        Assert.AreSame(lettuce, garden[2].Plant);
+        Assert.IsNull(garden[1].Plant);
+        Assert.AreEqual(PlotChange.None, garden.Give(2, Piece.Water, 1));
+        Assert.AreEqual(1, garden[2].Filled(Piece.Water));
+    }
+
+    [Test]
+    public void NullAutoPlantMakesPlotAwaitChoice()
+    {
+        var plot = new Plot(3);
+        Assert.AreEqual(PlotChange.AwaitingChoice, plot.Receive(Amounts(seed: 3), null));
+        Assert.IsTrue(plot.AwaitingChoice);
+        Assert.IsNull(plot.Plant);
+        Assert.AreEqual(0, plot.Seeds);
+    }
+
+    [Test]
+    public void ResourcesWhileAwaitingChoiceAreLost()
+    {
+        var plot = new Plot(3);
+        plot.Receive(Amounts(seed: 3), null);
+        Assert.AreEqual(PlotChange.None, plot.Receive(Amounts(water: 2, seed: 3), null));
+        Assert.AreEqual(0, plot.Used(Piece.Water));
+        Assert.AreEqual(0, plot.Used(Piece.Seed));
+        Assert.AreEqual(0, plot.Seeds);
+        Assert.IsTrue(plot.AwaitingChoice);
+    }
+
+    [Test]
+    public void PlantAppliesChoiceAtFirstStage()
+    {
+        var garden = new Garden(3, null);
+        Assert.AreEqual(PlotChange.AwaitingChoice, garden.Give(1, Piece.Seed, 3));
+        garden.Plant(1, lettuce);
+        Assert.AreSame(lettuce, garden[1].Plant);
+        Assert.AreEqual(0, garden[1].StageIndex);
+        Assert.IsFalse(garden[1].AwaitingChoice);
+        Assert.AreEqual(PlotChange.Grew, garden.Give(1, Piece.Water, 2));
+    }
+
+    [Test]
+    public void PlantIsIgnoredWhenNotAwaiting()
+    {
+        var other = ScriptableObject.CreateInstance<PlantDefinition>();
+        var plot = PlantedPlot();
+        plot.Choose(other);
+        Assert.AreSame(lettuce, plot.Plant);
+        new Plot(3).Choose(other);
+
+        plot = new Plot(3);
+        plot.Receive(Amounts(seed: 3), null);
+        plot.Set(null, 0);
+        Assert.IsFalse(plot.AwaitingChoice);
+        Object.DestroyImmediate(other);
+    }
+
+    [Test]
     public void HorizontalWaterSplitsAcrossPlots()
     {
         var garden = new Garden(3, lettuce);

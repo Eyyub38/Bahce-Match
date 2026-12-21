@@ -18,7 +18,13 @@ MonoBehaviour:
     needs:
     - kind: 1
       amount: 2
+    sprite: {fileID: 21300000, guid: 8f154b11910341f43affaa79c094feab, type: 3}
   - name: Fide
     needs:
     - kind: 1
       amount: 2
+    sprite: {fileID: 21300000, guid: 78a7571ae36138146a603ae4c4308974, type: 3}
+  harvestReward: 0
+  score: 40
+  musicLayer: {fileID: 0}
+  witheredSprite: {fileID: 21300000, guid: f9c0670c12987b94d9f8a33941994d4f, type: 3}

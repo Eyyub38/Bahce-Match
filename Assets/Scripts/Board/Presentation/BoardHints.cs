@@ -5,9 +5,9 @@ using UnityEngine;
 public sealed class BoardHints : MonoBehaviour
 {
     [SerializeField] private MeshRenderer haloTemplate;
-    [SerializeField, Min(0)] private float openingDelay = 0.65f;
-    [SerializeField, Min(0)] private float idleDelay = 3.5f;
-    [SerializeField, Min(0)] private float repeatDelay = 2f;
+    [SerializeField, Min(0)] private float openingDelay = 5f;
+    [SerializeField, Min(0)] private float idleDelay = 8f;
+    [SerializeField, Min(0)] private float repeatDelay = 4f;
     [SerializeField, Min(0.5f)] private float duration = 1.65f;
 
     private static readonly int HintId = Shader.PropertyToID("_Hint");

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5076596221846dea64b11a4affe29aa, type: 3}
+  m_Name: Audio
+  m_EditorClassIdentifier: 
+  master: 1
+  music: 0.7
+  effects: 1
+  repeatGap: 0.08
+  musicBase: {fileID: 0}
+  layerFade: 1.5
+  match: []
+  trashMatch: []
+  blast: []
+  plant: []
+  grow: []
+  harvest: []
+  wither: []
+  weedWarning: []
+  toolReady: []
+  toolUse: []
+  win: []
+  lose: []
+  tap: []

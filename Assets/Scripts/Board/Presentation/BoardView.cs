@@ -6,8 +6,9 @@ using UnityEngine;
 public sealed class BoardView : MonoBehaviour
 {
     [SerializeField] private Camera boardCamera;
-    [SerializeField] private Transform water, lightPiece, fertilizer, seed;
+    [SerializeField] private Transform water, lightPiece, fertilizer, seed, weed;
     [SerializeField] private Transform selection;
+    [SerializeField] private Material rewardMaterial;
     private const int Size = BoardState.Size;
     private readonly Transform[,] tiles = new Transform[Size, Size];
 
@@ -41,11 +42,24 @@ public sealed class BoardView : MonoBehaviour
             Piece.Light => lightPiece,
             Piece.Fertilizer => fertilizer,
             Piece.Seed => seed,
+            Piece.Trash => weed,
+            Piece.RowBlast or Piece.Bomb or Piece.ColorBlast or Piece.ColumnBlast => null,
+            _ when kind.IsLine() => null,
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
-        Transform tile = Instantiate(prefab, transform);
+        Transform tile = prefab ? Instantiate(prefab, transform) : CreateReward(kind);
         tile.localPosition = Position(cell);
         return tile;
+    }
+
+    // 3D model gelene kadar ödül taşları kodla çizilir; ışıksız köşe renkli malzemeyi kullanır.
+    private Transform CreateReward(Piece kind)
+    {
+        var go = new GameObject(kind.ToString(), typeof(MeshFilter), typeof(MeshRenderer));
+        go.transform.SetParent(transform, false);
+        go.GetComponent<MeshFilter>().sharedMesh = RewardMesh.Get(kind);
+        go.GetComponent<MeshRenderer>().sharedMaterial = rewardMaterial;
+        return go.transform;
     }
 
     public void Show(BoardState board)
@@ -70,6 +84,13 @@ public sealed class BoardView : MonoBehaviour
         });
         tiles[a.x, a.y] = second;
         tiles[b.x, b.y] = first;
+    }
+
+    // Temizlenen hücreye özel taşı koy (4'lü ve 5'li eşleşme).
+    public void Place(Vector2Int cell, Piece kind)
+    {
+        if (tiles[cell.x, cell.y]) Destroy(tiles[cell.x, cell.y].gameObject);
+        tiles[cell.x, cell.y] = Create(kind, cell);
     }
 
     public IEnumerator Clear(IReadOnlyList<ClearedPiece> pieces)

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d223a44b9f4849c2aea384155e4ee0d9, type: 3}
+  m_Name: Pumpkin
+  m_EditorClassIdentifier: Assembly-CSharp::PlantDefinition
+  displayName: Kabak
+  stages:
+  - name: Filiz
+    needs:
+    - kind: 3
+      amount: 2
+    - kind: 1
+      amount: 1
+    sprite: {fileID: 21300000, guid: c5acce044d295e549a9b45c97b42d7a3, type: 3}
+  - name: Fide
+    needs:
+    - kind: 1
+      amount: 2
+    - kind: 3
+      amount: 2
+    sprite: {fileID: 21300000, guid: b11faf84f0a3fea48a78982f8db2d9a3, type: 3}
+  - name: Olgun
+    needs:
+    - kind: 1
+      amount: 1
+    - kind: 2
+      amount: 2
+    - kind: 3
+      amount: 2
+    sprite: {fileID: 21300000, guid: aee29a4d6dca094479617dcf634cb1f6, type: 3}
+  harvestReward: 8
+  score: 250
+  musicLayer: {fileID: 0}
+  witheredSprite: {fileID: 21300000, guid: f9c0670c12987b94d9f8a33941994d4f, type: 3}

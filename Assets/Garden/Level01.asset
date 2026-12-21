@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 396395c2490c49b8ab06d710a320a789, type: 3}
   m_Name: Level01
   m_EditorClassIdentifier: Assembly-CSharp::LevelDefinition
-  autoPlant: {fileID: 11400000, guid: eb1767625c7c441b9f78a4d2ee910598, type: 2}
+  plants:
+  - {fileID: 11400000, guid: eb1767625c7c441b9f78a4d2ee910598, type: 2}
   goals:
   - plant: {fileID: 11400000, guid: eb1767625c7c441b9f78a4d2ee910598, type: 2}
     count: 3
+  distribution: {fileID: 11400000, guid: 528c6df1ac654f8aa87e7d2f0da47ddb, type: 2}
+  tutorialOpening: 1

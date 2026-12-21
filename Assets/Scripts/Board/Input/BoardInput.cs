@@ -56,6 +56,8 @@ public sealed class BoardInput : MonoBehaviour
         }
     }
 
+    internal void ClearSelection() => Select(null);
+
     private void TryMove(Vector2Int from, Vector2Int to)
     {
         Select(null);

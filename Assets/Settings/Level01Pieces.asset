@@ -16,3 +16,4 @@ MonoBehaviour:
   light: 25
   fertilizer: 25
   seed: 25
+  trash: 0

@@ -11,13 +11,14 @@ GameObject:
   - component: {fileID: 556581614967727497}
   - component: {fileID: 353588726006852609}
   - component: {fileID: 7407673827023564580}
+  - component: {fileID: 8130694709727007042}
   m_Layer: 0
   m_Name: Plot 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &556581614967727497
 RectTransform:
   m_ObjectHideFlags: 0
@@ -35,7 +36,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -300, y: 441.80002}
+  m_AnchoredPosition: {x: -300, y: 387}
   m_SizeDelta: {x: 176, y: 43}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &353588726006852609
@@ -68,7 +69,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 31
+    m_FontSize: 26
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
@@ -80,6 +81,21 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: Parsel 1
+--- !u!114 &8130694709727007042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 235864361102842223}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.97, b: 0.88, a: 0.95}
+  m_EffectDistance: {x: 2, y: -2}
+  m_UseGraphicAlpha: 1
 --- !u!1 &308440399591806821
 GameObject:
   m_ObjectHideFlags: 0
@@ -91,6 +107,7 @@ GameObject:
   - component: {fileID: 6695098235437694513}
   - component: {fileID: 4720085937291664844}
   - component: {fileID: 8309130993126847731}
+  - component: {fileID: 5623486671749750898}
   m_Layer: 0
   m_Name: Resources 4
   m_TagString: Untagged
@@ -115,8 +132,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 300, y: 370.30002}
-  m_SizeDelta: {x: 171, y: 103}
+  m_AnchoredPosition: {x: 300, y: 373.00006}
+  m_SizeDelta: {x: 176, y: 86}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4720085937291664844
 CanvasRenderer:
@@ -160,6 +177,21 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "\u2014"
+--- !u!114 &5623486671749750898
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 308440399591806821}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.97, b: 0.88, a: 0.95}
+  m_EffectDistance: {x: 2, y: -2}
+  m_UseGraphicAlpha: 1
 --- !u!1 &838095915971667268
 GameObject:
   m_ObjectHideFlags: 0
@@ -429,7 +461,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7052056870175891639
 RectTransform:
   m_ObjectHideFlags: 0
@@ -491,7 +523,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Aynı türden 3 taşı yatay veya dikey eşleştir"
+  m_Text: "Ayn\u0131 t\xFCrden 3 ta\u015F\u0131 yatay veya dikey e\u015Fle\u015Ftir"
 --- !u!1 &3328706245732379417
 GameObject:
   m_ObjectHideFlags: 0
@@ -503,6 +535,7 @@ GameObject:
   - component: {fileID: 1235731780225385930}
   - component: {fileID: 7271925526154749531}
   - component: {fileID: 8869343108697253549}
+  - component: {fileID: 76955389026110538}
   m_Layer: 0
   m_Name: Resources 2
   m_TagString: Untagged
@@ -527,8 +560,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -100, y: 370.30002}
-  m_SizeDelta: {x: 171, y: 103}
+  m_AnchoredPosition: {x: -100, y: 373.00006}
+  m_SizeDelta: {x: 176, y: 86}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7271925526154749531
 CanvasRenderer:
@@ -572,6 +605,21 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "\u2014"
+--- !u!114 &76955389026110538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3328706245732379417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.97, b: 0.88, a: 0.95}
+  m_EffectDistance: {x: 2, y: -2}
+  m_UseGraphicAlpha: 1
 --- !u!1 &3385898870301273729
 GameObject:
   m_ObjectHideFlags: 0
@@ -808,7 +856,9 @@ MonoBehaviour:
   lightPiece: {fileID: 2787165862685132137, guid: 81359096804271e479862e9522b1021f, type: 3}
   fertilizer: {fileID: 1409309118708692082, guid: 89c7af42db3db9a46a0ad27103957ad7, type: 3}
   seed: {fileID: 6176107841307979833, guid: e0a259553f813004b983488721757b72, type: 3}
+  weed: {fileID: 7488003136046826561, guid: 9d653c0e4ed5cc945b88d4c52c771b20, type: 3}
   selection: {fileID: 4552047154347190004}
+  rewardMaterial: {fileID: 2100000, guid: 826d7468a3b824347b5564fedf4933dc, type: 2}
 --- !u!114 &7937740086224611764
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -848,14 +898,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GardenController
   tuning: {fileID: 11400000, guid: 40663e0dbfcd4e6491f79a57dfa52c4c, type: 2}
-  level: {fileID: 11400000, guid: 1f63b80f76664692ae3c19fe5be1c45e, type: 2}
+  audioLibrary: {fileID: 11400000, guid: ca658540b7e643f390800c784d1fbe83, type: 2}
+  visuals: {fileID: 11400000, guid: d5004bd45b4543ee8579301eb3fbfa98, type: 2}
+  levels:
+  - {fileID: 11400000, guid: 1f63b80f76664692ae3c19fe5be1c45e, type: 2}
+  - {fileID: 11400000, guid: f79b187be7994ac8b3e713a8f7ff4cff, type: 2}
+  - {fileID: 11400000, guid: f4bedf029ce249279312fd8e22fe0e8c, type: 2}
+  - {fileID: 11400000, guid: dd9417a76595459f900aaf2bb0de9168, type: 2}
+  - {fileID: 11400000, guid: 1b1f820f62454912b8ad2388df3e3658, type: 2}
   plots:
   - {fileID: 5959793077973777192}
   - {fileID: 8869343108697253549}
   - {fileID: 5410944474446410412}
   - {fileID: 8309130993126847731}
   turn: {fileID: 3945364281013734901}
-  message: {fileID: 6740481604586891536}
+  panel: {fileID: 21300000, guid: 3d510f8506a9f6e44a28ac92248020b7, type: 3}
 --- !u!114 &8417639202382674525
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -866,12 +923,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bb1ba63b71fb4f30a66918dcaa2ec713, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoardHints
   haloTemplate: {fileID: 3484766786768353972}
-  openingDelay: 0.65
-  idleDelay: 3.5
-  repeatDelay: 2
+  openingDelay: 5
+  idleDelay: 8
+  repeatDelay: 4
   duration: 1.65
 --- !u!1 &6465359594428662903
 GameObject:
@@ -920,13 +977,14 @@ GameObject:
   - component: {fileID: 4181722817077676928}
   - component: {fileID: 8532390850675439829}
   - component: {fileID: 5947388745751960791}
+  - component: {fileID: 4607562216787176389}
   m_Layer: 0
   m_Name: Plot 4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4181722817077676928
 RectTransform:
   m_ObjectHideFlags: 0
@@ -944,7 +1002,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 300, y: 441.80002}
+  m_AnchoredPosition: {x: 300, y: 387}
   m_SizeDelta: {x: 176, y: 43}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8532390850675439829
@@ -977,7 +1035,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 31
+    m_FontSize: 26
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
@@ -989,6 +1047,21 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: Parsel 4
+--- !u!114 &4607562216787176389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6469218882289797990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.97, b: 0.88, a: 0.95}
+  m_EffectDistance: {x: 2, y: -2}
+  m_UseGraphicAlpha: 1
 --- !u!1 &6523322649348704406
 GameObject:
   m_ObjectHideFlags: 0
@@ -1000,6 +1073,7 @@ GameObject:
   - component: {fileID: 4121096751454109732}
   - component: {fileID: 5939506076971473837}
   - component: {fileID: 5959793077973777192}
+  - component: {fileID: 1250716329351564320}
   m_Layer: 0
   m_Name: Resources 1
   m_TagString: Untagged
@@ -1024,8 +1098,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -300, y: 370.30002}
-  m_SizeDelta: {x: 171, y: 103}
+  m_AnchoredPosition: {x: -300, y: 373.00006}
+  m_SizeDelta: {x: 176, y: 86}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5939506076971473837
 CanvasRenderer:
@@ -1069,6 +1143,21 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "\u2014"
+--- !u!114 &1250716329351564320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6523322649348704406}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.97, b: 0.88, a: 0.95}
+  m_EffectDistance: {x: 2, y: -2}
+  m_UseGraphicAlpha: 1
 --- !u!1 &6614342157968396290
 GameObject:
   m_ObjectHideFlags: 0
@@ -1080,13 +1169,14 @@ GameObject:
   - component: {fileID: 420342244335279266}
   - component: {fileID: 4656444682132116245}
   - component: {fileID: 6169881232307404951}
+  - component: {fileID: 4426805669219196323}
   m_Layer: 0
   m_Name: Plot 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &420342244335279266
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1104,7 +1194,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -100, y: 441.80002}
+  m_AnchoredPosition: {x: -100, y: 387}
   m_SizeDelta: {x: 176, y: 43}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4656444682132116245
@@ -1137,7 +1227,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 31
+    m_FontSize: 26
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
@@ -1149,6 +1239,21 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: Parsel 2
+--- !u!114 &4426805669219196323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6614342157968396290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.97, b: 0.88, a: 0.95}
+  m_EffectDistance: {x: 2, y: -2}
+  m_UseGraphicAlpha: 1
 --- !u!1 &6740945499059453435
 GameObject:
   m_ObjectHideFlags: 0
@@ -1240,6 +1345,7 @@ GameObject:
   - component: {fileID: 2326611419761041456}
   - component: {fileID: 9187005891980106793}
   - component: {fileID: 8828402926567431727}
+  - component: {fileID: 7753911279754125356}
   m_Layer: 0
   m_Name: Title
   m_TagString: Untagged
@@ -1288,7 +1394,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 0.105882354, g: 0.32156864, b: 0.24705882, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1309,6 +1415,21 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "Bah\xE7e Match"
+--- !u!114 &7753911279754125356
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7259763310491735751}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 0.2, g: 0.11, b: 0.05, a: 1}
+  m_EffectDistance: {x: 4, y: -4}
+  m_UseGraphicAlpha: 1
 --- !u!1 &8408195208196339278
 GameObject:
   m_ObjectHideFlags: 0
@@ -1320,13 +1441,14 @@ GameObject:
   - component: {fileID: 6598407174274966}
   - component: {fileID: 7554580596676691220}
   - component: {fileID: 6979534429606773271}
+  - component: {fileID: 485646648388815804}
   m_Layer: 0
   m_Name: Plot 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6598407174274966
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1344,7 +1466,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 100, y: 441.80002}
+  m_AnchoredPosition: {x: 100, y: 387}
   m_SizeDelta: {x: 176, y: 43}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7554580596676691220
@@ -1377,7 +1499,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 31
+    m_FontSize: 26
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
@@ -1389,6 +1511,21 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: Parsel 3
+--- !u!114 &485646648388815804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8408195208196339278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.97, b: 0.88, a: 0.95}
+  m_EffectDistance: {x: 2, y: -2}
+  m_UseGraphicAlpha: 1
 --- !u!1 &8417133870986412160
 GameObject:
   m_ObjectHideFlags: 0
@@ -1400,6 +1537,7 @@ GameObject:
   - component: {fileID: 7286733029214214427}
   - component: {fileID: 6518999168272888123}
   - component: {fileID: 5410944474446410412}
+  - component: {fileID: 3547850297374683965}
   m_Layer: 0
   m_Name: Resources 3
   m_TagString: Untagged
@@ -1424,8 +1562,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 100, y: 370.30002}
-  m_SizeDelta: {x: 171, y: 103}
+  m_AnchoredPosition: {x: 100, y: 373.00006}
+  m_SizeDelta: {x: 176, y: 86}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6518999168272888123
 CanvasRenderer:
@@ -1469,3 +1607,18 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: "\u2014"
+--- !u!114 &3547850297374683965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8417133870986412160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 1, g: 0.97, b: 0.88, a: 0.95}
+  m_EffectDistance: {x: 2, y: -2}
+  m_UseGraphicAlpha: 1
