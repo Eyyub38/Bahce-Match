@@ -6,7 +6,8 @@ using UnityEngine.UI;
 
 // Açılış sahnesi: logo, Oyna (bölüm seçimi) ve Kapat. Arayüz oyundaki paneller gibi koddan kurulur.
 // Bölüm listesi bahçe prefabındaki GardenController'dan okunur.
-public sealed class MainMenu : MonoBehaviour
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public sealed partial class MainMenu : MonoBehaviour
 {
     public const string SceneName = "MainMenu";
 

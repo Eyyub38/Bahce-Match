@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public class LevelSessionTests
 {
     private PlantDefinition lettuce;

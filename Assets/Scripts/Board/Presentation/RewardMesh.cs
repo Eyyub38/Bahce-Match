@@ -3,7 +3,8 @@ using UnityEngine;
 
 // Model gelene kadar ödül taşlarının ve çöpün geçici görünümü: renkli yuvarlak taban ve üstünde işaret.
 // Satır taşı: yatay çift ok. Sütun taşı: dikey çift ok. Renkli çizgi taşının tabanı kaynağın rengi. Bomba: sekiz köşeli yıldız. Çöp: gri taban, koyu çarpı. Renk taşı: mor taban, beyaz halka.
-public static class RewardMesh
+[Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+public static partial class RewardMesh
 {
     private static readonly Dictionary<Piece, Mesh> Cache = new Dictionary<Piece, Mesh>();
 

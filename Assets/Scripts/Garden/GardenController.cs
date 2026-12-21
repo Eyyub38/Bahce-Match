@@ -8,6 +8,8 @@ using UnityEngine.UI;
 // Tahtanın olaylarını bahçeye ve bölüm oturumuna aktarır, parselleri metinle gösterir,
 // tohum kartlarını sorar ve bölümler arasında geçişi yönetir.
 [RequireComponent(typeof(Board))]
+// Statikler sahne yüklemeleri arasında bölümü ve alet seçimini taşır; ResetLevel oyun başında sıfırlar.
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public sealed class GardenController : MonoBehaviour
 {
     [SerializeField] private GameTuning tuning;
@@ -151,9 +153,8 @@ public sealed class GardenController : MonoBehaviour
             plotArt[i] = AddArt(plots[i].rectTransform, new Vector2(0, 150), 120);
         if (level.weeds)
             foreach (var plot in plots) CreateWeedBadge(plot.rectTransform);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        gameObject.AddComponent<GardenTestPanel>();
-#endif
+        // Editörde ve development build'de.
+        if (Debug.isDebugBuild) gameObject.AddComponent<GardenTestPanel>();
     }
 
     private void OnEnable()
