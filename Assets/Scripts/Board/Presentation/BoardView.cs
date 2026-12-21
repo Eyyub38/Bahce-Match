@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class BoardView : MonoBehaviour
 {
     [SerializeField] private Camera boardCamera;
-    [SerializeField] private Transform water, lightPiece, fertilizer, seed;
+    [SerializeField] private Transform water, lightPiece, fertilizer, seed, weed;
     [SerializeField] private Transform selection;
     private const int Size = BoardState.Size;
     private readonly Transform[,] tiles = new Transform[Size, Size];
@@ -41,7 +41,8 @@ public sealed class BoardView : MonoBehaviour
             Piece.Light => lightPiece,
             Piece.Fertilizer => fertilizer,
             Piece.Seed => seed,
-            Piece.RowBlast or Piece.Bomb or Piece.Trash or Piece.ColorBlast or Piece.ColumnBlast => null,
+            Piece.Trash => weed,
+            Piece.RowBlast or Piece.Bomb or Piece.ColorBlast or Piece.ColumnBlast => null,
             _ when kind.IsLine() => null,
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
@@ -50,7 +51,7 @@ public sealed class BoardView : MonoBehaviour
         return tile;
     }
 
-    // 3D model gelene kadar ödül taşları ve çöp kodla çizilir; taşlarla aynı köşe renkli malzemeyi kullanır.
+    // 3D model gelene kadar ödül taşları kodla çizilir; taşlarla aynı köşe renkli malzemeyi kullanır.
     private Transform CreateReward(Piece kind)
     {
         var go = new GameObject(kind.ToString(), typeof(MeshFilter), typeof(MeshRenderer));

@@ -491,7 +491,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Aynı türden 3 taşı yatay veya dikey eşleştir"
+  m_Text: "Ayn\u0131 t\xFCrden 3 ta\u015F\u0131 yatay veya dikey e\u015Fle\u015Ftir"
 --- !u!1 &3328706245732379417
 GameObject:
   m_ObjectHideFlags: 0
@@ -808,6 +808,7 @@ MonoBehaviour:
   lightPiece: {fileID: 2787165862685132137, guid: 81359096804271e479862e9522b1021f, type: 3}
   fertilizer: {fileID: 1409309118708692082, guid: 89c7af42db3db9a46a0ad27103957ad7, type: 3}
   seed: {fileID: 6176107841307979833, guid: e0a259553f813004b983488721757b72, type: 3}
+  weed: {fileID: 7488003136046826561, guid: 9d653c0e4ed5cc945b88d4c52c771b20, type: 3}
   selection: {fileID: 4552047154347190004}
 --- !u!114 &7937740086224611764
 MonoBehaviour:
@@ -872,7 +873,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bb1ba63b71fb4f30a66918dcaa2ec713, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoardHints
   haloTemplate: {fileID: 3484766786768353972}
   openingDelay: 5

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Model gelene kadar ödül taşlarının ve çöpün geçici görünümü: renkli yuvarlak taban ve üstünde işaret.
-// Satır taşı: yatay çift ok. Sütun taşı: dikey çift ok. Renkli çizgi taşının tabanı kaynağın rengi. Bomba: sekiz köşeli yıldız. Çöp: gri taban, koyu çarpı. Renk taşı: mor taban, beyaz halka.
+// Model gelene kadar ödül taşlarının geçici görünümü: renkli yuvarlak taban ve üstünde işaret.
+// Satır taşı: yatay çift ok. Sütun taşı: dikey çift ok. Renkli çizgi taşının tabanı kaynağın rengi. Bomba: sekiz köşeli yıldız. Renk taşı: mor taban, beyaz halka.
 [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
 public static partial class RewardMesh
 {
@@ -24,11 +24,10 @@ public static partial class RewardMesh
 
         bool column = kind == Piece.ColumnBlast || kind.IsColumnLine();
         bool row = kind == Piece.RowBlast || kind.IsRowLine() || column;
-        bool trash = kind == Piece.Trash;
         bool color = kind == Piece.ColorBlast;
-        Color32 rim = color ? new Color32(0x3e, 0x1a, 0x5c, 255) : trash ? new Color32(0x5e, 0x5e, 0x5e, 255) : row ? new Color32(0x8a, 0x2c, 0x12, 255) : new Color32(0x1e, 0x1e, 0x2a, 255);
-        Color32 body = color ? new Color32(0x7b, 0x3f, 0xb5, 255) : trash ? new Color32(0x9c, 0x9a, 0x94, 255) : row ? new Color32(0xe0, 0x5a, 0x2b, 255) : new Color32(0x3d, 0x3d, 0x52, 255);
-        Color32 mark = color ? new Color32(0xff, 0xff, 0xff, 255) : trash ? new Color32(0x3a, 0x38, 0x36, 255) : row ? new Color32(0xff, 0xf5, 0xda, 255) : new Color32(0xff, 0xd2, 0x3f, 255);
+        Color32 rim = color ? new Color32(0x3e, 0x1a, 0x5c, 255) : row ? new Color32(0x8a, 0x2c, 0x12, 255) : new Color32(0x1e, 0x1e, 0x2a, 255);
+        Color32 body = color ? new Color32(0x7b, 0x3f, 0xb5, 255) : row ? new Color32(0xe0, 0x5a, 0x2b, 255) : new Color32(0x3d, 0x3d, 0x52, 255);
+        Color32 mark = color ? new Color32(0xff, 0xff, 0xff, 255) : row ? new Color32(0xff, 0xf5, 0xda, 255) : new Color32(0xff, 0xd2, 0x3f, 255);
         if (kind.IsLine())
         {
             // Renkli çizgi taşı: taban kaynağın rengi, kenar onun koyusu, ok beyaz.
@@ -50,16 +49,6 @@ public static partial class RewardMesh
             // Halka: beyaz daire, üstünde taban renginde küçük daire.
             Fan(vertices, colors, triangles, Circle(0.24f, -0.04f), mark);
             Fan(vertices, colors, triangles, Circle(0.14f, -0.06f), body);
-        }
-        else if (trash)
-        {
-            foreach (float angle in new[] { 45f, -45f })
-            {
-                var turn = Quaternion.Euler(0, 0, angle);
-                var bar = new[] { new Vector3(-0.24f, -0.05f), new Vector3(-0.24f, 0.05f), new Vector3(0.24f, 0.05f), new Vector3(0.24f, -0.05f) };
-                for (int i = 0; i < bar.Length; i++) bar[i] = turn * bar[i] + Vector3.forward * -0.04f;
-                Fan(vertices, colors, triangles, bar, mark);
-            }
         }
         else if (row)
         {
