@@ -90,6 +90,9 @@ public static class PieceModels
             return baked;
         }
         EditorUtility.CopySerialized(baked, existing);
+        // Kopyalama ekran kartındaki eski ağı yenilemez; açık editör eski taşları çizmeye devam eder.
+        existing.SetVertices(existing.vertices);
+        existing.UploadMeshData(false);
         Object.DestroyImmediate(baked);
         EditorUtility.SetDirty(existing);
         return existing;
