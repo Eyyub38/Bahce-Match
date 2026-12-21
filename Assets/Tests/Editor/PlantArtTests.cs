@@ -40,5 +40,24 @@ public class PlantArtTests
     {
         var visuals = AssetDatabase.LoadAssetAtPath<GardenVisuals>("Assets/Garden/Visuals.asset");
         CollectionAssert.AreEqual(new[] { "OtSeyrek", "OtOrta", "OtSik" }, visuals.weedTiers.Select(Art));
+        // Izgaranın tek (orta) hücresi: bitki çizimini saran kareye yakın çerçeve.
+        foreach (var tier in visuals.weedTiers)
+            Assert.AreEqual(1f, tier.rect.width / tier.rect.height, 0.1f, tier.name);
+    }
+
+    [Test]
+    public void BackdropHasNoPlotCards()
+    {
+        // Parsel artık kart değil, bitki çizimi: arka planda kart/saksı katmanı (z 3.3–4.2) yalnız bölüm rozetini taşır.
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/BoardDemo/GardenBackdrop.asset");
+        var vertices = mesh.vertices;
+        var colors = mesh.colors32;
+        var triangles = mesh.triangles;
+        for (int i = 0; i < triangles.Length; i += 3)
+        {
+            var center = (vertices[triangles[i]] + vertices[triangles[i + 1]] + vertices[triangles[i + 2]]) / 3f;
+            if (center.z < 3.3f || center.z > 4.2f || center.y < 7.9f || center.y > 11.8f) continue;
+            Assert.AreEqual("276E56", ColorUtility.ToHtmlStringRGB(colors[triangles[i]]), $"kart üçgeni {center}");
+        }
     }
 }

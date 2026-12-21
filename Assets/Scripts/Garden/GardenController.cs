@@ -34,6 +34,8 @@ public sealed class GardenController : MonoBehaviour
     // Görsel yuvaları: parsel kartı üstündeki bitki çizimi, ot rozeti yanındaki ot çizimi, alet simgesi.
     private readonly Image[] plotArt = new Image[Garden.PlotCount];
     private readonly Image[] weedArt = new Image[Garden.PlotCount];
+    // Bitki çiziminin parsel yazısına göre yeri (yazının üstü).
+    private static readonly Vector2 ArtOffset = new Vector2(0, 150);
     private readonly List<Image> toolArt = new List<Image>();
     private readonly float[] witheredUntil = new float[Garden.PlotCount];
     private readonly PlantDefinition[] withered = new PlantDefinition[Garden.PlotCount];
@@ -148,9 +150,9 @@ public sealed class GardenController : MonoBehaviour
         // Seçim açık bölümde aletler Başla'ya basınca kurulur; test panelinin seçimi ekranı atlar.
         if (testTools == null && level.chooseTools) picks = new ToolPicks(lastTools ?? level.tools);
         else CreateTools(testTools ?? level.tools ?? new ToolKind[0]);
-        // Kartın üstündeki saksı filizinin yerinde bitki çizimi; ot rozeti onun üstünde çizilsin diye önce.
+        // Parsel kart değil, yazıların üstünde toprak tepeciğindeki bitki çizimi; ot rozeti onun üstünde çizilsin diye önce.
         for (int i = 0; i < plots.Length && i < plotArt.Length; i++)
-            plotArt[i] = AddArt(plots[i].rectTransform, new Vector2(0, 150), 120);
+            plotArt[i] = AddArt(plots[i].rectTransform, ArtOffset, 135);
         if (level.weeds)
             foreach (var plot in plots) CreateWeedBadge(plot.rectTransform);
         // Editörde ve development build'de.
@@ -999,7 +1001,6 @@ public sealed class GardenController : MonoBehaviour
             int weed = garden[i].Weed;
             badge.SetActive(garden[i].Plant && weed > 0);
             SetArt(weedArt[i], garden[i].Plant && visuals ? visuals.Weed(weed) : null);
-            plots[i].GetComponent<Outline>().enabled = weedArt[i].gameObject.activeSelf;
             back.color = weed >= WeedDanger ? new Color(0.72f, 0.16f, 0.1f, 0.95f) : new Color(0.27f, 0.42f, 0.16f, 0.95f);
             label.text = $"Ot {weed}/{tuning.weedLimit}";
         }
@@ -1104,24 +1105,19 @@ public sealed class GardenController : MonoBehaviour
         return panel;
     }
 
-    // Kartın sağ üst köşesi (parsel yazısının merkezine göre). Ot kademesinin ızgarası bütün kartı kaplar;
-    // yazının arkasında çizilir (kardeş olarak yazıdan önce), rozet ikisinin de üstünde kalır.
+    // Bitki çiziminin sağ üstü (parsel yazısının merkezine göre). Ot kademesinin çerçevesi bitki çizimini sarar;
+    // çizimden önce kardeş olarak eklenir, çizim ve rozet üstünde kalır.
     private void CreateWeedBadge(RectTransform plot)
     {
-        var cover = AddArt((RectTransform)plot.parent, Vector2.zero, 190);
-        cover.rectTransform.localPosition = plot.localPosition;
+        var cover = AddArt((RectTransform)plot.parent, Vector2.zero, 160);
+        cover.rectTransform.localPosition = plot.localPosition + (Vector3)ArtOffset;
         cover.rectTransform.SetSiblingIndex(plot.GetSiblingIndex());
         weedArt[weedBadges.Count] = cover;
-        // Koyu sarmaşıkların üstünde yazı açık bir çerçeveyle okunur; yalnız ızgara görünürken açılır.
-        var outline = plot.gameObject.AddComponent<Outline>();
-        outline.effectColor = new Color(1f, 0.97f, 0.88f, 0.95f);
-        outline.effectDistance = new Vector2(2, -2);
-        outline.enabled = false;
         var go = new GameObject("Weed", typeof(RectTransform), typeof(Image));
         var badge = (RectTransform)go.transform;
         badge.SetParent(plot, false);
         badge.sizeDelta = new Vector2(84, 30);
-        badge.anchoredPosition = new Vector2(58, 106);
+        badge.anchoredPosition = new Vector2(58, ArtOffset.y + 62);
         var label = AddText(badge, "", 20, Vector2.zero, 30, Color.white);
         label.horizontalOverflow = HorizontalWrapMode.Overflow;
         go.SetActive(false);
