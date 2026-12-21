@@ -35,9 +35,15 @@ public sealed class GardenController : MonoBehaviour
     private readonly PlotLag plotLag = new PlotLag(Garden.PlotCount);
     // Görsel yuvaları: parsel kartı üstündeki bitki çizimi, ot rozeti yanındaki ot çizimi, alet simgesi.
     private readonly Image[] plotArt = new Image[Garden.PlotCount];
+    // Parsel plakası: yazının altındaki krem zemin, simgeli ihtiyaç yuvaları; seçim bekleyen plaka yanıp söner.
+    private readonly RectTransform[] plates = new RectTransform[Garden.PlotCount];
+    private readonly (Image icon, Text count)[][] needSlots = new (Image, Text)[Garden.PlotCount][];
+    private readonly bool[] picking = new bool[Garden.PlotCount];
+    private const int NeedSlots = 3;
+    private static readonly Color DoneNeed = new Color(0.2f, 0.55f, 0.18f);
     private readonly Image[] weedArt = new Image[Garden.PlotCount];
     // Bitki çiziminin parsel yazısına göre yeri (yazının üstü).
-    private static readonly Vector2 ArtOffset = new Vector2(0, 150);
+    private static readonly Vector2 ArtOffset = new Vector2(0, 98);
     private readonly List<Image> toolArt = new List<Image>();
     private readonly float[] witheredUntil = new float[Garden.PlotCount];
     private readonly PlantDefinition[] withered = new PlantDefinition[Garden.PlotCount];
@@ -155,7 +161,11 @@ public sealed class GardenController : MonoBehaviour
         else CreateTools(testTools ?? level.tools ?? new ToolKind[0]);
         // Parsel kart değil, yazıların üstünde toprak tepeciğindeki bitki çizimi; ot rozeti onun üstünde çizilsin diye önce.
         for (int i = 0; i < plots.Length && i < plotArt.Length; i++)
+        {
+            CreatePlate(i);
             plotArt[i] = AddArt(plots[i].rectTransform, ArtOffset, 135);
+        }
+        CreateLevelBadge();
         if (level.weeds)
             foreach (var plot in plots) CreateWeedBadge(plot.rectTransform);
         // Editörde ve development build'de.
@@ -580,6 +590,9 @@ public sealed class GardenController : MonoBehaviour
     private void LateUpdate()
     {
         PlaceMenuButton();
+        float pulse = 1 + 0.06f * Mathf.Sin(Time.unscaledTime * 6f);
+        for (int i = 0; i < plates.Length; i++)
+            if (plates[i]) plates[i].localScale = Vector3.one * (picking[i] ? pulse : 1);
         if (!unlockPending) return;
         unlockPending = false;
         if (Playable) SetInput(true);
@@ -995,8 +1008,9 @@ public sealed class GardenController : MonoBehaviour
         // Rozet dar (220 birim): bölüm ve hamle üstte, hedefler altta; iki hedefte yazı küçülür.
         // Arka plandaki rozet iki satırlık; puan yalnız puan hedefi varsa burada, yoksa sonuç panelinde ve dökümde.
         int goalSize = goals.Count > 1 ? 15 : 18;
-        turn.text = $"<size=22>Bölüm {levelIndex + 1} · Hamle {session.MovesLeft}</size>\n" +
-                    $"<size={goalSize}>{string.Join("  ", goals)}</size>";
+        string moves = PlotPlate.FewMoves(session.MovesLeft) ? $"<color=#FF6A4A>{session.MovesLeft}</color>" : $"{session.MovesLeft}";
+        turn.text = $"<size=34>Hamle {moves}</size>\n" +
+                    $"<size={goalSize}>Bölüm {levelIndex + 1} · {string.Join("  ", goals)}</size>";
 
         for (int i = 0; i < plots.Length; i++)
             if (!plotLag.Holding(i)) ShowPlot(i);
@@ -1027,8 +1041,24 @@ public sealed class GardenController : MonoBehaviour
 
     private void ShowPlot(int plot)
     {
-        plots[plot].text = Describe(garden[plot]);
         var p = garden[plot];
+        var plate = PlotPlate.Of(p, tuning.seedsToPlant);
+        plots[plot].text = plate.title;
+        picking[plot] = plate.pick;
+        var slots = needSlots[plot];
+        for (int j = 0; slots != null && j < slots.Length; j++)
+        {
+            bool shown = j < plate.needs.Count;
+            slots[j].icon.transform.parent.gameObject.SetActive(shown);
+            if (!shown) continue;
+            var (kind, text, done) = plate.needs[j];
+            float x = (j - (plate.needs.Count - 1) / 2f) * 60 - 4;
+            ((RectTransform)slots[j].icon.transform.parent).anchoredPosition = new Vector2(x, -22);
+            slots[j].icon.sprite = visuals ? visuals.Resource(kind) : null;
+            slots[j].icon.enabled = slots[j].icon.sprite;
+            slots[j].count.text = slots[j].icon.enabled ? text : $"{text} {Names[(int)kind]}";
+            slots[j].count.color = done ? DoneNeed : CardText;
+        }
         // Kurumuş çizim yalnız parsel hâlâ boşken; yeniden ekilen bitkiyi örtmez.
         var sprite = !p.Plant && !p.AwaitingChoice && Time.time < witheredUntil[plot] && withered[plot] ? withered[plot].witheredSprite
             : p.AwaitingChoice ? null : GardenVisuals.Stage(p.Plant, p.StageIndex);
@@ -1094,6 +1124,79 @@ public sealed class GardenController : MonoBehaviour
         foreach (var need in stage.needs)
             parts.Add($"{need.amount} {Names[(int)need.kind]}");
         return $"{stage.name}: {string.Join(", ", parts)}";
+    }
+
+    // Parsel yazısının altında krem plaka: yazı plakanın üst satırı, ihtiyaçlar alt satırda simge ve sayıyla.
+    // Sol üst köşede parsel numarası (bitki seçimindeki P1, P2 ile aynı).
+    private void CreatePlate(int i)
+    {
+        var text = plots[i];
+        var go = new GameObject("Plate", typeof(RectTransform), typeof(Image));
+        var plate = (RectTransform)go.transform;
+        plate.SetParent(text.transform.parent, false);
+        plate.sizeDelta = new Vector2(190, 92);
+        plate.localPosition = text.rectTransform.localPosition + new Vector3(0, -22, 0);
+        plate.SetSiblingIndex(text.transform.GetSiblingIndex());
+        UiSkin.Apply(go.GetComponent<Image>(), panel, CardColor, 2);
+        go.GetComponent<Image>().raycastTarget = false;
+        plates[i] = plate;
+
+        var numberGo = new GameObject("Number", typeof(RectTransform), typeof(Image));
+        var number = (RectTransform)numberGo.transform;
+        number.SetParent(plate, false);
+        number.sizeDelta = new Vector2(34, 34);
+        number.anchoredPosition = new Vector2(-88, 40);
+        UiSkin.Apply(numberGo.GetComponent<Image>(), panel, new Color(0.27f, 0.42f, 0.16f), 3);
+        AddText(number, $"{i + 1}", 22, new Vector2(0, 2), 34, Color.white).horizontalOverflow = HorizontalWrapMode.Overflow;
+
+        // Başlık tek satır; uzun adlarda küçülür.
+        text.rectTransform.sizeDelta = new Vector2(176, 36);
+        text.fontSize = 24;
+        text.resizeTextForBestFit = true;
+        text.resizeTextMinSize = 14;
+        text.resizeTextMaxSize = 24;
+        text.supportRichText = true;
+        text.color = CardText;
+        if (text.TryGetComponent(out Outline outline)) outline.enabled = false;
+
+        needSlots[i] = new (Image, Text)[NeedSlots];
+        for (int j = 0; j < NeedSlots; j++)
+        {
+            var slotGo = new GameObject("Need", typeof(RectTransform));
+            var slot = (RectTransform)slotGo.transform;
+            slot.SetParent(plate, false);
+            slot.sizeDelta = new Vector2(60, 32);
+            var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            var icon = (RectTransform)iconGo.transform;
+            icon.SetParent(slot, false);
+            icon.sizeDelta = new Vector2(30, 30);
+            icon.anchoredPosition = new Vector2(-15, 0);
+            var image = iconGo.GetComponent<Image>();
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            var count = AddText(slot, "", 22, new Vector2(24, 0), 32, CardText);
+            count.rectTransform.sizeDelta = new Vector2(44, 32);
+            count.alignment = TextAnchor.MiddleLeft;
+            count.horizontalOverflow = HorizontalWrapMode.Overflow;
+            needSlots[i][j] = (image, count);
+            slotGo.SetActive(false);
+        }
+    }
+
+    // Bölüm rozeti: büyük hamle sayısı, altında bölüm ve hedefler; yeşil yuvarlak panel yazının arkasında.
+    private void CreateLevelBadge()
+    {
+        var go = new GameObject("LevelBadge", typeof(RectTransform), typeof(Image));
+        var badge = (RectTransform)go.transform;
+        badge.SetParent(turn.transform.parent, false);
+        badge.sizeDelta = new Vector2(270, 104);
+        badge.localPosition = turn.rectTransform.localPosition + new Vector3(0, -6, 0);
+        badge.SetSiblingIndex(turn.transform.GetSiblingIndex());
+        UiSkin.Apply(go.GetComponent<Image>(), panel, PanelColor, 2);
+        go.GetComponent<Image>().raycastTarget = false;
+        turn.rectTransform.sizeDelta = new Vector2(250, 90);
+        turn.color = Color.white;
+        UiSkin.Outlined(turn, 2);
     }
 
     // Tahtanın merkezinde, HUD ile aynı dünya uzayı kanvasında bir panel.

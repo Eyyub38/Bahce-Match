@@ -9,6 +9,8 @@ public sealed class GardenVisuals : ScriptableObject
     public Sprite[] weedTiers = new Sprite[3];
     [Tooltip("Alet simgeleri, sırayla: Kürek, Hortum, Ata tohumu, Güneş paneli, Geri dönüşüm, Makas.")]
     public Sprite[] toolIcons = new Sprite[6];
+    [Tooltip("Kaynak simgeleri, Piece sırasıyla: (boş), Su, Işık, Gübre, Tohum. Taş modellerinden çıkarıldı.")]
+    public Sprite[] resourceIcons = new Sprite[5];
 
     // Otu olmayan parsel için -1.
     public static int WeedTier(int weed) => weed <= 0 ? -1 : Mathf.Min(weed, 3) - 1;
@@ -16,6 +18,8 @@ public sealed class GardenVisuals : ScriptableObject
     public Sprite Weed(int weed) => At(weedTiers, WeedTier(weed));
 
     public Sprite Tool(ToolKind kind) => At(toolIcons, (int)kind);
+
+    public Sprite Resource(Piece kind) => At(resourceIcons, (int)kind);
 
     public static Sprite Stage(PlantDefinition plant, int stage) =>
         plant && plant.stages != null && stage >= 0 && stage < plant.stages.Length ? plant.stages[stage].sprite : null;

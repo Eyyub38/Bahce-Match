@@ -23,3 +23,9 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
+  resourceIcons:
+  - {fileID: 0}
+  - {fileID: 21300000, guid: e25c707a5efffc44095d34c89d677a7f, type: 3}
+  - {fileID: 21300000, guid: 4353148ef0b7d4f438c69b2d5df80aa9, type: 3}
+  - {fileID: 21300000, guid: 6e78c74405987de46a2bbd4c1c05474d, type: 3}
+  - {fileID: 21300000, guid: 186bd6617be48b84fbbd0afcb3cb96b6, type: 3}
