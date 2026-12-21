@@ -810,6 +810,7 @@ MonoBehaviour:
   seed: {fileID: 6176107841307979833, guid: e0a259553f813004b983488721757b72, type: 3}
   weed: {fileID: 7488003136046826561, guid: 9d653c0e4ed5cc945b88d4c52c771b20, type: 3}
   selection: {fileID: 4552047154347190004}
+  rewardMaterial: {fileID: 2100000, guid: 826d7468a3b824347b5564fedf4933dc, type: 2}
 --- !u!114 &7937740086224611764
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -8,6 +8,7 @@ public sealed class BoardView : MonoBehaviour
     [SerializeField] private Camera boardCamera;
     [SerializeField] private Transform water, lightPiece, fertilizer, seed, weed;
     [SerializeField] private Transform selection;
+    [SerializeField] private Material rewardMaterial;
     private const int Size = BoardState.Size;
     private readonly Transform[,] tiles = new Transform[Size, Size];
 
@@ -51,13 +52,13 @@ public sealed class BoardView : MonoBehaviour
         return tile;
     }
 
-    // 3D model gelene kadar ödül taşları kodla çizilir; taşlarla aynı köşe renkli malzemeyi kullanır.
+    // 3D model gelene kadar ödül taşları kodla çizilir; ışıksız köşe renkli malzemeyi kullanır.
     private Transform CreateReward(Piece kind)
     {
         var go = new GameObject(kind.ToString(), typeof(MeshFilter), typeof(MeshRenderer));
         go.transform.SetParent(transform, false);
         go.GetComponent<MeshFilter>().sharedMesh = RewardMesh.Get(kind);
-        go.GetComponent<MeshRenderer>().sharedMaterial = water.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+        go.GetComponent<MeshRenderer>().sharedMaterial = rewardMaterial;
         return go.transform;
     }
 
